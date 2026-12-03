@@ -1,0 +1,19 @@
+/* Plantilla: Datos clave (adaptable)
+   Escritorio: contenedor con las cifras e imagen a la derecha.
+   Pantallas estrechas: imagen arriba y cifras debajo, una por fila en móvil. */
+.datos-caja{flex:1;min-width:0;padding:var(--relleno);display:flex;flex-direction:column;gap:clamp(1.25rem,1rem + 1vw,1.75rem);background:var(--color-oscuro);color:var(--color-blanco);border:1.5px solid color-mix(in srgb,var(--color-blanco) 20%,transparent)}
+.datos-caja .antetitulo{color:var(--color-gris)}
+.datos-caja .entradilla{color:var(--color-texto-suave-inv)}
+.datos-cabeza{display:flex;flex-direction:column;gap:.75rem;max-width:48rem}
+.datos-cabeza h2{font-size:var(--titulo-pantalla)}
+.datos-lista{flex:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--datos),minmax(0,1fr));gap:clamp(.75rem,.5rem + .6vw,1rem)}
+.dato{padding:clamp(1.25rem,1rem + .8vw,1.75rem);display:flex;flex-direction:column;gap:.6rem}
+.dato-cifra{font-size:clamp(4rem,2.5rem + 4.5vw,6.875rem);font-weight:var(--peso-titulo);line-height:.9;overflow-wrap:anywhere}
+.dato-titulo{font-size:clamp(1.25rem,1.05rem + .6vw,1.625rem)}
+.dato-texto{font-size:var(--texto);opacity:.9}
+.datos-imagen{width:clamp(14rem,8rem + 12vw,21rem);flex:none}
+@media (max-width:56em){
+  .datos-imagen{order:-1;width:100%;height:clamp(9rem,30vw,14rem)}
+  .datos-caja{padding-top:max(var(--relleno),2.75rem)}
+  .datos-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+}

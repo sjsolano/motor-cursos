@@ -52,6 +52,7 @@
     mas: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
     mas1: '<path d="M12 5v14M5 12h14"/>',
     menos: '<path d="M5 12h14"/>',
+    flechas: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/>',
     hand: '<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10V9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.3L3 15.5a2 2 0 0 1 3-2.6L9 15"/>',
   };
   function icono(nombre, tam = 22, grosor = 1.6) {
@@ -469,6 +470,15 @@
     if (!b || b.disabled) return;
     if (b.tagName === 'INPUT') return; // los campos (botones de opción) se atienden en «change»
     ejecutar(b, e);
+  });
+
+  // Barras deslizantes (input range): las plantillas las atienden mientras se mueven.
+  // No se guarda en el LMS en cada movimiento; se guarda al soltar («change»).
+  escenario.addEventListener('input', (e) => {
+    const b = e.target.closest('input[type=range][data-accion]');
+    if (!b || typeof S.actual !== 'number') return;
+    const p = plantillaDe(PANTALLAS[S.actual]);
+    if (p.acciones && p.acciones[b.dataset.accion]) p.acciones[b.dataset.accion](b, ctx(S.actual), e);
   });
 
   // Botones de opción (radio) y otros campos: actúan al cambiar de valor,

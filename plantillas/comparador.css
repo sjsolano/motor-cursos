@@ -1,0 +1,35 @@
+/* Plantilla: Comparador (adaptable)
+   Los dos lados ocupan la misma celda de una rejilla: el alto se adapta al más
+   largo, así el texto nunca se corta. El lado izquierdo se recorta con
+   clip-path según la posición de la barra (--valor). */
+.comparador{flex:1;display:flex;flex-direction:column;gap:clamp(.75rem,.6rem + .5vw,1rem);color:var(--color-blanco)}
+.comparador-cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem}
+.comparador-titulos{display:flex;flex-direction:column;gap:.5rem}
+.comparador-titulos .antetitulo{color:var(--color-gris)}
+.comparador-titulos h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.comparador-titulos .entradilla{color:var(--color-texto-suave-inv)}
+.comparador .pista{color:var(--color-gris)}
+.comparador-marco{flex:1;display:grid;min-height:clamp(16rem,40vh,30rem);user-select:none;-webkit-user-select:none}
+.comparador-lado{grid-area:1/1;padding:clamp(1.5rem,1rem + 2vw,3rem);display:flex;flex-direction:column;gap:1rem;font-size:var(--texto-grande)}
+.comparador-lado h3{font-size:clamp(1.625rem,1.2rem + 1.4vw,2.25rem)}
+.lado-derecho{align-items:flex-end;text-align:right;padding-left:max(30%,clamp(1.5rem,1rem + 2vw,3rem))}
+.lado-izquierdo{background:var(--color-gris-oscuro);color:var(--color-blanco);clip-path:inset(0 calc(100% - var(--valor)) 0 0);padding-right:max(30%,clamp(1.5rem,1rem + 2vw,3rem))}
+.lado-izquierdo .antetitulo{color:var(--color-claro)}
+.puntos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.65rem;max-width:30rem}
+.puntos li{display:flex;gap:.85rem}
+.lado-derecho .puntos li{flex-direction:row-reverse}
+.puntos li::before{content:"";flex:none;width:.625rem;height:.625rem;margin-top:.5em;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;opacity:.6}
+.comparador-asa{position:absolute;top:0;bottom:0;left:var(--valor);width:2px;margin-left:-1px;background:var(--color-blanco);pointer-events:none}
+.comparador-asa span{position:absolute;top:50%;left:50%;width:3.25rem;height:3.25rem;margin:-1.625rem;border-radius:50%;background:var(--color-blanco);color:var(--color-oscuro);display:grid;place-items:center;box-shadow:0 4px 16px color-mix(in srgb,var(--color-sombra) 35%,transparent)}
+.comparador-marco input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.comparador-marco:has(input:focus-visible) .comparador-asa span{outline:3px solid var(--color-oscuro);outline-offset:3px;box-shadow:0 0 0 6px var(--color-blanco)}
+@media (max-width:56em){
+  .comparador-cabeza{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .lado-derecho{padding-left:42%}
+  .lado-izquierdo{padding-right:42%}
+}
+@media (max-width:30em){
+  .comparador-lado{font-size:var(--texto);padding:1.25rem}
+  .lado-derecho{padding-left:38%}
+  .lado-izquierdo{padding-right:38%}
+}

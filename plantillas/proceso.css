@@ -1,0 +1,35 @@
+/* Plantilla: Proceso (adaptable)
+   Escritorio: fases en horizontal unidas por una línea, y el detalle debajo.
+   Pantallas estrechas: fases en vertical, una debajo de otra. */
+.proceso{flex:1;padding:var(--relleno);display:flex;flex-direction:column;gap:clamp(1.25rem,1rem + 1vw,1.75rem)}
+.proceso-cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem}
+.proceso-titulos{display:flex;flex-direction:column;gap:.75rem;max-width:48rem}
+.proceso-titulos h2{font-size:var(--titulo-pantalla)}
+.proceso-linea{position:relative}
+.proceso-carril{position:absolute;left:calc(50% / var(--fases));right:calc(50% / var(--fases));top:1.75rem;height:1.5px;background:var(--color-gris)}
+.proceso-carril i{display:block;height:100%;background:var(--color-principal);transition:width .6s}
+.proceso-fases{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--fases),minmax(0,1fr));gap:1rem}
+.fase{width:100%;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:.85rem;color:var(--color-oscuro);text-align:center}
+.fase-numero{flex:none;width:3.5rem;height:3.5rem;border-radius:50%;display:grid;place-items:center;font-size:1.375rem;background:var(--color-claro);border:1.5px solid var(--color-principal);color:var(--color-principal);transition:transform .3s,background .3s}
+.fase.vista .fase-numero{background:var(--color-principal);color:var(--color-blanco)}
+.fase.activa .fase-numero{background:var(--color-oscuro);border-color:var(--color-oscuro);color:var(--color-blanco);transform:scale(1.1)}
+.fase:hover .fase-titulo{text-decoration:underline;text-underline-offset:.2em}
+.fase-textos{display:flex;flex-direction:column;gap:.35rem}
+.fase-titulo{font-size:clamp(1.0625rem,.95rem + .4vw,1.1875rem)}
+.fase-breve{font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
+.proceso-detalle{flex:1;min-height:6rem;padding:clamp(1.25rem,1rem + .8vw,1.5rem) clamp(1.25rem,1rem + 1vw,1.9rem);display:flex;align-items:center;gap:clamp(1rem,.8rem + .8vw,1.4rem);font-size:var(--texto-grande)}
+.proceso-detalle.vacio{border:1.5px dashed var(--color-gris);color:var(--color-texto-suave)}
+.proceso-detalle strong{font-weight:var(--peso-destacado)}
+.proceso-detalle-numero{flex:none;white-space:nowrap;font-size:clamp(3rem,2.2rem + 2vw,4rem);font-weight:var(--peso-titulo);line-height:1}
+@media (max-width:56em){
+  .proceso-cabeza{flex-direction:column;align-items:flex-start;gap:.75rem}
+  .proceso-carril{display:none}
+  .proceso-fases{grid-template-columns:1fr;gap:.5rem}
+  .fase{flex-direction:row;align-items:center;text-align:left;gap:1rem;padding:.25rem 0}
+  .fase-numero{width:3rem;height:3rem;font-size:1.125rem}
+  .fase.activa .fase-numero{transform:none}
+}
+@media (max-width:30em){
+  .proceso-detalle{flex-direction:column;align-items:flex-start;gap:.5rem}
+}
+@media (prefers-reduced-motion:reduce){.proceso-carril i,.fase-numero{transition:none}}

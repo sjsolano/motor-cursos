@@ -56,6 +56,11 @@
     "continuar": "Continuar",
     "empezarDeNuevo": "Empezar de nuevo",
     "despedidaTitulo": "Has salido del curso",
-    "despedidaTexto": "Tu progreso se ha guardado. Ya puedes cerrar esta ventana."
+    "despedidaTexto": "Tu progreso se ha guardado. Ya puedes cerrar esta ventana.",
+    "seleccionaFase": "Selecciona una fase para ver el detalle.",
+    "faseN": "Fase {n}",
+    "compararEtiqueta": "Comparar «{a}» y «{b}». Mueve a la derecha para ver «{a}» y a la izquierda para ver «{b}». Llega a los dos extremos para continuar.",
+    "compararValor": "{a}: {pa} %. {b}: {pb} %.",
+    "extremosVistos": "{n} de 2 extremos vistos"
   }
 }
