@@ -90,6 +90,11 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .entradilla{font-size:var(--texto);color:var(--color-texto-suave)}
 .principal .entradilla,.esmerilado .entradilla{color:var(--color-texto-suave-inv)}
 
+/* Pista de actividad («2 de 3 vistas») */
+.pista{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--texto-pequeno);color:var(--color-texto-suave);white-space:nowrap}
+.principal .pista,.esmerilado .pista{color:var(--color-gris)}
+.pista svg{flex:none}
+
 /* ---------- Botones ---------- */
 .boton{min-height:3.25rem;padding:.6rem 1.75rem;border:1.5px solid currentColor;border-radius:var(--radio-boton);background:transparent;font-size:var(--texto);display:inline-flex;align-items:center;justify-content:center;gap:.6rem;transition:background .18s,color .18s,transform .15s}
 .boton.blanco{background:var(--color-blanco);border-color:var(--color-blanco);color:var(--color-oscuro)}

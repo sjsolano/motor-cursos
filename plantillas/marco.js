@@ -66,7 +66,13 @@
   /* ---------- Registro de plantillas ---------- */
 
   // Cada plantilla se registra así:
-  // Motor.registrar('clave', { html(pantalla, ctx), completa?(estado), cabecera?: false, acciones?: {} })
+  // Motor.registrar('clave', {
+  //   html(pantalla, ctx)            → HTML de la pantalla
+  //   completa?(estado, pantalla)    → true cuando el alumno ha terminado la actividad
+  //   acciones?: { nombre(boton, ctx, evento) }   → botones con data-accion="nombre"
+  //   teclado?(evento, ctx)          → teclas propias (flechas en pestañas…)
+  //   cabecera?: false               → pantalla sin cabecera (portada)
+  // })
   const plantillas = {};
   function registrar(clave, definicion) { plantillas[clave] = definicion; }
   function plantillaDe(pantalla) { return plantillas[pantalla.clave] || plantillas.pendiente; }
@@ -224,8 +230,21 @@
 
   /* ---------- Dibujar la pantalla actual ---------- */
 
+  // Vuelve a empezar la pantalla actual: borra su estado y la marca como no completada.
+  function reiniciarPantalla() {
+    delete S.estado[S.actual];
+    S.hechas.delete(S.actual);
+    dibujar();
+  }
+
   function ctx(i) {
-    return { estado: estadoDe(i), indice: i, refrescarCabecera, aviso, redibujar: dibujar, curso: DATOS.curso, tema: DATOS.tema };
+    return {
+      estado: estadoDe(i), indice: i, curso: DATOS.curso, tema: DATOS.tema,
+      pantalla: () => PANTALLAS[i],
+      refrescarCabecera, aviso, redibujar: dibujar, reiniciar: reiniciarPantalla,
+      // Pasa a la siguiente pantalla (lo usa, por ejemplo, el Test al terminar).
+      siguiente,
+    };
   }
 
   function dibujar() {
@@ -240,7 +259,7 @@
         ? `<main class="principal-completo">${cuerpo}</main>`
         : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
-    escenario.innerHTML = html + (S.lateral ? lateral() : '') + '<div id="aviso" role="status" aria-live="polite"></div>';
+    escenario.innerHTML = html + (S.lateral ? lateral() : '');
   }
 
   function ir(destino) {
@@ -314,10 +333,10 @@
     modulo: (b) => ir(MODULOS[+b.dataset.i].pantallas[0]),
     repetir: () => {
       S.opciones = false;
-      delete S.estado[S.actual];
-      S.hechas.delete(S.actual);
-      dibujar();
+      reiniciarPantalla();
       aviso(t('pantallaReiniciada'));
+      const titulo = escenario.querySelector('main h1, main h2');
+      if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
     },
   };
 
@@ -325,6 +344,18 @@
     if (S.opciones && !e.target.closest('.opciones')) { S.opciones = false; refrescarCabecera(); }
     const b = e.target.closest('[data-accion]');
     if (!b || b.disabled) return;
+    if (b.tagName === 'INPUT') return; // los campos (botones de opción) se atienden en «change»
+    ejecutar(b, e);
+  });
+
+  // Botones de opción (radio) y otros campos: actúan al cambiar de valor,
+  // también cuando se eligen con las flechas del teclado.
+  escenario.addEventListener('change', (e) => {
+    const b = e.target.closest('[data-accion]');
+    if (b && b.tagName === 'INPUT') ejecutar(b, e);
+  });
+
+  function ejecutar(b, e) {
     const nombre = b.dataset.accion;
     if (ACCIONES[nombre]) return ACCIONES[nombre](b, e);
     // Acciones propias de la plantilla de la pantalla actual
@@ -332,15 +363,29 @@
       const p = plantillaDe(PANTALLAS[S.actual]);
       if (p.acciones && p.acciones[nombre]) p.acciones[nombre](b, ctx(S.actual), e);
     }
-  });
+  }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (S.opciones) { ACCIONES.opciones(); return; }
-    if (S.lateral) abrirCerrarLateral();
+    if (e.key === 'Escape') {
+      if (S.opciones) { ACCIONES.opciones(); return; }
+      if (S.lateral) { abrirCerrarLateral(); return; }
+    }
+    // Teclas propias de la plantilla (por ejemplo, flechas en las pestañas)
+    if (!S.lateral && typeof S.actual === 'number') {
+      const p = plantillaDe(PANTALLAS[S.actual]);
+      if (p.teclado) p.teclado(e, ctx(S.actual));
+    }
   });
+
+  // Pone el foco en un elemento de la pantalla (tras redibujarla).
+  function enfocar(selector) {
+    const el = typeof selector === 'string' ? escenario.querySelector(selector) : selector;
+    if (!el) return;
+    if (!el.matches('button, a, input, [tabindex]')) el.tabIndex = -1;
+    el.focus({ preventScroll: false });
+  }
 
   /* ---------- Exportar para las plantillas ---------- */
 
-  window.Motor = { registrar, esc, t, parrafos, imagen, icono, nodos, iniciar: () => ir(S.actual) };
+  window.Motor = { registrar, plantilla: (clave) => plantillas[clave], esc, t, parrafos, imagen, icono, nodos, enfocar, iniciar: () => ir(S.actual) };
 })();

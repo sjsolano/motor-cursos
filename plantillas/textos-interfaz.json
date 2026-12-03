@@ -25,6 +25,10 @@
     "bloqueada": "bloqueada",
     "plantillaPendiente": "Plantilla pendiente: {tipo}",
     "plantillaPendienteNota": "Esta pantalla se mostrará cuando exista su plantilla. De momento puedes pasar con Siguiente.",
-    "masOpciones": "Más opciones"
+    "masOpciones": "Más opciones",
+    "vistasDe": "{n} de {total} vistas",
+    "actividadCompletada": "¡Bien! Ya puedes continuar.",
+    "pestanaVista": "vista",
+    "abiertosDe": "{n} de {total} abiertos"
   }
 }
