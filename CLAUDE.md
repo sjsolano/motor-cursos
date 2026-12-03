@@ -91,5 +91,9 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 Cuando existan, documenta aquí los comandos. La idea es:
 
-- `npm run generar -- S-SDLC`: valida la hoja y genera `salida/S-SDLC/`.
-- `npm run validar -- S-SDLC`: solo valida la hoja.
+- `npm run generar -- S-SDLC`: valida la hoja y genera `salida/S-SDLC/`. (Pendiente.)
+- `npm run validar -- S-SDLC`: solo valida la hoja. **Ya funciona.** Muestra errores y avisos y, si no hay errores, guarda los datos del curso en `salida/S-SDLC/curso.json`.
+
+`cursos/PRUEBA-ERRORES/` es una copia del storyboard con cuatro errores puestos a propósito (imagen que no existe, ID repetido, tipo mal escrito y pregunta sin letra correcta). Sirve para comprobar que el validador los detecta: `npm run validar -- PRUEBA-ERRORES`. No se corrige.
+
+Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

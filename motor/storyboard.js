@@ -1,0 +1,419 @@
+// Lee el storyboard de un curso, lo revisa y lo convierte en un único objeto
+// con todos los datos del curso. El generador usará ese mismo objeto.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import leerExcel from 'read-excel-file/node';
+import { TIPOS, ESTADOS, LETRAS, LIMITES, COLUMNAS, CAMPOS_CURSO } from './reglas.js';
+
+export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// ---------- Ayudas pequeñas ----------
+
+// Convierte el contenido de una celda en texto limpio ('' si está vacía).
+function texto(valor) {
+  if (valor === null || valor === undefined) return '';
+  return String(valor).trim();
+}
+
+// Letra de columna de Excel a partir de su posición (0 → A, 1 → B…).
+function letraColumna(indice) {
+  let letra = '';
+  let n = indice + 1;
+  while (n > 0) {
+    const resto = (n - 1) % 26;
+    letra = String.fromCharCode(65 + resto) + letra;
+    n = Math.floor((n - 1) / 26);
+  }
+  return letra;
+}
+
+// Quita tildes y mayúsculas para comparar palabras con tolerancia.
+function normalizar(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+// Número de cambios de letra entre dos palabras (para sugerir el tipo correcto).
+function distancia(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return d[a.length][b.length];
+}
+
+function sugerirTipo(escrito) {
+  const n = normalizar(escrito);
+  let mejor = null;
+  let menor = Infinity;
+  for (const tipo of Object.keys(TIPOS)) {
+    const dist = distancia(n, normalizar(tipo));
+    if (dist < menor) { menor = dist; mejor = tipo; }
+  }
+  return menor <= 3 ? mejor : null;
+}
+
+// ---------- Lectura de la hoja ----------
+
+// Convierte una pestaña en una lista de filas. Cada fila sabe su número en Excel
+// y permite pedir una celda por el nombre de su columna.
+function leerPestana(nombre, datos, informe) {
+  const encabezados = (datos[0] || []).map(texto);
+  const posicion = {};
+  encabezados.forEach((titulo, i) => { if (titulo) posicion[titulo] = i; });
+
+  let completa = true;
+  for (const columna of COLUMNAS[nombre]) {
+    if (!(columna in posicion)) {
+      informe.error(`${nombre}, fila 1: falta la columna «${columna}». Revisa que el título de la columna esté escrito exactamente así.`);
+      completa = false;
+    }
+  }
+
+  const filas = [];
+  datos.slice(1).forEach((celdas, i) => {
+    if (celdas.every((c) => texto(c) === '')) return; // fila vacía
+    filas.push({
+      numero: i + 2,
+      celda: (columna) => texto(celdas[posicion[columna]]),
+      valor: (columna) => celdas[posicion[columna]],
+      donde: (columna) => `${nombre}, fila ${i + 2}, columna ${letraColumna(posicion[columna] ?? 0)} (${columna})`,
+    });
+  });
+  return { filas, completa };
+}
+
+// ---------- Informe de errores y avisos ----------
+
+function crearInforme() {
+  const errores = [];
+  const avisos = [];
+  return {
+    errores,
+    avisos,
+    error: (mensaje) => errores.push(mensaje),
+    aviso: (mensaje) => avisos.push(mensaje),
+  };
+}
+
+// ---------- Función principal ----------
+
+/**
+ * Lee y revisa el storyboard de un curso.
+ * Devuelve { datos, errores, avisos }. «datos» es el objeto del curso.
+ */
+export async function cargarCurso(idCurso) {
+  const informe = crearInforme();
+  const carpetaCurso = path.join(RAIZ, 'cursos', idCurso);
+  const rutaHoja = path.join(carpetaCurso, 'storyboard.xlsx');
+  const carpetaImg = path.join(carpetaCurso, 'img');
+  const rutaImgVisible = `cursos/${idCurso}/img`;
+
+  if (!fs.existsSync(rutaHoja)) {
+    informe.error(`No encuentro el archivo cursos/${idCurso}/storyboard.xlsx. Revisa el nombre de la carpeta y del archivo.`);
+    return { datos: null, ...informe };
+  }
+
+  // Lista de imágenes que hay en la carpeta img del curso.
+  const imagenes = fs.existsSync(carpetaImg) ? fs.readdirSync(carpetaImg) : [];
+
+  function comprobarImagen(archivo, donde) {
+    if (!archivo) return;
+    if (imagenes.includes(archivo)) return;
+    const parecida = imagenes.find((f) => f.toLowerCase() === archivo.toLowerCase());
+    if (parecida) {
+      informe.error(`${donde}: la imagen se llama «${parecida}» en la carpeta, no «${archivo}». Las mayúsculas y minúsculas cuentan.`);
+    } else {
+      informe.error(`${donde}: falta la imagen «${archivo}» en ${rutaImgVisible}.`);
+    }
+  }
+
+  function avisarSinAlt(archivo, alt, donde) {
+    if (archivo && !alt) {
+      informe.aviso(`${donde}: la imagen «${archivo}» no tiene texto alternativo. Si es decorativa, puedes ignorar este aviso; si aporta información, descríbela.`);
+    }
+  }
+
+  function avisarLongitud(valor, maximo, donde) {
+    if (maximo && valor.length > maximo) {
+      informe.aviso(`${donde}: el texto tiene ${valor.length} caracteres y el máximo recomendado es ${maximo}.`);
+    }
+  }
+
+  // Leer todas las pestañas del archivo.
+  let pestanas;
+  try {
+    pestanas = await leerExcel(rutaHoja);
+  } catch (e) {
+    informe.error(`No he podido abrir cursos/${idCurso}/storyboard.xlsx. Comprueba que es un archivo de Excel (.xlsx) y que no está dañado. Detalle: ${e.message}`);
+    return { datos: null, ...informe };
+  }
+
+  const hojas = {};
+  for (const nombre of Object.keys(COLUMNAS)) {
+    const encontrada = pestanas.find((p) => p.sheet === nombre);
+    if (!encontrada) {
+      informe.error(`Falta la pestaña «${nombre}». Revisa que su nombre esté escrito exactamente así.`);
+      continue;
+    }
+    hojas[nombre] = leerPestana(nombre, encontrada.data, informe);
+  }
+
+  // Si falta alguna pestaña o columna, no tiene sentido seguir revisando.
+  const incompleto = Object.keys(COLUMNAS).some((n) => !hojas[n] || !hojas[n].completa);
+  if (incompleto) return { datos: null, ...informe };
+
+  // ---------- Curso ----------
+  const curso = {};
+  const filasCurso = hojas['Curso'].filas;
+  for (const { campo, clave, obligatorio } of CAMPOS_CURSO) {
+    const fila = filasCurso.find((f) => f.celda('Campo') === campo);
+    if (!fila) {
+      if (obligatorio) informe.error(`Curso: falta la fila «${campo}» en la columna Campo.`);
+      curso[clave] = '';
+      continue;
+    }
+    if (clave === 'notaMinima') {
+      const bruto = fila.valor('Valor');
+      let nota = typeof bruto === 'number' ? bruto : parseFloat(texto(bruto).replace('%', '').replace(',', '.'));
+      if (Number.isNaN(nota) || nota <= 0 || nota > 100) {
+        informe.error(`${fila.donde('Valor')}: la nota mínima debe ser un porcentaje, por ejemplo 70 % o 0,7.`);
+        nota = 0;
+      } else if (nota > 1) {
+        nota = nota / 100; // 70 → 0,7
+      }
+      curso.notaMinima = nota;
+      continue;
+    }
+    curso[clave] = fila.celda('Valor');
+    if (obligatorio && !curso[clave]) {
+      informe.error(`${fila.donde('Valor')}: falta el valor de «${campo}».`);
+    }
+  }
+  if (curso.id && curso.id !== idCurso) {
+    informe.aviso(`Curso: el ID del curso es «${curso.id}», pero la carpeta se llama «${idCurso}». Conviene que coincidan.`);
+  }
+
+  // ---------- Módulos ----------
+  const modulos = [];
+  const idsModulos = new Map();
+  for (const f of hojas['Módulos'].filas) {
+    const id = f.celda('ID');
+    if (!id) {
+      informe.error(`${f.donde('ID')}: falta el ID del módulo.`);
+    } else if (idsModulos.has(id)) {
+      informe.error(`${f.donde('ID')}: el ID «${id}» está repetido (ya aparece en la fila ${idsModulos.get(id)}).`);
+    } else {
+      idsModulos.set(id, f.numero);
+    }
+    if (!f.celda('Título')) informe.error(`${f.donde('Título')}: falta el título del módulo.`);
+    const imagen = f.celda('Imagen');
+    comprobarImagen(imagen, f.donde('Imagen'));
+    avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+    modulos.push({
+      id,
+      titulo: f.celda('Título'),
+      descripcion: f.celda('Descripción'),
+      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+    });
+  }
+
+  // ---------- Pantallas ----------
+  const pantallas = [];
+  const pantallasPorId = new Map();
+  for (const f of hojas['Pantallas'].filas) {
+    const id = f.celda('ID');
+    const tipo = f.celda('Tipo');
+    const modulo = f.celda('Módulo');
+
+    if (!id) {
+      informe.error(`${f.donde('ID')}: falta el ID de la pantalla.`);
+    } else if (pantallasPorId.has(id)) {
+      informe.error(`${f.donde('ID')}: el ID «${id}» está repetido (ya aparece en la fila ${pantallasPorId.get(id).fila}). Cada pantalla necesita un ID distinto.`);
+    }
+
+    if (!tipo) {
+      informe.error(`${f.donde('Tipo')}: falta el tipo de pantalla.`);
+    } else if (!(tipo in TIPOS)) {
+      const sugerencia = sugerirTipo(tipo);
+      informe.error(`${f.donde('Tipo')}: el tipo «${tipo}» no existe.${sugerencia ? ` ¿Querías decir «${sugerencia}»?` : ''} Los tipos válidos son: ${Object.keys(TIPOS).join(', ')}.`);
+    }
+
+    if (tipo !== 'Portada') {
+      if (!modulo) {
+        informe.error(`${f.donde('Módulo')}: falta el módulo. Solo la portada puede ir sin módulo.`);
+      } else if (!idsModulos.has(modulo)) {
+        informe.error(`${f.donde('Módulo')}: el módulo «${modulo}» no existe en la pestaña Módulos.`);
+      }
+    } else if (modulo && !idsModulos.has(modulo)) {
+      informe.error(`${f.donde('Módulo')}: el módulo «${modulo}» no existe en la pestaña Módulos.`);
+    }
+
+    const titulo = f.celda('Título');
+    if (!titulo) informe.error(`${f.donde('Título')}: falta el título de la pantalla.`);
+
+    const imagen = f.celda('Imagen');
+    comprobarImagen(imagen, f.donde('Imagen'));
+    // La imagen de la portada es un fondo decorativo: no necesita texto alternativo.
+    if (tipo !== 'Portada') avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+
+    const estado = f.celda('Estado');
+    if (!estado) {
+      informe.aviso(`${f.donde('Estado')}: la pantalla ${id} no tiene estado.`);
+    } else if (!ESTADOS.includes(estado)) {
+      informe.aviso(`${f.donde('Estado')}: el estado «${estado}» no es válido. Usa ${ESTADOS.join(', ')}.`);
+    } else if (estado !== 'Aprobado') {
+      informe.aviso(`${f.donde('Estado')}: la pantalla ${id} está en «${estado}», todavía no está aprobada.`);
+    }
+
+    const limites = LIMITES[tipo] || {};
+    avisarLongitud(titulo, limites.titulo, f.donde('Título'));
+    avisarLongitud(f.celda('Texto'), limites.texto, f.donde('Texto'));
+
+    const pantalla = {
+      id,
+      modulo: modulo || null,
+      tipo,
+      clave: TIPOS[tipo] || null,
+      titulo,
+      antetitulo: f.celda('Antetítulo'),
+      texto: f.celda('Texto'),
+      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+      locucion: f.celda('Locución'),
+      estado,
+    };
+    if (tipo === 'Pestañas' || tipo === 'Acordeón') pantalla.elementos = [];
+    if (tipo === 'Test') pantalla.preguntas = [];
+
+    pantallas.push(pantalla);
+    if (id && !pantallasPorId.has(id)) pantallasPorId.set(id, { pantalla, fila: f.numero });
+  }
+
+  // ---------- Elementos (pestañas y apartados de acordeón) ----------
+  for (const f of hojas['Elementos'].filas) {
+    const idPantalla = f.celda('Pantalla');
+    const destino = pantallasPorId.get(idPantalla);
+    if (!destino) {
+      informe.error(`${f.donde('Pantalla')}: la pantalla «${idPantalla}» no existe en la pestaña Pantallas.`);
+      continue;
+    }
+    const { pantalla } = destino;
+    if (!pantalla.clave) continue; // tipo desconocido: ya se ha dado el error en Pantallas
+    if (!pantalla.elementos) {
+      informe.aviso(`${f.donde('Pantalla')}: la pantalla ${idPantalla} es de tipo «${pantalla.tipo}» y no usa elementos. Esta fila se ignorará.`);
+      continue;
+    }
+    const titulo = f.celda('Título');
+    const textoEl = f.celda('Texto');
+    if (!titulo) informe.error(`${f.donde('Título')}: falta el título de este elemento.`);
+    if (!textoEl) informe.error(`${f.donde('Texto')}: falta el texto de este elemento.`);
+    const limites = LIMITES[pantalla.tipo];
+    avisarLongitud(titulo, limites.elementoTitulo, f.donde('Título'));
+    avisarLongitud(textoEl, limites.elementoTexto, f.donde('Texto'));
+    const imagen = f.celda('Imagen');
+    comprobarImagen(imagen, f.donde('Imagen'));
+    avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+    const orden = Number(f.valor('Orden'));
+    pantalla.elementos.push({
+      orden: Number.isFinite(orden) ? orden : pantalla.elementos.length + 1,
+      titulo,
+      texto: textoEl,
+      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+    });
+  }
+
+  // ---------- Preguntas ----------
+  for (const f of hojas['Preguntas'].filas) {
+    const idPantalla = f.celda('Pantalla');
+    const destino = pantallasPorId.get(idPantalla);
+    if (!destino) {
+      informe.error(`${f.donde('Pantalla')}: la pantalla «${idPantalla}» no existe en la pestaña Pantallas.`);
+      continue;
+    }
+    const { pantalla } = destino;
+    if (!pantalla.clave) continue; // tipo desconocido: ya se ha dado el error en Pantallas
+    if (!pantalla.preguntas) {
+      informe.aviso(`${f.donde('Pantalla')}: la pantalla ${idPantalla} es de tipo «${pantalla.tipo}», no Test. Esta pregunta se ignorará.`);
+      continue;
+    }
+    const enunciado = f.celda('Enunciado');
+    if (!enunciado) informe.error(`${f.donde('Enunciado')}: falta el enunciado de la pregunta.`);
+    avisarLongitud(enunciado, LIMITES['Test'].enunciado, f.donde('Enunciado'));
+
+    const opciones = [];
+    for (const letra of LETRAS) {
+      const opcion = f.celda(`Opción ${letra}`);
+      if (opcion) {
+        opciones.push({ letra, texto: opcion });
+        avisarLongitud(opcion, LIMITES['Test'].opcion, f.donde(`Opción ${letra}`));
+      }
+    }
+    if (opciones.length < 2) {
+      informe.error(`${f.donde('Opción A')}: la pregunta necesita al menos dos opciones.`);
+    }
+
+    const correcta = f.celda('Correcta').toUpperCase();
+    if (!correcta) {
+      informe.error(`${f.donde('Correcta')}: falta la letra de la respuesta correcta.`);
+    } else if (!LETRAS.includes(correcta)) {
+      informe.error(`${f.donde('Correcta')}: «${f.celda('Correcta')}» no es válida. Escribe una letra de la A a la D.`);
+    } else if (!opciones.some((o) => o.letra === correcta)) {
+      informe.error(`${f.donde('Correcta')}: la respuesta correcta es la ${correcta}, pero la Opción ${correcta} está vacía.`);
+    }
+
+    const numero = Number(f.valor('Nº'));
+    pantalla.preguntas.push({
+      numero: Number.isFinite(numero) ? numero : pantalla.preguntas.length + 1,
+      enunciado,
+      opciones,
+      correcta,
+      explicacion: f.celda('Explicación'),
+    });
+  }
+
+  // ---------- Comprobaciones finales por pantalla ----------
+  for (const { pantalla, fila } of pantallasPorId.values()) {
+    const donde = `Pantallas, fila ${fila}`;
+    if (pantalla.elementos) {
+      pantalla.elementos.sort((a, b) => a.orden - b.orden);
+      const n = pantalla.elementos.length;
+      const { minElementos, maxElementos } = LIMITES[pantalla.tipo];
+      const nombre = pantalla.tipo === 'Pestañas' ? 'pestañas' : 'apartados';
+      if (n === 0) {
+        informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) no tiene ${nombre} en la pestaña Elementos.`);
+      } else if (n < minElementos || n > maxElementos) {
+        informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${n} ${nombre}; lo recomendado es de ${minElementos} a ${maxElementos}.`);
+      }
+    }
+    if (pantalla.preguntas) {
+      pantalla.preguntas.sort((a, b) => a.numero - b.numero);
+      if (pantalla.preguntas.length === 0) {
+        informe.error(`${donde}: la pantalla ${pantalla.id} es un Test sin preguntas. Añádelas en la pestaña Preguntas.`);
+      }
+    }
+  }
+
+  const datos = {
+    curso: {
+      id: curso.id,
+      titulo: curso.titulo,
+      cliente: curso.cliente,
+      tema: curso.tema,
+      idioma: curso.idioma,
+      notaMinima: curso.notaMinima,
+      resultados: {
+        aprueba: { titulo: curso.tituloAprueba, texto: curso.textoAprueba },
+        noAprueba: { titulo: curso.tituloSuspende, texto: curso.textoSuspende },
+      },
+    },
+    modulos,
+    pantallas,
+  };
+
+  return { datos, ...informe };
+}
