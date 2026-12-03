@@ -54,7 +54,12 @@ const logoBlanco = archivosTema.find((f) => /^logo-white\.(svg|png|jpe?g|webp)$/
 // que usa el curso y que ya existen.
 const clavesUsadas = [...new Set(datos.pantallas.map((p) => p.clave))];
 const existe = (nombre, ext) => fs.existsSync(path.join(PLANTILLAS, `${nombre}.${ext}`));
-const nombres = [...ARCHIVOS_FIJOS, ...clavesUsadas.filter((c) => !ARCHIVOS_FIJOS.includes(c) && existe(c, 'js'))];
+// Algunas plantillas necesitan otra: el Test muestra la pantalla de Resultados.
+const ACOMPANANTES = { test: ['resultados'] };
+const nombres = [...new Set([
+  ...ARCHIVOS_FIJOS,
+  ...clavesUsadas.filter((c) => existe(c, 'js')).flatMap((c) => [c, ...(ACOMPANANTES[c] || [])]),
+])].filter((n) => existe(n, 'js'));
 const pendientes = clavesUsadas.filter((c) => !existe(c, 'js'));
 
 const css = nombres.filter((n) => existe(n, 'css'))

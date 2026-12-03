@@ -1,0 +1,22 @@
+/* Plantilla: Resultados del test (adaptable)
+   Escritorio: imagen a la izquierda y puntuación a la derecha.
+   Pantallas estrechas: imagen arriba y puntuación debajo. */
+.resultados-imagen{flex:1;min-width:0}
+.resultados{width:clamp(22rem,16rem + 18vw,39rem);flex:none;padding:clamp(1.75rem,1rem + 2.5vw,3.25rem);display:flex;flex-direction:column;gap:.75rem}
+.resultados-cifra{font-size:clamp(4rem,2.5rem + 6vw,8.5rem);font-weight:var(--peso-titulo);line-height:1;color:var(--color-oscuro)}
+.resultados-aciertos{font-size:var(--texto-grande)}
+.resultados-barra{position:relative;width:min(100%,16rem);height:.25rem;background:var(--color-separador);margin-top:.5rem}
+.resultados-relleno{position:absolute;left:0;top:0;bottom:0;background:var(--color-principal);transition:width 1s}
+.resultados-marca{position:absolute;top:-.4rem;width:2px;height:1.05rem;background:var(--color-oscuro)}
+.resultados-minimo{font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
+.resultados-hueco{flex:1;min-height:.75rem}
+.resultados h2{font-size:clamp(2rem,1.5rem + 1.6vw,2.75rem)}
+.resultados-botones{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
+.resultados-botones .boton{flex:1 1 12rem;color:var(--color-oscuro);border-color:var(--color-gris-oscuro)}
+.boton.lleno{background:var(--color-principal);border-color:var(--color-principal);color:var(--color-blanco)}
+.resultados-botones .boton.lleno{color:var(--color-blanco);border-color:var(--color-principal)}
+@media (max-width:56em){
+  .resultados-imagen{flex:none;height:clamp(10rem,35vw,16rem)}
+  .resultados{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.resultados-relleno{transition:none}}
