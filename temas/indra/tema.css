@@ -32,9 +32,6 @@
 
   --color-sombra: #00151D;        /* Sombras y velos */
 
-  /* Logo (logo.svg). Es azul oscuro: sobre fondos oscuros se pinta en blanco. */
-  --filtro-logo-fondo-oscuro: brightness(0) invert(1);
-
   /* Formas */
   --radio-contenedor: 14px;
   --radio-boton: 10px;

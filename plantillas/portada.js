@@ -1,12 +1,13 @@
 /* Plantilla: Portada
    Imagen de fondo a pantalla completa y tarjeta esmerilada con
-   el logo del tema, antetítulo, título, texto y botón Comenzar. */
+   el logo en blanco del tema, antetítulo, título, texto y botón Comenzar. */
 Motor.registrar('portada', {
   cabecera: false,
   html(p, ctx) {
     const { esc, t, imagen, icono, nodos, parrafos } = Motor;
-    const logo = ctx.tema && ctx.tema.logo
-      ? `<img class="portada-logo" src="${esc(ctx.tema.logo)}" alt="${esc(ctx.curso.cliente)}">`
+    // La tarjeta es oscura: se usa la versión en blanco del logo (logo-white.svg).
+    const logo = ctx.tema && ctx.tema.logoBlanco
+      ? `<img class="portada-logo" src="${esc(ctx.tema.logoBlanco)}" alt="${esc(ctx.curso.cliente)}">`
       : '';
     return `<div class="portada-fondo">${imagen(p.imagen ? { archivo: p.imagen.archivo, alt: '' } : null)}</div>
     <div class="pantalla portada">

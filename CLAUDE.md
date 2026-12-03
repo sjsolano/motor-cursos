@@ -112,6 +112,6 @@ Cómo está montado el curso generado:
 - `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
 - `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
 - Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.
-- `temas/indra/`: `tema.css` (variables de color y tipografía), `fuentes/` (For Future Sans extraída del prototipo) y `logo.svg`, que sale en la portada. El logo es azul oscuro; `--filtro-logo-fondo-oscuro` lo pinta en blanco sobre fondos oscuros.
+- `temas/indra/`: `tema.css` (variables de color y tipografía), `fuentes/` (For Future Sans extraída del prototipo) `logo.svg` (versión normal, para fondos claros) y `logo-white.svg` (versión oficial en blanco, para fondos oscuros como la portada). El generador los pasa a las plantillas como `tema.logo` y `tema.logoBlanco`.
 
 Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

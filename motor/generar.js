@@ -44,7 +44,10 @@ for (const sub of ['css', 'js', 'img']) fs.mkdirSync(path.join(salida, sub), { r
 
 // Tema: se copia la carpeta entera (tema.css, fuentes y logo si lo hay).
 fs.cpSync(carpetaTema, path.join(salida, 'tema'), { recursive: true });
-const logo = fs.readdirSync(carpetaTema).find((f) => /^logo\.(svg|png|jpe?g|webp)$/i.test(f));
+// logo.*: versión normal (para fondos claros). logo-white.*: versión en blanco (para fondos oscuros).
+const archivosTema = fs.readdirSync(carpetaTema);
+const logo = archivosTema.find((f) => /^logo\.(svg|png|jpe?g|webp)$/i.test(f));
+const logoBlanco = archivosTema.find((f) => /^logo-white\.(svg|png|jpe?g|webp)$/i.test(f));
 
 // ---------- 4. Plantillas: CSS y JavaScript ----------
 // Se incluyen el marco, la plantilla provisional y las plantillas de los tipos
@@ -69,7 +72,11 @@ const textos = todosLosTextos[datos.curso.idioma] || todosLosTextos.es;
 if (!todosLosTextos[datos.curso.idioma]) {
   console.log(`⚠ No hay textos de interfaz en «${datos.curso.idioma}»; se usan los de español.`);
 }
-const datosCurso = { ...datos, textos, tema: { nombre: datos.curso.tema, logo: logo ? `tema/${logo}` : null } };
+const datosCurso = { ...datos, textos, tema: {
+  nombre: datos.curso.tema,
+  logo: logo ? `tema/${logo}` : null,
+  logoBlanco: logoBlanco ? `tema/${logoBlanco}` : null,
+} };
 fs.writeFileSync(path.join(salida, 'js', 'datos.js'),
   '// Datos del curso generados desde el storyboard. No editar a mano.\nwindow.CURSO = ' + JSON.stringify(datosCurso, null, 2) + ';\n');
 fs.writeFileSync(path.join(salida, 'curso.json'), JSON.stringify(datos, null, 2) + '\n');
@@ -102,5 +109,5 @@ if (pendientes.length) {
   const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
   console.log(`  Tipos con plantilla provisional: ${nombresTipo.join(', ')}`);
 }
-if (!logo) console.log(`  Nota: el tema «${datos.curso.tema}» no tiene logo (temas/${datos.curso.tema}/logo.svg o .png). La portada se muestra sin logo.`);
+if (!logoBlanco) console.log(`  Nota: el tema «${datos.curso.tema}» no tiene logo en blanco (temas/${datos.curso.tema}/logo-white.svg). La portada se muestra sin logo.`);
 console.log('');

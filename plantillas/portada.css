@@ -2,6 +2,6 @@
 .portada-fondo{position:absolute;inset:0;overflow:hidden}
 .portada{width:100%;max-width:var(--ancho-maximo);margin:0 auto;flex:1;padding:var(--margen);display:flex;flex-direction:column;justify-content:center}
 .portada-tarjeta{width:min(40rem,100%);padding:clamp(2rem,1rem + 3vw,3.5rem) clamp(1.5rem,.8rem + 3vw,3.5rem) clamp(1.75rem,1rem + 2.5vw,3rem);display:flex;flex-direction:column;gap:clamp(1rem,.8rem + .8vw,1.4rem)}
-.portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center;margin-bottom:1.75rem;filter:var(--filtro-logo-fondo-oscuro,none)}
+.portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center;margin-bottom:1.75rem}
 .portada-tarjeta h1{font-size:var(--titulo-portada);line-height:1}
 .portada-tarjeta .boton{align-self:flex-start;margin-top:.6rem}
