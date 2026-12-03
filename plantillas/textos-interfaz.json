@@ -29,6 +29,27 @@
     "vistasDe": "{n} de {total} vistas",
     "actividadCompletada": "¡Bien! Ya puedes continuar.",
     "pestanaVista": "vista",
-    "abiertosDe": "{n} de {total} abiertos"
+    "abiertosDe": "{n} de {total} abiertos",
+    "empezarTest": "Empezar el test",
+    "preguntaDe": "Pregunta {n} de {total}",
+    "enRevision": "revisión",
+    "eligeYConfirma": "Selecciona una respuesta y pulsa Confirmar.",
+    "revisaRespuesta": "Revisa tu respuesta y la correcta.",
+    "confirmar": "Confirmar",
+    "eligeRespuesta": "Selecciona una respuesta antes de confirmar.",
+    "correcto": "¡Correcto!",
+    "incorrecto": "No es correcto. La respuesta correcta es la {letra}.",
+    "siguientePregunta": "Siguiente pregunta",
+    "preguntaAnterior": "Pregunta anterior",
+    "verResultado": "Ver resultado",
+    "tuRespuesta": "tu respuesta",
+    "respuestaCorrecta": "respuesta correcta",
+    "tuPuntuacion": "Tu puntuación",
+    "aciertosDe": "{n} de {total} respuestas correctas",
+    "minimoParaSuperar": "Mínimo para superar: {nota}",
+    "resumenResultado": "Has obtenido un {nota}. El mínimo para superar es {minimo}.",
+    "revisarRespuestas": "Revisar respuestas",
+    "repetirTest": "Repetir el test",
+    "volverAlMenu": "Ir al menú"
   }
 }
