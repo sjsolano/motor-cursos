@@ -1,0 +1,29 @@
+{
+  "es": {
+    "comenzar": "Comenzar",
+    "irAlMenu": "Ir al menú del curso",
+    "menuDelCurso": "Menú del curso",
+    "cerrarMenu": "Cerrar menú",
+    "modulo": "Módulo",
+    "progreso": "Progreso",
+    "repetirPantalla": "Repetir pantalla",
+    "pantallaReiniciada": "Pantalla reiniciada.",
+    "salir": "Salir del curso",
+    "anterior": "Anterior",
+    "siguiente": "Siguiente",
+    "verProgreso": "Ver mi progreso",
+    "cerrarProgreso": "Cerrar progreso",
+    "progresoDelCurso": "Progreso del curso",
+    "pantallaDe": "Pantalla {n} de {total}",
+    "completaActividad": "Completa la actividad para continuar.",
+    "completado": "Completado",
+    "disponible": "Disponible",
+    "bloqueado": "Bloqueado",
+    "pantallaActual": "pantalla actual",
+    "completada": "completada",
+    "pendiente": "pendiente",
+    "bloqueada": "bloqueada",
+    "plantillaPendiente": "Plantilla pendiente: {tipo}",
+    "plantillaPendienteNota": "Esta pantalla se mostrará cuando exista su plantilla. De momento puedes pasar con Siguiente."
+  }
+}

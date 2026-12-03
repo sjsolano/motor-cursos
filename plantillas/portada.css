@@ -1,0 +1,7 @@
+/* Plantilla: Portada */
+.portada-fondo{position:absolute;inset:0}
+.portada{padding:40px;justify-content:center}
+.portada-tarjeta{width:640px;padding:56px 56px 48px;display:flex;flex-direction:column;gap:22px}
+.portada-logo{display:block;max-width:220px;max-height:56px;object-fit:contain;object-position:left center;margin-bottom:28px}
+.portada-tarjeta h1{font-size:64px;line-height:1}
+.portada-tarjeta .boton{align-self:flex-start;margin-top:10px}

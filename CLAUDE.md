@@ -91,9 +91,17 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 Cuando existan, documenta aquí los comandos. La idea es:
 
-- `npm run generar -- S-SDLC`: valida la hoja y genera `salida/S-SDLC/`. (Pendiente.)
+- `npm run generar -- S-SDLC`: valida la hoja y, si no hay errores, borra y vuelve a crear `salida/S-SDLC/` (index.html, tema/, css/, js/, img/ y curso.json). **Ya funciona.** El curso se abre con doble clic en `salida/S-SDLC/index.html`.
 - `npm run validar -- S-SDLC`: solo valida la hoja. **Ya funciona.** Muestra errores y avisos y, si no hay errores, guarda los datos del curso en `salida/S-SDLC/curso.json`.
 
 `cursos/PRUEBA-ERRORES/` es una copia del storyboard con cuatro errores puestos a propósito (imagen que no existe, ID repetido, tipo mal escrito y pregunta sin letra correcta). Sirve para comprobar que el validador los detecta: `npm run validar -- PRUEBA-ERRORES`. No se corrige.
+
+Cómo está montado el curso generado:
+- `plantillas/marco.js` y `marco.css`: cabecera, menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
+- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (portada, texto-imagen; faltan pestanas, acordeon y test). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
+- `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
+- `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
+- Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.
+- `temas/indra/`: `tema.css` (variables de color y tipografía) y `fuentes/` (For Future Sans extraída del prototipo). Si se añade `logo.svg` o `logo.png`, sale en la portada.
 
 Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

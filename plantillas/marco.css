@@ -1,0 +1,118 @@
+/* =========================================================
+   Marco común del curso: lienzo, cabecera, menú de módulos,
+   barra lateral de progreso, botones y animaciones.
+   Copia el estilo del prototipo de referencia.
+   Solo usa variables del tema (tema.css).
+   ========================================================= */
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--color-fondo-pagina);font:17px/1.5 var(--fuente);color:var(--color-oscuro);overflow:hidden;display:grid;place-items:center}
+
+/* Lienzo de 1280 × 720 que se escala a la ventana */
+#ajuste{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%)}
+#escenario{position:relative;width:1280px;height:720px;background:var(--color-oscuro);overflow:hidden;border-radius:6px;box-shadow:0 20px 60px color-mix(in srgb,var(--color-sombra) 40%,transparent);color:var(--color-blanco)}
+.pantalla{position:absolute;inset:0;padding:0 40px 32px;display:flex;flex-direction:column}
+
+h1,h2,h3{font-weight:var(--peso-titulo);margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+h1:focus,h2:focus{outline:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--color-blanco);outline-offset:3px}
+.claro :focus-visible{outline-color:var(--color-principal)}
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Cabecera ---------- */
+.cabecera{height:92px;flex:none;display:flex;align-items:center;gap:16px;color:var(--color-linea);font-size:17px}
+.migas{display:flex;align-items:center;gap:16px;min-width:0;flex:1}
+.migas .curso{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+.migas .actual{color:var(--color-blanco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icono-btn{width:44px;height:44px;border:none;background:none;display:grid;place-items:center;border-radius:var(--radio-boton);color:var(--color-linea);padding:0;flex:none}
+.icono-btn:not([aria-disabled]):hover{background:color-mix(in srgb,var(--color-blanco) 8%,transparent);color:var(--color-blanco)}
+.icono-btn[aria-disabled]{opacity:.3;cursor:not-allowed}
+.num-modulo{width:28px;height:28px;flex:none;border:1.5px solid var(--color-linea);display:grid;place-items:center;font-size:14px}
+.contador{font-size:14px;white-space:nowrap}
+.barra-progreso{width:90px;height:2px;flex:none;background:color-mix(in srgb,var(--color-blanco) 18%,transparent)}
+.barra-progreso i{display:block;height:100%;background:var(--color-claro);transition:width .5s}
+.botonera{display:flex;gap:10px;margin-left:8px}
+
+/* ---------- Contenedores ---------- */
+.zona{flex:1;min-height:0;display:flex;gap:16px}
+.caja{position:relative;border-radius:var(--radio-contenedor);overflow:hidden}
+.claro{background:var(--color-claro);color:var(--color-oscuro)}
+.principal{background:var(--color-principal);color:var(--color-blanco)}
+.esmerilado{background:color-mix(in srgb,var(--color-oscuro) 50%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--color-blanco)}
+.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.nodo{position:absolute;width:14px;height:14px;pointer-events:none;opacity:.7}
+.antetitulo{font-size:15px;font-weight:var(--peso-destacado);color:var(--color-gris-oscuro)}
+.principal .antetitulo,.esmerilado .antetitulo,.oscuro .antetitulo{color:var(--color-gris)}
+.entradilla{font-size:17px;color:var(--color-texto-suave)}
+.principal .entradilla,.esmerilado .entradilla{color:var(--color-texto-suave-inv)}
+
+/* ---------- Botones ---------- */
+.boton{height:52px;padding:0 28px;border:1.5px solid currentColor;border-radius:var(--radio-boton);background:transparent;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .18s,color .18s,transform .15s}
+.boton.blanco{background:var(--color-blanco);border-color:var(--color-blanco);color:var(--color-oscuro)}
+.boton:not(:disabled):hover{background:var(--color-oscuro);border-color:var(--color-oscuro);color:var(--color-blanco)}
+.esmerilado .boton:not(:disabled):hover,.principal .boton:not(:disabled):hover{background:var(--color-blanco);color:var(--color-oscuro);border-color:var(--color-blanco)}
+.boton:disabled{opacity:.35;cursor:not-allowed}
+.boton:not(:disabled):active{transform:scale(.97)}
+.cuadrado{width:44px;height:44px;border-radius:var(--radio-boton);border:1.5px solid currentColor;background:transparent;display:grid;place-items:center;padding:0;flex:none}
+
+/* ---------- Aviso flotante ---------- */
+#aviso{position:absolute;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--color-blanco);color:var(--color-oscuro);padding:12px 20px;border-radius:var(--radio-boton);font-size:15px;transition:.25s;pointer-events:none;z-index:20}
+#aviso.visible{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Menú de módulos ---------- */
+.menu{padding:40px;gap:16px}
+.menu-cabecera{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.menu-cabecera .antetitulo{color:var(--color-gris)}
+.menu-cabecera h1{font-size:46px;margin-top:8px}
+.modulos{flex:1;display:grid;gap:16px}
+.tarjeta-modulo{border:none;padding:0;text-align:left;display:flex;flex-direction:column;background:var(--color-principal);color:var(--color-blanco);transition:transform .2s,box-shadow .2s}
+.tarjeta-modulo:not(:disabled):hover{transform:translateY(-4px);box-shadow:0 16px 30px color-mix(in srgb,var(--color-sombra) 30%,transparent)}
+.tarjeta-modulo:disabled{background:color-mix(in srgb,var(--color-principal) 45%,var(--color-oscuro));color:color-mix(in srgb,var(--color-gris) 70%,var(--color-oscuro));cursor:not-allowed}
+.tarjeta-modulo .imagen{position:relative;height:210px;width:100%;flex:none}
+.tarjeta-modulo:disabled .foto{filter:grayscale(1) brightness(.5)}
+.tarjeta-modulo .cuerpo{flex:1;padding:24px;display:flex;flex-direction:column;gap:8px}
+.tarjeta-modulo .numero{font-size:40px;font-weight:var(--peso-titulo);line-height:1}
+.tarjeta-modulo .titulo{font-size:24px;line-height:1.15}
+.tarjeta-modulo .descripcion{font-size:15px;opacity:.8}
+.tarjeta-modulo .estado{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+
+/* ---------- Barra lateral de progreso ---------- */
+.lateral{position:absolute;left:0;top:0;bottom:0;width:390px;background:var(--color-claro);color:var(--color-oscuro);z-index:15;display:flex;flex-direction:column;box-shadow:12px 0 40px color-mix(in srgb,var(--color-sombra) 35%,transparent);animation:deslizar .32s cubic-bezier(.2,.7,.2,1) both}
+.velo{position:absolute;inset:0;background:color-mix(in srgb,var(--color-sombra) 55%,transparent);z-index:14;border:none;animation:aparecer .25s both}
+.lateral header{padding:26px 24px 18px;border-bottom:1px solid var(--color-separador);display:flex;gap:12px;align-items:flex-start}
+.lateral .donde{font-size:15px;color:var(--color-gris-oscuro)}
+.lateral .titulo-actual{font-size:23px;font-weight:var(--peso-titulo);line-height:1.2;margin-top:4px}
+.lateral .porcentaje{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--color-texto-suave)}
+.lateral .porcentaje div{flex:1;height:3px;background:var(--color-separador)}
+.lateral .porcentaje i{display:block;height:100%;background:var(--color-principal)}
+.lateral .lista{flex:1;overflow:auto;padding:6px 12px 24px}
+.lateral h2{margin:18px 12px 6px;font-weight:var(--peso-destacado);font-size:15px;line-height:1.5;color:var(--color-gris-oscuro);display:flex;justify-content:space-between;letter-spacing:0}
+.lateral h2 span{display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px}
+.lateral ol{list-style:none;margin:0;padding:0}
+.paso{width:100%;display:flex;align-items:center;gap:14px;padding:10px 12px;border:none;background:none;border-radius:var(--radio-boton);text-align:left;font-size:16px;color:var(--color-oscuro)}
+.paso:not(:disabled):hover{background:var(--color-hover-claro)}
+.paso.actual{background:var(--color-blanco);font-weight:var(--peso-destacado)}
+.paso:disabled{color:var(--color-gris);cursor:not-allowed}
+.paso .marca{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--color-gris);color:var(--color-blanco)}
+.paso.hecho .marca{border:none;background:var(--color-principal)}
+.paso.actual .marca{border:none;background:var(--color-oscuro);box-shadow:inset 0 0 0 7px var(--color-oscuro),inset 0 0 0 13px var(--color-blanco)}
+.paso .texto{flex:1}
+
+/* ---------- Animaciones ---------- */
+@keyframes subir{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes emerger{0%{opacity:0;transform:scale(.95)}100%{opacity:1;transform:none}}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+@keyframes deslizar{from{transform:translateX(-100%)}to{transform:none}}
+.entrada .zona>*,.entrada [data-escalonado]>*{animation:subir .6s cubic-bezier(.2,.7,.2,1) both}
+.entrada .zona>*:nth-child(2),.entrada [data-escalonado]>*:nth-child(2){animation-delay:.08s}
+.entrada .zona>*:nth-child(3),.entrada [data-escalonado]>*:nth-child(3){animation-delay:.16s}
+.entrada [data-escalonado]>*:nth-child(4){animation-delay:.24s}
+.entrada [data-escalonado]>*:nth-child(5){animation-delay:.32s}
+.entrada [data-escalonado]>*:nth-child(6){animation-delay:.4s}
+.entrada .nodo{animation:aparecer 1s .3s both}
+.emerge{animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

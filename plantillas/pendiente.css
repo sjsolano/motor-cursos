@@ -1,0 +1,4 @@
+/* Plantilla provisional */
+.pendiente{flex:1;padding:56px 64px;display:flex;flex-direction:column;justify-content:center;gap:18px;border:2px dashed var(--color-gris)}
+.pendiente h2{font-size:52px}
+.pendiente-etiqueta{align-self:flex-start;padding:6px 14px;border-radius:var(--radio-boton);background:var(--color-principal);color:var(--color-blanco);font-size:15px;font-weight:var(--peso-destacado)}

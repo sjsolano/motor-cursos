@@ -417,3 +417,12 @@ export async function cargarCurso(idCurso) {
 
   return { datos, ...informe };
 }
+
+// Carpetas de cursos que hay dentro de cursos/.
+export function cursosDisponibles() {
+  const carpeta = path.join(RAIZ, 'cursos');
+  if (!fs.existsSync(carpeta)) return [];
+  return fs.readdirSync(carpeta, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+    .map((d) => d.name);
+}

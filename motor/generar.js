@@ -1,0 +1,106 @@
+// Comando: npm run generar -- <ID del curso>
+// 1. Revisa el storyboard. Si hay errores, se detiene.
+// 2. Borra salida/<ID>/ y la vuelve a crear con el curso listo para abrir:
+//    index.html, tema/, css/, js/, img/ y curso.json.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { cargarCurso, cursosDisponibles, RAIZ } from './storyboard.js';
+import { mostrarInforme, pedirIdCurso } from './informe.js';
+
+const PLANTILLAS = path.join(RAIZ, 'plantillas');
+
+// Orden de los archivos de plantillas. El marco va primero; «pendiente» se usa
+// para cualquier tipo de pantalla que todavía no tenga plantilla.
+const ARCHIVOS_FIJOS = ['marco', 'pendiente'];
+
+const idCurso = process.argv[2];
+if (!idCurso) {
+  pedirIdCurso('generar', cursosDisponibles());
+  process.exit(1);
+}
+
+// ---------- 1. Revisar ----------
+const resultado = await cargarCurso(idCurso);
+mostrarInforme(idCurso, resultado);
+if (resultado.errores.length) {
+  console.log('✖ No se ha generado el curso porque hay errores. Corrígelos y vuelve a intentarlo.');
+  console.log('');
+  process.exit(1);
+}
+const { datos } = resultado;
+
+// ---------- 2. Comprobar el tema ----------
+const carpetaTema = path.join(RAIZ, 'temas', datos.curso.tema);
+if (!fs.existsSync(path.join(carpetaTema, 'tema.css'))) {
+  console.log(`✖ No encuentro el tema «${datos.curso.tema}» (temas/${datos.curso.tema}/tema.css). Revisa la fila «Tema» de la pestaña Curso.`);
+  process.exit(1);
+}
+
+// ---------- 3. Preparar la carpeta de salida ----------
+const salida = path.join(RAIZ, 'salida', idCurso);
+fs.rmSync(salida, { recursive: true, force: true });
+for (const sub of ['css', 'js', 'img']) fs.mkdirSync(path.join(salida, sub), { recursive: true });
+
+// Tema: se copia la carpeta entera (tema.css, fuentes y logo si lo hay).
+fs.cpSync(carpetaTema, path.join(salida, 'tema'), { recursive: true });
+const logo = fs.readdirSync(carpetaTema).find((f) => /^logo\.(svg|png|jpe?g|webp)$/i.test(f));
+
+// ---------- 4. Plantillas: CSS y JavaScript ----------
+// Se incluyen el marco, la plantilla provisional y las plantillas de los tipos
+// que usa el curso y que ya existen.
+const clavesUsadas = [...new Set(datos.pantallas.map((p) => p.clave))];
+const existe = (nombre, ext) => fs.existsSync(path.join(PLANTILLAS, `${nombre}.${ext}`));
+const nombres = [...ARCHIVOS_FIJOS, ...clavesUsadas.filter((c) => !ARCHIVOS_FIJOS.includes(c) && existe(c, 'js'))];
+const pendientes = clavesUsadas.filter((c) => !existe(c, 'js'));
+
+const css = nombres.filter((n) => existe(n, 'css'))
+  .map((n) => `/* ===== plantillas/${n}.css ===== */\n` + fs.readFileSync(path.join(PLANTILLAS, `${n}.css`), 'utf8'))
+  .join('\n');
+fs.writeFileSync(path.join(salida, 'css', 'curso.css'), css);
+
+for (const n of nombres) fs.copyFileSync(path.join(PLANTILLAS, `${n}.js`), path.join(salida, 'js', `${n}.js`));
+
+// ---------- 5. Datos del curso ----------
+// Se guardan como script (datos.js) y no como JSON para que el curso
+// funcione abriendo index.html con doble clic, sin servidor.
+const todosLosTextos = JSON.parse(fs.readFileSync(path.join(PLANTILLAS, 'textos-interfaz.json'), 'utf8'));
+const textos = todosLosTextos[datos.curso.idioma] || todosLosTextos.es;
+if (!todosLosTextos[datos.curso.idioma]) {
+  console.log(`⚠ No hay textos de interfaz en «${datos.curso.idioma}»; se usan los de español.`);
+}
+const datosCurso = { ...datos, textos, tema: { nombre: datos.curso.tema, logo: logo ? `tema/${logo}` : null } };
+fs.writeFileSync(path.join(salida, 'js', 'datos.js'),
+  '// Datos del curso generados desde el storyboard. No editar a mano.\nwindow.CURSO = ' + JSON.stringify(datosCurso, null, 2) + ';\n');
+fs.writeFileSync(path.join(salida, 'curso.json'), JSON.stringify(datos, null, 2) + '\n');
+
+// ---------- 6. Imágenes que usa el curso ----------
+const imagenes = new Set();
+const anotar = (img) => { if (img && img.archivo) imagenes.add(img.archivo); };
+datos.modulos.forEach((m) => anotar(m.imagen));
+datos.pantallas.forEach((p) => {
+  anotar(p.imagen);
+  (p.elementos || []).forEach((e) => anotar(e.imagen));
+});
+for (const archivo of imagenes) {
+  fs.copyFileSync(path.join(RAIZ, 'cursos', idCurso, 'img', archivo), path.join(salida, 'img', archivo));
+}
+
+// ---------- 7. index.html ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const html = fs.readFileSync(path.join(PLANTILLAS, 'index.html'), 'utf8')
+  .replace('{{idioma}}', esc(datos.curso.idioma))
+  .replace('{{titulo}}', esc(datos.curso.titulo))
+  .replace('{{scripts}}', nombres.map((n) => `<script src="js/${n}.js"></script>`).join('\n'));
+fs.writeFileSync(path.join(salida, 'index.html'), html);
+
+// ---------- Resultado ----------
+console.log(`✔ Curso generado en salida/${idCurso}/`);
+console.log(`  Ábrelo con doble clic en salida/${idCurso}/index.html`);
+console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}`);
+if (pendientes.length) {
+  const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
+  console.log(`  Tipos con plantilla provisional: ${nombresTipo.join(', ')}`);
+}
+if (!logo) console.log(`  Nota: el tema «${datos.curso.tema}» no tiene logo (temas/${datos.curso.tema}/logo.svg o .png). La portada se muestra sin logo.`);
+console.log('');

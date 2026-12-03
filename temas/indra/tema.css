@@ -1,0 +1,42 @@
+/* =========================================================
+   Tema: Indra
+   Colores, tipografía y logo del cliente.
+   Las plantillas solo usan estas variables: para crear otro
+   tema basta con copiar esta carpeta y cambiar los valores.
+   ========================================================= */
+
+/* Tipografía For Future Sans (4 grosores) */
+@font-face { font-family: 'For Future Sans'; src: url('fuentes/ForFutureSans-Light.otf') format('opentype'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'For Future Sans'; src: url('fuentes/ForFutureSans-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'For Future Sans'; src: url('fuentes/ForFutureSans-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'For Future Sans'; src: url('fuentes/ForFutureSans-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+
+  /* Tipografía */
+  --fuente: 'For Future Sans', system-ui, sans-serif;
+  --peso-titulo: 300;      /* Light en titulares */
+  --peso-destacado: 500;   /* Medium para antetítulos y etiquetas */
+
+  /* Colores de marca */
+  --color-oscuro: #002532;        /* Azul Oscuro: fondo del curso */
+  --color-principal: #004254;     /* Azul Amazónico: botones y contenedores */
+  --color-claro: #E3E2DA;         /* Gris Cerámica: contenedores claros */
+  --color-gris: #AAAA9F;          /* Gris Acero claro */
+  --color-gris-oscuro: #646459;   /* Gris Acero oscuro */
+  --color-texto-suave: #4C5A5D;   /* Textos secundarios sobre fondo claro */
+  --color-texto-suave-inv: #D5DADB; /* Textos secundarios sobre fondo oscuro */
+  --color-linea: #C5CBC8;         /* Iconos y líneas de la cabecera */
+  --color-separador: #C9C8BE;     /* Separadores sobre fondo claro */
+  --color-hover-claro: #EDECE6;   /* Fondo al pasar el ratón sobre fondo claro */
+  --color-blanco: #FFFFFF;
+
+  /* Fondo de la página alrededor del curso (claro / oscuro) */
+  --color-fondo-pagina: light-dark(#C9CCC7, #00151D);
+  --color-sombra: #00151D;
+
+  /* Formas */
+  --radio-contenedor: 14px;
+  --radio-boton: 10px;
+}

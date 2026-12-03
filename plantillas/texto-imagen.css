@@ -1,0 +1,5 @@
+/* Plantilla: Texto con imagen */
+.ti-imagen{width:460px;flex:none}
+.ti-texto{flex:1;padding:56px 64px;display:flex;flex-direction:column;justify-content:flex-end;gap:20px}
+.ti-texto h2{font-size:52px}
+.ti-cuerpo{display:flex;flex-direction:column;gap:12px;font-size:18px;max-width:640px}

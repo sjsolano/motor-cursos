@@ -1,0 +1,328 @@
+/* =========================================================
+   Marco común del curso
+   Cabecera con migas y botones, menú de módulos, navegación
+   anterior / siguiente, barra de progreso y barra lateral.
+   No contiene textos del curso: todo sale de window.CURSO
+   (los datos del storyboard y los textos de interfaz).
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const DATOS = window.CURSO;
+  const TEXTOS = DATOS.textos;
+
+  /* ---------- Utilidades que también usan las plantillas ---------- */
+
+  // Evita que un texto de la hoja se interprete como código HTML.
+  function esc(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Texto de interfaz, con huecos como {n} o {tipo}.
+  function t(clave, valores = {}) {
+    let s = TEXTOS[clave] ?? clave;
+    for (const [k, v] of Object.entries(valores)) s = s.replace(`{${k}}`, v);
+    return s;
+  }
+
+  // Convierte los saltos de línea de la hoja en párrafos.
+  function parrafos(texto, atributos = '') {
+    return String(texto || '').split(/\n+/).filter((p) => p.trim())
+      .map((p) => `<p ${atributos}>${esc(p.trim())}</p>`).join('');
+  }
+
+  // Imagen del curso. Si no tiene texto alternativo, es decorativa (alt="").
+  function imagen(img, clase = 'foto') {
+    if (!img) return '';
+    return `<img class="${clase}" src="img/${encodeURIComponent(img.archivo)}" alt="${esc(img.alt)}">`;
+  }
+
+  const ICONOS = {
+    home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+    chev: '<path d="m9 5 7 7-7 7"/>',
+    up: '<path d="m18 15-6-6-6 6"/>',
+    re: '<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3.5v5h-5"/>',
+    x: '<path d="M5 5l14 14M19 5 5 19"/>',
+    l: '<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
+    r: '<path d="M4 12h16"/><path d="m14 6 6 6-6 6"/>',
+    menu: '<path d="M3 5h18M3 12h18M3 19h18"/>',
+    ok: '<path d="M20 6 9 17l-5-5"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    ur: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+    hand: '<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10V9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.3L3 15.5a2 2 0 0 1 3-2.6L9 15"/>',
+  };
+  function icono(nombre, tam = 22, grosor = 1.6) {
+    return `<svg aria-hidden="true" focusable="false" width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round">${ICONOS[nombre] || ''}</svg>`;
+  }
+
+  // Las cuatro crucecitas decorativas en las esquinas de los contenedores.
+  function nodos(margen = 18) {
+    const cruz = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 0v14M0 7h14" stroke="currentColor" stroke-width="1.2"/></svg>';
+    return [`left:${margen}px;top:${margen}px`, `right:${margen}px;top:${margen}px`, `left:${margen}px;bottom:${margen}px`, `right:${margen}px;bottom:${margen}px`]
+      .map((pos) => `<span class="nodo" style="${pos}">${cruz}</span>`).join('');
+  }
+
+  /* ---------- Registro de plantillas ---------- */
+
+  // Cada plantilla se registra así:
+  // Motor.registrar('clave', { html(pantalla, ctx), completa?(estado), cabecera?: false, acciones?: {} })
+  const plantillas = {};
+  function registrar(clave, definicion) { plantillas[clave] = definicion; }
+  function plantillaDe(pantalla) { return plantillas[pantalla.clave] || plantillas.pendiente; }
+
+  /* ---------- Estructura del curso ---------- */
+
+  const PANTALLAS = DATOS.pantallas;
+  const MODULOS = DATOS.modulos.map((m) => ({
+    ...m,
+    pantallas: PANTALLAS.map((p, i) => (p.modulo === m.id ? i : -1)).filter((i) => i >= 0),
+  })).filter((m) => m.pantallas.length);
+  const NAVEGABLES = MODULOS.flatMap((m) => m.pantallas); // las que cuentan para el progreso
+  const PORTADA = Math.max(0, PANTALLAS.findIndex((p) => p.clave === 'portada'));
+  const MENU = 'menu';
+
+  const S = {
+    actual: PORTADA,     // índice de la pantalla, o 'menu'
+    volver: null,        // pantalla a la que vuelve «Cerrar menú»
+    hechas: new Set(),   // pantallas completadas
+    estado: {},          // estado interno de cada pantalla (pestañas vistas, respuestas…)
+    lateral: false,
+  };
+
+  const moduloDe = (i) => MODULOS.findIndex((m) => m.pantallas.includes(i));
+  const moduloHecho = (m) => MODULOS[m].pantallas.every((i) => S.hechas.has(i));
+  const moduloAbierto = (m) => m === 0 || moduloHecho(m - 1);
+
+  function estadoDe(i) { return (S.estado[i] = S.estado[i] || {}); }
+
+  function completa(i) {
+    const p = plantillaDe(PANTALLAS[i]);
+    return p.completa ? p.completa(estadoDe(i), PANTALLAS[i]) : true;
+  }
+
+  function alcanzable(i) {
+    if (S.hechas.has(i) || i === S.actual) return true;
+    const m = moduloDe(i);
+    if (m < 0 || !moduloAbierto(m)) return false;
+    const lista = MODULOS[m].pantallas;
+    return lista.slice(0, lista.indexOf(i)).every((j) => S.hechas.has(j));
+  }
+
+  /* ---------- Elementos de la página ---------- */
+
+  const $ = (s) => document.querySelector(s);
+  const escenario = $('#escenario');
+
+  function aviso(texto) {
+    const e = $('#aviso');
+    if (!e) return;
+    e.textContent = texto;
+    e.classList.add('visible');
+    clearTimeout(e._t);
+    e._t = setTimeout(() => e.classList.remove('visible'), 2600);
+  }
+
+  /* ---------- Cabecera ---------- */
+
+  function cabecera(i) {
+    const p = PANTALLAS[i];
+    const m = moduloDe(i);
+    const k = NAVEGABLES.indexOf(i) + 1;
+    const total = NAVEGABLES.length;
+    const pct = total ? Math.round((k / total) * 100) : 0;
+    const bloqueada = !completa(i);
+    return `<header class="cabecera">
+      <nav class="migas" aria-label="${esc(t('progreso'))}">
+        <button class="icono-btn" data-accion="menu" aria-label="${esc(t('irAlMenu'))}">${icono('home', 30, 1.3)}</button>
+        <span class="curso">${esc(DATOS.curso.titulo)}</span>${icono('chev', 24, 1.3)}
+        ${m >= 0 ? `<span class="num-modulo"><span class="solo-lectores">${esc(t('modulo'))} </span>${m + 1}</span>` : ''}
+        <span class="actual" aria-current="page">${esc(p.titulo)}</span>
+      </nav>
+      ${k ? `<span class="contador">${String(k).padStart(2, '0')} / ${total}</span>
+      <div class="barra-progreso" role="progressbar" aria-label="${esc(t('progreso'))}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>` : ''}
+      <div class="botonera">
+        <button class="icono-btn" data-accion="repetir" aria-label="${esc(t('repetirPantalla'))}">${icono('re', 28, 1.3)}</button>
+        <button class="icono-btn" data-accion="salir" aria-label="${esc(t('salir'))}">${icono('x', 28, 1.3)}</button>
+        <button class="icono-btn" data-accion="anterior" aria-label="${esc(t('anterior'))}">${icono('l', 28, 1.3)}</button>
+        <button class="icono-btn" data-accion="siguiente" aria-label="${esc(t('siguiente'))}" ${bloqueada ? 'aria-disabled="true"' : ''}>${icono('r', 28, 1.3)}</button>
+        <button class="icono-btn" data-accion="lateral" aria-label="${esc(t('verProgreso'))}" aria-expanded="${S.lateral}">${icono('menu', 28, 1.3)}</button>
+      </div>
+    </header>`;
+  }
+
+  // Las plantillas llaman a esto cuando el alumno completa la actividad,
+  // para que se desbloquee la flecha Siguiente sin redibujar la pantalla.
+  function refrescarCabecera() {
+    const h = escenario.querySelector('.cabecera');
+    if (h && typeof S.actual === 'number') h.outerHTML = cabecera(S.actual);
+  }
+
+  /* ---------- Menú de módulos ---------- */
+
+  function menu() {
+    return `<div class="pantalla menu">
+      <div class="menu-cabecera">
+        <div><span class="antetitulo">${esc(t('menuDelCurso'))}</span><h1>${esc(DATOS.curso.titulo)}</h1></div>
+        <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}" style="color:var(--color-linea)">${icono('x')}</button>
+      </div>
+      <div class="modulos" data-escalonado style="grid-template-columns:repeat(${Math.max(MODULOS.length, 1)},minmax(0,1fr))">
+        ${MODULOS.map((m, i) => {
+          const hecho = moduloHecho(i);
+          const abierto = moduloAbierto(i);
+          const estado = hecho ? t('completado') : abierto ? t('disponible') : t('bloqueado');
+          const ic = hecho ? icono('ok', 16, 2) : abierto ? icono('ur', 16, 2) : icono('lock', 16, 2);
+          return `<button class="caja tarjeta-modulo" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'} aria-label="${esc(m.titulo)}: ${esc(estado)}">
+            <span class="imagen">${m.imagen ? imagen({ archivo: m.imagen.archivo, alt: '' }) : ''}</span>
+            <span class="cuerpo"><span class="numero">${String(i + 1).padStart(2, '0')}</span><span class="titulo">${esc(m.titulo)}</span>
+            <span class="descripcion">${esc(m.descripcion)}</span><span class="estado">${ic}${esc(estado)}</span></span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  /* ---------- Barra lateral de progreso ---------- */
+
+  function lateral() {
+    const k = NAVEGABLES.indexOf(S.actual) + 1;
+    const pct = NAVEGABLES.length ? Math.round((NAVEGABLES.filter((i) => S.hechas.has(i)).length / NAVEGABLES.length) * 100) : 0;
+    const tituloActual = S.actual === MENU ? t('menuDelCurso') : PANTALLAS[S.actual].titulo;
+    const paso = (i) => {
+      const actual = i === S.actual;
+      const hecho = S.hechas.has(i) && !actual;
+      const puede = alcanzable(i);
+      const estado = actual ? t('pantallaActual') : hecho ? t('completada') : puede ? t('pendiente') : t('bloqueada');
+      return `<li><button class="paso ${hecho ? 'hecho' : ''} ${actual ? 'actual' : ''}" data-accion="saltar" data-i="${i}" ${puede ? '' : 'disabled'} ${actual ? 'aria-current="step"' : ''} aria-label="${esc(PANTALLAS[i].titulo)}: ${esc(estado)}">
+        <span class="marca">${hecho ? icono('ok', 14, 2.4) : ''}</span><span class="texto">${esc(PANTALLAS[i].titulo)}</span>${puede ? '' : icono('lock', 15, 1.8)}</button></li>`;
+    };
+    return `<button class="velo" data-accion="lateral" aria-label="${esc(t('cerrarProgreso'))}" tabindex="-1"></button>
+    <aside class="lateral" role="dialog" aria-modal="true" aria-label="${esc(t('progresoDelCurso'))}">
+      <header>
+        <div style="flex:1">
+          <div class="donde">${k ? esc(t('pantallaDe', { n: k, total: NAVEGABLES.length })) + ' · ' : ''}${esc(DATOS.curso.titulo)}</div>
+          <div class="titulo-actual">${esc(tituloActual)}</div>
+          <div class="porcentaje"><div><i style="width:${pct}%"></i></div>${pct} %</div>
+        </div>
+        <button class="cuadrado" data-accion="lateral" aria-label="${esc(t('cerrarProgreso'))}">${icono('up')}</button>
+      </header>
+      <div class="lista">
+        ${MODULOS.map((m, mi) => `<h2>${esc(m.titulo)}${moduloAbierto(mi) ? '' : `<span>${icono('lock', 12, 1.8)}${esc(t('bloqueado'))}</span>`}</h2>
+        <ol>${m.pantallas.map(paso).join('')}</ol>`).join('')}
+      </div>
+    </aside>`;
+  }
+
+  /* ---------- Dibujar la pantalla actual ---------- */
+
+  function ctx(i) {
+    return { estado: estadoDe(i), indice: i, refrescarCabecera, aviso, redibujar: dibujar, curso: DATOS.curso, tema: DATOS.tema };
+  }
+
+  function dibujar() {
+    let html;
+    if (S.actual === MENU) {
+      html = menu();
+    } else {
+      const p = PANTALLAS[S.actual];
+      const plantilla = plantillaDe(p);
+      const cuerpo = plantilla.html(p, ctx(S.actual));
+      html = plantilla.cabecera === false ? cuerpo : `<div class="pantalla">${cabecera(S.actual)}${cuerpo}</div>`;
+    }
+    escenario.innerHTML = html + (S.lateral ? lateral() : '') + '<div id="aviso" role="status" aria-live="polite"></div>';
+  }
+
+  function ir(destino) {
+    S.lateral = false;
+    if (typeof S.actual === 'number' && completa(S.actual)) S.hechas.add(S.actual);
+    if (typeof destino === 'number' && NAVEGABLES.includes(destino)) S.volver = destino;
+    S.actual = destino;
+    dibujar();
+    // Animación de entrada
+    escenario.classList.remove('entrada');
+    void escenario.offsetWidth;
+    escenario.classList.add('entrada');
+    clearTimeout(ir._t);
+    ir._t = setTimeout(() => escenario.classList.remove('entrada'), 1300);
+    // El foco va al título de la pantalla
+    const titulo = escenario.querySelector('h1, h2');
+    if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
+  }
+
+  function siguiente() {
+    const i = S.actual;
+    if (i === MENU) return;
+    if (!completa(i)) { aviso(t('completaActividad')); return; }
+    S.hechas.add(i);
+    const m = moduloDe(i);
+    if (m < 0) return ir(MENU);
+    const lista = MODULOS[m].pantallas;
+    const pos = lista.indexOf(i);
+    ir(pos < lista.length - 1 ? lista[pos + 1] : MENU);
+  }
+
+  function anterior() {
+    const i = S.actual;
+    if (i === MENU) return;
+    const m = moduloDe(i);
+    if (m < 0) return ir(MENU);
+    const lista = MODULOS[m].pantallas;
+    const pos = lista.indexOf(i);
+    ir(pos > 0 ? lista[pos - 1] : MENU);
+  }
+
+  function abrirCerrarLateral() {
+    S.lateral = !S.lateral;
+    dibujar();
+    const foco = S.lateral
+      ? escenario.querySelector('.lateral [aria-current]') || escenario.querySelector('.lateral .cuadrado')
+      : escenario.querySelector('[data-accion=lateral]');
+    if (foco) foco.focus();
+  }
+
+  /* ---------- Acciones de los botones ---------- */
+
+  const ACCIONES = {
+    comenzar: () => ir(MENU),
+    menu: () => ir(MENU),
+    cerrarMenu: () => ir(S.volver ?? PORTADA),
+    salir: () => ir(PORTADA),
+    siguiente,
+    anterior,
+    lateral: abrirCerrarLateral,
+    saltar: (b) => ir(+b.dataset.i),
+    modulo: (b) => ir(MODULOS[+b.dataset.i].pantallas[0]),
+    repetir: () => {
+      delete S.estado[S.actual];
+      S.hechas.delete(S.actual);
+      dibujar();
+      aviso(t('pantallaReiniciada'));
+    },
+  };
+
+  escenario.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-accion]');
+    if (!b || b.disabled) return;
+    const nombre = b.dataset.accion;
+    if (ACCIONES[nombre]) return ACCIONES[nombre](b, e);
+    // Acciones propias de la plantilla de la pantalla actual
+    if (typeof S.actual === 'number') {
+      const p = plantillaDe(PANTALLAS[S.actual]);
+      if (p.acciones && p.acciones[nombre]) p.acciones[nombre](b, ctx(S.actual), e);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && S.lateral) abrirCerrarLateral();
+  });
+
+  /* ---------- Escalar el lienzo a la ventana ---------- */
+
+  const ajuste = $('#ajuste');
+  const escalar = () => { ajuste.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1300, innerHeight / 740)})`; };
+  new ResizeObserver(escalar).observe(document.body);
+  escalar();
+
+  /* ---------- Exportar para las plantillas ---------- */
+
+  window.Motor = { registrar, esc, t, parrafos, imagen, icono, nodos, iniciar: () => ir(S.actual) };
+})();
