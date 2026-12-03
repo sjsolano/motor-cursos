@@ -139,9 +139,9 @@ Cuando existan, documenta aquí los comandos. La idea es:
 
 Cómo está montado el curso generado:
 - `plantillas/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (hechas: portada, texto-imagen, datos-clave, proceso, comparador, pestanas, acordeon, hotspots, flip-cards y test; faltan arrastrar, rosco y verdadero-falso). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
+- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 13 tipos). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
 - `plantillas/resultados.js` y `.css`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
-- Pestañas, Acordeón y Test bloquean Siguiente hasta ver todas las pestañas, abrir todos los apartados o responder todas las preguntas.
+- Las pantallas con actividad bloquean Siguiente hasta completarla: ver todas las pestañas, fases o tarjetas, abrir todos los apartados o puntos, llegar a los dos extremos del Comparador, colocar bien todas las tareas de Arrastrar, responder todas las letras del Rosco y todas las afirmaciones o preguntas.
 - `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
 - `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
 - Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.

@@ -54,6 +54,8 @@
     menos: '<path d="M5 12h14"/>',
     flechas: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/>',
     girar: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    agarre: '<circle cx="9" cy="6" r="1.2" fill="currentColor"/><circle cx="15" cy="6" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="15" cy="18" r="1.2" fill="currentColor"/>',
+    saltar: '<path d="m5 5 7 7-7 7"/><path d="m13 5 7 7-7 7"/>',
     // Iconos de la lista permitida de la hoja (columna Icono de Elementos)
     escudo: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     llave: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',

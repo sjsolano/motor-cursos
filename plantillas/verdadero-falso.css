@@ -1,0 +1,44 @@
+/* Plantilla: Verdadero o falso (adaptable)
+   Escritorio: imagen con el título a la izquierda; afirmación, botones y
+   explicación a la derecha. Pantallas estrechas: todo apilado. */
+.vf-lateral{width:clamp(18rem,12rem + 14vw,27rem);flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(.75rem,.5rem + .6vw,1.25rem)}
+.vf-recuadro{position:relative;padding:clamp(1.25rem,1rem + 1vw,1.75rem);display:flex;flex-direction:column;gap:.75rem}
+.vf-recuadro h2{font-size:clamp(1.625rem,1.25rem + 1.2vw,2.25rem)}
+.vf-recuadro .entradilla{color:var(--color-texto-suave-inv)}
+.vf-progreso{display:flex;gap:.375rem;margin-top:.375rem}
+.vf-progreso span{flex:1;height:3px;background:color-mix(in srgb,var(--color-blanco) 30%,transparent)}
+.vf-progreso span.hecha{background:var(--color-blanco)}
+.vf-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--hueco)}
+.vf-afirmacion{flex:1;padding:clamp(1.5rem,1rem + 2vw,3rem);display:flex;flex-direction:column;justify-content:center;gap:1.125rem}
+.vf-enunciado{font-size:clamp(1.375rem,1rem + 1.4vw,2rem);font-weight:var(--peso-titulo);line-height:1.25}
+.vf-opciones{display:grid;grid-template-columns:1fr 1fr;gap:var(--hueco)}
+.vf-opcion{min-height:4rem;display:flex;align-items:center;gap:1rem;padding:.75rem 1.25rem;border:1.5px solid transparent;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);font-size:var(--texto-grande);text-align:left;transition:border-color .18s,background .18s}
+.vf-marca{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;border:1.5px solid var(--color-principal);color:var(--color-principal);display:grid;place-items:center}
+.vf-opcion:not([aria-disabled]):hover{border-color:var(--color-gris)}
+.vf-opcion[aria-disabled]{cursor:default}
+.vf-opcion:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
+.vf-opcion.ok{border-color:var(--color-principal);background:var(--color-hover-claro)}
+.vf-opcion.ok .vf-marca{background:var(--color-principal);color:var(--color-blanco)}
+.vf-opcion.ko{border-color:var(--color-gris-oscuro);background:var(--color-claro)}
+.vf-opcion.ko .vf-marca{background:var(--color-gris-oscuro);border-color:var(--color-gris-oscuro);color:var(--color-blanco)}
+.vf-opcion[aria-disabled]:not(.ok):not(.ko){opacity:.6}
+.vf-retro{min-height:5rem;display:flex;align-items:center;gap:.9rem;padding:1rem 1.25rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);font-size:var(--texto)}
+.vf-retro:not(.vacia){animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
+.vf-retro.vacia{background:transparent;border:1.5px dashed color-mix(in srgb,var(--color-blanco) 35%,transparent);color:var(--color-texto-suave-inv)}
+.vf-retro:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
+.vf-retro .retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-principal);color:var(--color-blanco)}
+.vf-retro.mal .retro-icono{background:var(--color-gris-oscuro)}
+.vf-retro-texto{flex:1;min-width:0}
+.vf-retro .retro-titulo{font-weight:var(--peso-destacado);margin-bottom:.25rem}
+.vf-retro .boton{flex:none}
+@media (max-width:56em){
+  .vf-lateral{width:100%;padding-top:clamp(6rem,24vw,10rem)}
+  .vf-afirmacion{flex:none}
+  .vf-afirmacion .nodo{display:none}
+}
+@media (max-width:30em){
+  .vf-opciones{grid-template-columns:1fr}
+  .vf-retro{flex-wrap:wrap}
+  .vf-retro .boton{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.vf-retro{animation:none}}
