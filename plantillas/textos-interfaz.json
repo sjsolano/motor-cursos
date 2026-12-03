@@ -61,6 +61,14 @@
     "faseN": "Fase {n}",
     "compararEtiqueta": "Comparar «{a}» y «{b}». Mueve a la derecha para ver «{a}» y a la izquierda para ver «{b}». Llega a los dos extremos para continuar.",
     "compararValor": "{a}: {pa} %. {b}: {pb} %.",
-    "extremosVistos": "{n} de 2 extremos vistos"
+    "extremosVistos": "{n} de 2 extremos vistos",
+    "descubiertosDe": "{n} de {total} descubiertos",
+    "puntoN": "Punto {n}",
+    "pulsaUnPunto": "Pulsa un punto de la imagen para ver su explicación.",
+    "cerrarDetalle": "Cerrar explicación",
+    "darLaVuelta": "Dar la vuelta",
+    "tarjetaVista": "Vista",
+    "anverso": "cara delantera",
+    "reverso": "cara trasera"
   }
 }

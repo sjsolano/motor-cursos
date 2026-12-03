@@ -1,0 +1,35 @@
+/* Plantilla: Flip cards (adaptable)
+   Escritorio: todas las tarjetas en una fila. Tableta: dos por fila. Móvil: una.
+   Las dos caras ocupan la misma celda de una rejilla: la tarjeta mide lo que
+   la cara más larga, así el texto nunca se corta. */
+.flips{flex:1;display:flex;flex-direction:column;gap:clamp(.75rem,.6rem + .5vw,1rem);color:var(--color-blanco)}
+.flips-cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem}
+.flips-titulos{display:flex;flex-direction:column;gap:.5rem}
+.flips-titulos .antetitulo{color:var(--color-gris)}
+.flips-titulos h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.flips-titulos .entradilla{color:var(--color-texto-suave-inv)}
+.flips .pista{color:var(--color-gris)}
+.flips-lista{flex:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--tarjetas),minmax(0,1fr));gap:clamp(.75rem,.5rem + .6vw,1rem)}
+.flips-lista li{display:flex}
+.tarjeta{flex:1;display:flex;border:none;background:none;padding:0;text-align:left;perspective:1200px;color:inherit;border-radius:var(--radio-contenedor)}
+.tarjeta:focus-visible{outline:3px solid var(--color-blanco);outline-offset:4px}
+.tarjeta-interior{flex:1;display:grid;transition:transform .55s;transform-style:preserve-3d}
+.tarjeta.girada .tarjeta-interior{transform:rotateY(180deg)}
+.tarjeta-cara{grid-area:1/1;min-height:clamp(15rem,30vh,22rem);padding:clamp(1.25rem,1rem + .8vw,1.75rem);display:flex;flex-direction:column;gap:.75rem;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tarjeta-detras{transform:rotateY(180deg)}
+.tarjeta-icono{margin-top:1.25rem;width:3.75rem;height:3.75rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center}
+.tarjeta-hueco{flex:1}
+.tarjeta-delante .tarjeta-titulo{font-size:clamp(1.5rem,1.2rem + 1vw,1.75rem);line-height:1.1}
+.tarjeta-detras .tarjeta-titulo{font-size:clamp(1.375rem,1.15rem + .8vw,1.625rem);color:var(--color-principal)}
+.tarjeta-texto{display:block;font-size:var(--texto)}
+.tarjeta-accion{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--texto-pequeno)}
+.tarjeta-delante .tarjeta-accion{color:var(--color-gris)}
+.tarjeta-detras .tarjeta-accion{color:var(--color-principal)}
+.tarjeta:hover .tarjeta-cara{box-shadow:0 16px 30px color-mix(in srgb,var(--color-sombra) 30%,transparent)}
+@media (max-width:56em){
+  .flips-cabeza{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .flips-lista{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+  .tarjeta-cara{min-height:13rem}
+  .tarjeta-delante{padding-bottom:2.75rem}
+}
+@media (prefers-reduced-motion:reduce){.tarjeta-interior{transition:none}}
