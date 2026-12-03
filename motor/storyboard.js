@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, LIMITES, COLUMNAS, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, CAMPOS_CURSO } from './reglas.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -85,7 +85,7 @@ function leerPestana(nombre, datos, informe) {
       donde: (columna) => `${nombre}, fila ${i + 2}, columna ${letraColumna(posicion[columna] ?? 0)} (${columna})`,
     });
   });
-  return { filas, completa };
+  return { filas, completa, tiene: (columna) => columna in posicion };
 }
 
 // ---------- Informe de errores y avisos ----------
@@ -257,10 +257,21 @@ export async function cargarCurso(idCurso) {
     const titulo = f.celda('Título');
     if (!titulo) informe.error(`${f.donde('Título')}: falta el título de la pantalla.`);
 
+    const info = TIPOS[tipo];
+    const reglasPantalla = (info && info.pantalla) || {};
     const imagen = f.celda('Imagen');
     comprobarImagen(imagen, f.donde('Imagen'));
-    // La imagen de la portada es un fondo decorativo: no necesita texto alternativo.
-    if (tipo !== 'Portada') avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+    if (reglasPantalla.imagenObligatoria && !imagen) {
+      informe.error(`${f.donde('Imagen')}: falta la imagen. En ${tipo} es obligatoria.`);
+    }
+    if (reglasPantalla.altObligatorio) {
+      if (imagen && !f.celda('Texto alternativo')) {
+        informe.error(`${f.donde('Texto alternativo')}: falta el texto alternativo. En ${tipo} es obligatorio: describe la escena para quien no puede verla.`);
+      }
+    } else if (tipo !== 'Portada') {
+      // La imagen de la portada es un fondo decorativo: no necesita texto alternativo.
+      avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+    }
 
     const estado = f.celda('Estado');
     if (!estado) {
@@ -271,15 +282,14 @@ export async function cargarCurso(idCurso) {
       informe.aviso(`${f.donde('Estado')}: la pantalla ${id} está en «${estado}», todavía no está aprobada.`);
     }
 
-    const limites = LIMITES[tipo] || {};
-    avisarLongitud(titulo, limites.titulo, f.donde('Título'));
-    avisarLongitud(f.celda('Texto'), limites.texto, f.donde('Texto'));
+    avisarLongitud(titulo, reglasPantalla.titulo, f.donde('Título'));
+    avisarLongitud(f.celda('Texto'), reglasPantalla.texto, f.donde('Texto'));
 
     const pantalla = {
       id,
       modulo: modulo || null,
       tipo,
-      clave: TIPOS[tipo] || null,
+      clave: info ? info.clave : null,
       titulo,
       antetitulo: f.celda('Antetítulo'),
       texto: f.celda('Texto'),
@@ -287,15 +297,65 @@ export async function cargarCurso(idCurso) {
       locucion: f.celda('Locución'),
       estado,
     };
-    if (tipo === 'Pestañas' || tipo === 'Acordeón') pantalla.elementos = [];
-    if (tipo === 'Test') pantalla.preguntas = [];
+    if (info && info.elementos) pantalla.elementos = [];
+    if (info && info.preguntas) pantalla.preguntas = [];
 
     pantallas.push(pantalla);
     if (id && !pantallasPorId.has(id)) pantallasPorId.set(id, { pantalla, fila: f.numero });
   }
 
-  // ---------- Elementos (pestañas y apartados de acordeón) ----------
-  for (const f of hojas['Elementos'].filas) {
+  // ---------- Columnas de Elementos que solo usan algunos tipos ----------
+  // (Texto breve, Dato, Icono, Categoría, Posición X y Posición Y)
+  const hojaElementos = hojas['Elementos'];
+  const tiposUsados = new Set(pantallas.map((p) => p.tipo).filter((t) => TIPOS[t] && TIPOS[t].elementos));
+  for (const columna of COLUMNAS_ELEMENTOS_OPCIONALES) {
+    if (hojaElementos.tiene(columna)) continue;
+    const quien = [...tiposUsados].filter((t) => columna in TIPOS[t].elementos.columnas);
+    if (quien.length) {
+      informe.error(`Elementos, fila 1: falta la columna «${columna}», que necesita${quien.length > 1 ? 'n' : ''} ${quien.map((t) => `«${t}»`).join(', ')}. Revisa que el título esté escrito exactamente así.`);
+    }
+  }
+
+  // Comprueba una celda de Elementos según las reglas de su columna para ese tipo.
+  // Devuelve el valor ya limpio (número en las posiciones, texto de la lista bien escrito…).
+  function revisarCelda(f, columna, regla, tipo) {
+    if (!hojaElementos.tiene(columna)) return ''; // el error de columna ya se ha dado
+    const valor = f.celda(columna);
+    const donde = f.donde(columna);
+    if (!valor) {
+      if (regla.obligatoria) informe.error(`${donde}: falta «${columna}». En ${tipo} es obligatorio.`);
+      return regla.porcentaje ? null : '';
+    }
+    avisarLongitud(valor, regla.max, donde);
+    if (regla.lista) {
+      const bueno = regla.lista.find((v) => normalizar(v) === normalizar(valor));
+      if (!bueno) {
+        informe.error(`${donde}: «${valor}» no es válido. Elige uno de estos: ${regla.lista.join(', ')}.`);
+        return valor;
+      }
+      return bueno;
+    }
+    if (regla.porcentaje) {
+      const bruto = f.valor(columna);
+      const n = typeof bruto === 'number' ? bruto : parseFloat(valor.replace('%', '').replace(',', '.'));
+      if (Number.isNaN(n) || n < 0 || n > 100) {
+        informe.error(`${donde}: «${valor}» no es válido. Escribe un número de 0 a 100 (porcentaje desde ${columna === 'Posición X' ? 'la izquierda' : 'arriba'} de la imagen).`);
+        return null;
+      }
+      return n;
+    }
+    if (regla.letra) {
+      if (!/^[a-zñ]$/i.test(normalizar(valor))) {
+        informe.error(`${donde}: «${valor}» no es válido. Escribe una sola letra.`);
+        return valor;
+      }
+      return valor.toUpperCase();
+    }
+    return valor;
+  }
+
+  // ---------- Elementos ----------
+  for (const f of hojaElementos.filas) {
     const idPantalla = f.celda('Pantalla');
     const destino = pantallasPorId.get(idPantalla);
     if (!destino) {
@@ -308,26 +368,58 @@ export async function cargarCurso(idCurso) {
       informe.aviso(`${f.donde('Pantalla')}: la pantalla ${idPantalla} es de tipo «${pantalla.tipo}» y no usa elementos. Esta fila se ignorará.`);
       continue;
     }
-    const titulo = f.celda('Título');
-    const textoEl = f.celda('Texto');
-    if (!titulo) informe.error(`${f.donde('Título')}: falta el título de este elemento.`);
-    if (!textoEl) informe.error(`${f.donde('Texto')}: falta el texto de este elemento.`);
-    const limites = LIMITES[pantalla.tipo];
-    avisarLongitud(titulo, limites.elementoTitulo, f.donde('Título'));
-    avisarLongitud(textoEl, limites.elementoTexto, f.donde('Texto'));
+    const reglas = TIPOS[pantalla.tipo].elementos;
+    const v = {};
+    for (const [columna, regla] of Object.entries(reglas.columnas)) {
+      v[columna] = revisarCelda(f, columna, regla, pantalla.tipo);
+    }
+
+    // La imagen se revisa en cualquier tipo si se ha rellenado.
     const imagen = f.celda('Imagen');
     comprobarImagen(imagen, f.donde('Imagen'));
     avisarSinAlt(imagen, f.celda('Texto alternativo'), f.donde('Texto alternativo'));
+
+    // Comparador: un punto por línea dentro del Texto.
+    let puntos;
+    if (reglas.puntos && v['Texto']) {
+      puntos = v['Texto'].split(/\n+/).map((x) => x.trim()).filter(Boolean);
+      const { min, max, largo } = reglas.puntos;
+      if (puntos.length < min || puntos.length > max) {
+        informe.aviso(`${f.donde('Texto')}: tiene ${puntos.length} punto${puntos.length === 1 ? '' : 's'}; lo recomendado es de ${min} a ${max}, cada uno en una línea.`);
+      }
+      puntos.forEach((p, k) => {
+        if (p.length > largo) informe.aviso(`${f.donde('Texto')}: el punto ${k + 1} tiene ${p.length} caracteres y el máximo recomendado es ${largo}.`);
+      });
+    }
+
+    // Rosco: la palabra tiene que empezar por la letra o contenerla.
+    if (pantalla.tipo === 'Rosco' && v['Título'] && /^[A-ZÑ]$/.test(v['Dato'] || '') && v['Categoría']) {
+      const palabra = normalizar(v['Título']);
+      const letra = normalizar(v['Dato']);
+      const ok = v['Categoría'] === 'Empieza por' ? palabra.startsWith(letra) : palabra.includes(letra);
+      if (!ok) {
+        informe.error(`${f.donde('Título')}: la palabra «${v['Título']}» no ${v['Categoría'] === 'Empieza por' ? 'empieza por' : 'contiene'} la ${v['Dato']}. Revisa la letra (Dato), la palabra o la Categoría.`);
+      }
+    }
+
     const orden = Number(f.valor('Orden'));
-    pantalla.elementos.push({
+    const elemento = {
       orden: Number.isFinite(orden) ? orden : pantalla.elementos.length + 1,
-      titulo,
-      texto: textoEl,
+      fila: f.numero,
+      titulo: v['Título'] ?? f.celda('Título'),
+      texto: v['Texto'] ?? f.celda('Texto'),
       imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
-    });
+    };
+    if ('Texto breve' in v) elemento.textoBreve = v['Texto breve'];
+    if ('Dato' in v) elemento.dato = v['Dato'];
+    if ('Icono' in v) elemento.icono = v['Icono'];
+    if ('Categoría' in v) elemento.categoria = v['Categoría'];
+    if ('Posición X' in v) { elemento.x = v['Posición X']; elemento.y = v['Posición Y']; }
+    if (puntos) elemento.puntos = puntos;
+    pantalla.elementos.push(elemento);
   }
 
-  // ---------- Preguntas ----------
+  // ---------- Preguntas (Test y Verdadero o falso) ----------
   for (const f of hojas['Preguntas'].filas) {
     const idPantalla = f.celda('Pantalla');
     const destino = pantallasPorId.get(idPantalla);
@@ -338,62 +430,106 @@ export async function cargarCurso(idCurso) {
     const { pantalla } = destino;
     if (!pantalla.clave) continue; // tipo desconocido: ya se ha dado el error en Pantallas
     if (!pantalla.preguntas) {
-      informe.aviso(`${f.donde('Pantalla')}: la pantalla ${idPantalla} es de tipo «${pantalla.tipo}», no Test. Esta pregunta se ignorará.`);
+      informe.aviso(`${f.donde('Pantalla')}: la pantalla ${idPantalla} es de tipo «${pantalla.tipo}», que no usa preguntas. Esta fila se ignorará.`);
       continue;
     }
+    const reglas = TIPOS[pantalla.tipo].preguntas;
     const enunciado = f.celda('Enunciado');
-    if (!enunciado) informe.error(`${f.donde('Enunciado')}: falta el enunciado de la pregunta.`);
-    avisarLongitud(enunciado, LIMITES['Test'].enunciado, f.donde('Enunciado'));
-
-    const opciones = [];
-    for (const letra of LETRAS) {
-      const opcion = f.celda(`Opción ${letra}`);
-      if (opcion) {
-        opciones.push({ letra, texto: opcion });
-        avisarLongitud(opcion, LIMITES['Test'].opcion, f.donde(`Opción ${letra}`));
-      }
-    }
-    if (opciones.length < 2) {
-      informe.error(`${f.donde('Opción A')}: la pregunta necesita al menos dos opciones.`);
-    }
-
-    const correcta = f.celda('Correcta').toUpperCase();
-    if (!correcta) {
-      informe.error(`${f.donde('Correcta')}: falta la letra de la respuesta correcta.`);
-    } else if (!LETRAS.includes(correcta)) {
-      informe.error(`${f.donde('Correcta')}: «${f.celda('Correcta')}» no es válida. Escribe una letra de la A a la D.`);
-    } else if (!opciones.some((o) => o.letra === correcta)) {
-      informe.error(`${f.donde('Correcta')}: la respuesta correcta es la ${correcta}, pero la Opción ${correcta} está vacía.`);
-    }
-
+    const explicacion = f.celda('Explicación');
+    if (!enunciado) informe.error(`${f.donde('Enunciado')}: falta el enunciado.`);
+    avisarLongitud(enunciado, reglas.limites.enunciado, f.donde('Enunciado'));
+    avisarLongitud(explicacion, reglas.limites.explicacion, f.donde('Explicación'));
+    const escrita = f.celda('Correcta');
     const numero = Number(f.valor('Nº'));
-    pantalla.preguntas.push({
+    const pregunta = {
       numero: Number.isFinite(numero) ? numero : pantalla.preguntas.length + 1,
       enunciado,
-      opciones,
-      correcta,
-      explicacion: f.celda('Explicación'),
-    });
+      opciones: [],
+      correcta: '',
+      explicacion,
+    };
+
+    if (reglas.forma === 'verdadero-falso') {
+      // Verdadero o falso: sin opciones; Correcta es «Verdadero» o «Falso».
+      const llenas = LETRAS.filter((l) => f.celda(`Opción ${l}`));
+      if (llenas.length) {
+        informe.aviso(`${f.donde(`Opción ${llenas[0]}`)}: en Verdadero o falso las opciones se dejan vacías. Se ignorarán.`);
+      }
+      const bueno = VERDADERO_FALSO.find((x) => normalizar(x) === normalizar(escrita));
+      if (!escrita) {
+        informe.error(`${f.donde('Correcta')}: falta la respuesta correcta. Escribe «Verdadero» o «Falso».`);
+      } else if (!bueno) {
+        informe.error(`${f.donde('Correcta')}: «${escrita}» no es válida. En Verdadero o falso escribe «Verdadero» o «Falso».`);
+      }
+      pregunta.correcta = bueno || escrita;
+    } else {
+      // Test: de 2 a 4 opciones y una letra correcta.
+      for (const letra of LETRAS) {
+        const opcion = f.celda(`Opción ${letra}`);
+        if (opcion) {
+          pregunta.opciones.push({ letra, texto: opcion });
+          avisarLongitud(opcion, reglas.limites.opcion, f.donde(`Opción ${letra}`));
+        }
+      }
+      if (pregunta.opciones.length < 2) {
+        informe.error(`${f.donde('Opción A')}: la pregunta necesita al menos dos opciones.`);
+      }
+      const correcta = escrita.toUpperCase();
+      if (!correcta) {
+        informe.error(`${f.donde('Correcta')}: falta la letra de la respuesta correcta.`);
+      } else if (!LETRAS.includes(correcta)) {
+        informe.error(`${f.donde('Correcta')}: «${escrita}» no es válida. Escribe una letra de la A a la D.`);
+      } else if (!pregunta.opciones.some((o) => o.letra === correcta)) {
+        informe.error(`${f.donde('Correcta')}: la respuesta correcta es la ${correcta}, pero la Opción ${correcta} está vacía.`);
+      }
+      pregunta.correcta = correcta;
+    }
+    pantalla.preguntas.push(pregunta);
   }
 
   // ---------- Comprobaciones finales por pantalla ----------
   for (const { pantalla, fila } of pantallasPorId.values()) {
     const donde = `Pantallas, fila ${fila}`;
+    const info = TIPOS[pantalla.tipo];
     if (pantalla.elementos) {
       pantalla.elementos.sort((a, b) => a.orden - b.orden);
       const n = pantalla.elementos.length;
-      const { minElementos, maxElementos } = LIMITES[pantalla.tipo];
-      const nombre = pantalla.tipo === 'Pestañas' ? 'pestañas' : 'apartados';
+      const { min, max, exacto, nombre } = info.elementos;
       if (n === 0) {
         informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) no tiene ${nombre} en la pestaña Elementos.`);
-      } else if (n < minElementos || n > maxElementos) {
-        informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${n} ${nombre}; lo recomendado es de ${minElementos} a ${maxElementos}.`);
+      } else if (exacto && n !== exacto) {
+        informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) tiene ${n} fila${n === 1 ? "" : "s"} en Elementos y necesita exactamente ${exacto}.`);
+      } else if (min && (n < min || n > max)) {
+        informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${n} ${nombre}; lo recomendado es de ${min} a ${max}.`);
       }
+      // Arrastrar: las zonas salen de las categorías, en el orden en que aparecen.
+      if (info.elementos.categorias && n) {
+        const categorias = [...new Set(pantalla.elementos.map((e) => e.categoria).filter(Boolean))];
+        pantalla.categorias = categorias;
+        const { min: cMin, max: cMax } = info.elementos.categorias;
+        if (categorias.length < cMin || categorias.length > cMax) {
+          informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${categorias.length} categoría${categorias.length === 1 ? '' : 's'}; lo recomendado es de ${cMin} a ${cMax}.`);
+        }
+      }
+      // Rosco: cada letra una sola vez.
+      if (pantalla.tipo === 'Rosco') {
+        const vistas = new Map();
+        for (const e of pantalla.elementos) {
+          if (!e.dato) continue;
+          if (vistas.has(e.dato)) informe.aviso(`Elementos, fila ${e.fila}: la letra ${e.dato} ya se usa en la fila ${vistas.get(e.dato)} de este rosco.`);
+          else vistas.set(e.dato, e.fila);
+        }
+      }
+      pantalla.elementos.forEach((e) => { delete e.fila; });
     }
     if (pantalla.preguntas) {
       pantalla.preguntas.sort((a, b) => a.numero - b.numero);
-      if (pantalla.preguntas.length === 0) {
-        informe.error(`${donde}: la pantalla ${pantalla.id} es un Test sin preguntas. Añádelas en la pestaña Preguntas.`);
+      const { nombre, min, max } = info.preguntas;
+      const n = pantalla.preguntas.length;
+      if (n === 0) {
+        informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) no tiene ${nombre}. Añádelas en la pestaña Preguntas.`);
+      } else if (min && (n < min || n > max)) {
+        informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${n} ${nombre}; lo recomendado es de ${min} a ${max}.`);
       }
     }
   }

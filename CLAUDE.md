@@ -27,12 +27,12 @@ La persona que usa este proyecto **no es desarrolladora**. Es diseñadora de e-l
 Dentro:
 
 - Leer el storyboard .xlsx y validarlo.
-- Cinco tipos de pantalla: Portada, Texto con imagen, Pestañas, Acordeón y Test. La pantalla de Resultados se genera sola después del Test.
+- Trece tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test.
 - Menú de módulos, navegación con anterior y siguiente, barra de progreso y bloqueo de la flecha siguiente hasta completar la actividad.
 - Un tema: Indra.
 - Salida: una carpeta con el curso que se abre con doble clic en `index.html`.
 
-Fuera, para fases posteriores: locuciones con ElevenLabs y subtítulos, empaquetado SCORM, más tipos de pantalla, guardar el progreso del alumno y más temas.
+Fuera, para fases posteriores: locuciones con ElevenLabs y subtítulos, SCORM 2004 y más temas.
 
 ## Estructura de carpetas
 
@@ -50,23 +50,52 @@ motor-cursos/
 
 ## El storyboard
 
-El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exactos.
+El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exactos. **Las columnas se leen siempre por su nombre, nunca por su posición**: el orden puede cambiar entre versiones de la hoja (por ejemplo, en Elementos, Imagen y Texto alternativo ya no son las últimas).
 
 **Curso** (columnas: Campo, Valor, Para qué sirve). Una fila por dato: ID del curso, Título, Cliente, Tema, Idioma, Nota mínima para aprobar, Título si aprueba, Texto si aprueba, Título si no aprueba, Texto si no aprueba.
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
 **Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo.
-- Tipo es uno de: Portada, Texto con imagen, Pestañas, Acordeón, Test.
+- Tipo es uno de los 13 tipos de la tabla de abajo.
 - Estado es uno de: Borrador, En revisión, Aprobado.
 - Notas para el equipo nunca se muestra en el curso.
 - Locución se lee pero no se usa en el MVP.
 
-**Elementos**: Pantalla, Orden, Título, Texto, Imagen, Texto alternativo. Una fila por pestaña o por apartado de acordeón. Pantalla es el ID de la pantalla a la que pertenece.
+**Elementos**: Pantalla, Orden, Título, Texto, Texto breve, Dato, Icono, Categoría, Posición X, Posición Y, Imagen, Texto alternativo. Una fila por elemento (pestaña, apartado, fase, tarjeta, punto, tarea, palabra…). Pantalla es el ID de la pantalla a la que pertenece. Cada tipo usa solo algunas columnas:
+- **Texto breve**: texto corto bajo cada fase de Proceso.
+- **Dato**: la cifra en Datos clave, la etiqueta de cada lado en Comparador o la letra en Rosco.
+- **Icono**: en Flip cards. Lista permitida: escudo, llave, ojo, error, candado, documento, usuario, nube, alerta, engranaje.
+- **Categoría**: en Arrastrar, la zona correcta de la tarea (las zonas salen de las categorías, en el orden en que aparecen). En Rosco, «Empieza por» o «Contiene».
+- **Posición X y Posición Y**: en Hotspots, dónde va el punto, en % (0 a 100) desde la izquierda y desde arriba de la imagen.
+- Las columnas Texto breve, Dato, Icono, Categoría y Posición X/Y solo son obligatorias en la hoja si el curso usa un tipo que las necesita (así las hojas antiguas, como PRUEBA-ERRORES, siguen leyéndose).
 
-**Preguntas**: Pantalla, Nº, Enunciado, Opción A, Opción B, Opción C, Opción D, Correcta, Explicación. Correcta es una letra de la A a la D.
+**Preguntas**: Pantalla, Nº, Enunciado, Opción A, Opción B, Opción C, Opción D, Correcta, Explicación. La usan dos tipos:
+- **Test**: de 2 a 4 opciones; Correcta es una letra de la A a la D.
+- **Verdadero o falso**: Enunciado es la afirmación, las opciones se dejan vacías y Correcta es «Verdadero» o «Falso».
 
-**Guía**: instrucciones para quien rellena la hoja. El motor la ignora.
+**Guía**: instrucciones para quien rellena la hoja. El motor la ignora, pero sus reglas están copiadas en `motor/reglas.js`.
+
+### Tipos de pantalla (pestaña Guía)
+
+| Tipo | Clave (plantilla) | Qué usa de Elementos o Preguntas | Reglas y límites |
+|---|---|---|---|
+| Portada | portada | — | Título 70, Texto 120. |
+| Texto con imagen | texto-imagen | — | Título 60, Texto 450. |
+| Datos clave | datos-clave | Elementos: Dato (cifra), Título, Texto. Imagen lateral opcional en Pantallas. | 2 a 4 datos. Dato 6, Título 20, Texto 120. |
+| Proceso | proceso | Elementos: Título (fase), Texto breve, Texto (detalle al pulsar). | 3 a 6 fases. Título 20, Texto breve 40, Texto 200. |
+| Comparador | comparador | Elementos: fila 1 = izquierda, fila 2 = derecha. Dato (etiqueta), Título y Texto con un punto por línea. | **Exactamente 2 filas** (error). Título 40. 2 a 4 puntos de 80. |
+| Pestañas | pestanas | Elementos: Título, Texto, Imagen. | 2 a 4 pestañas. Título 20, Texto 350. |
+| Acordeón | acordeon | Elementos: Título, Texto. Imagen en Pantallas. | 3 a 6 apartados. Título 50, Texto 300. |
+| Hotspots | hotspots | Elementos: Título, Texto, Posición X, Posición Y. | **Imagen y texto alternativo obligatorios** (error). Posiciones de 0 a 100 (error). 2 a 6 puntos. Título 30, Texto 160. |
+| Flip cards | flip-cards | Elementos: Icono, Título (anverso), Texto (reverso). | Icono de la lista (error). 2 a 4 tarjetas. Título 25, Texto 160. |
+| Arrastrar | arrastrar | Elementos: Título (tarea), Categoría (zona correcta). | 4 a 9 tareas, 2 a 4 categorías. Tarea 40. |
+| Rosco | rosco | Elementos: Dato (letra), Título (palabra), Texto (definición), Categoría. | Letra única y categoría «Empieza por» o «Contiene» (error); la palabra debe empezar por la letra o contenerla (error). 6 a 15 palabras. Definición 140. Se aceptan respuestas sin tildes ni mayúsculas. |
+| Verdadero o falso | verdadero-falso | Preguntas: Enunciado, Correcta, Explicación. | Correcta «Verdadero» o «Falso» (error). 2 a 6 afirmaciones. Enunciado 150, Explicación 150. |
+| Test | test | Preguntas: Enunciado, 2 a 4 opciones, Correcta (letra), Explicación. | Enunciado 150, Opción 90. Cuenta para la nota. |
+| Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. |
+
+Los números son caracteres máximos recomendados (aviso, no bloquea) salvo donde dice «error». Un número de elementos fuera del rango recomendado es un aviso; una pantalla sin elementos o preguntas es un error.
 
 ## Reglas del código
 
@@ -74,7 +103,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 - **Las plantillas no conocen al cliente.** Los colores y las fuentes salen solo de variables CSS del tema.
 - Usa HTML, CSS y JavaScript sin frameworks. El curso generado debe funcionar sin conexión y abriendo `index.html` directamente.
 - Mantén las dependencias al mínimo. Para leer el .xlsx basta un paquete. Pregunta antes de añadir cualquier otro.
-- **Validación:** antes de generar, revisa la hoja y da los errores en español, indicando pestaña, fila y columna. Por ejemplo: «Pantallas, fila 5: falta la imagen "chip.jpg" en cursos/S-SDLC/img». Errores que bloquean: tipo desconocido, ID repetido, pantalla de Elementos o Preguntas que no existe, imagen que no está en la carpeta, test sin preguntas, letra correcta que no tiene opción. Avisos que no bloquean: pantallas que no están Aprobadas, textos más largos que los límites de la pestaña Guía, imágenes sin texto alternativo.
+- **Validación:** antes de generar, revisa la hoja y da los errores en español, indicando pestaña, fila y columna. Por ejemplo: «Pantallas, fila 5: falta la imagen "chip.jpg" en cursos/S-SDLC/img». Errores que bloquean: tipo desconocido, ID repetido, pantalla de Elementos o Preguntas que no existe, imagen que no está en la carpeta, test sin preguntas, letra correcta que no tiene opción, y las reglas propias de cada tipo marcadas como «error» en la tabla de tipos. Avisos que no bloquean: pantallas que no están Aprobadas, textos más largos que los límites de la pestaña Guía, imágenes sin texto alternativo.
 - Usa el prototipo de `referencia/` como modelo de diseño y comportamiento de cada pantalla. Copia su estilo, no su estructura: allí el contenido está dentro del código, y aquí debe venir de la hoja.
 
 ## Diseño adaptable (responsive)
@@ -110,7 +139,7 @@ Cuando existan, documenta aquí los comandos. La idea es:
 
 Cómo está montado el curso generado:
 - `plantillas/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (portada, texto-imagen, pestanas, acordeon y test). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
+- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (hechas: portada, texto-imagen, pestanas, acordeon y test; faltan datos-clave, proceso, comparador, hotspots, flip-cards, arrastrar, rosco y verdadero-falso). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
 - `plantillas/resultados.js` y `.css`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
 - Pestañas, Acordeón y Test bloquean Siguiente hasta ver todas las pestañas, abrir todos los apartados o responder todas las preguntas.
 - `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
@@ -124,4 +153,4 @@ Comunicación con el LMS (SCORM):
 - Estado: «incomplete» al empezar; el Test envía la nota (0-100) y «passed» o «failed» según la nota mínima. Un curso sin test se marca «completed» al ver todas las pantallas.
 - `motor/scorm.js`: manifiestos. Para SCORM 2004, añadir allí su manifiesto.
 
-Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
+Código del validador: `motor/reglas.js` (los 13 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
