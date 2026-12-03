@@ -1,0 +1,17 @@
+{
+  "name": "motor-cursos",
+  "version": "0.1.0",
+  "description": "Convierte un storyboard en Excel en un curso e-learning en HTML.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generar": "node motor/generar.js",
+    "validar": "node motor/validar.js"
+  },
+  "dependencies": {
+    "read-excel-file": "^9.3.20"
+  }
+}

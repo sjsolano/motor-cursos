@@ -1,0 +1,9 @@
+# Paquetes descargados por npm (se reinstalan con "npm install")
+node_modules/
+
+# Cursos generados (se vuelven a crear con "npm run generar")
+salida/*
+!salida/.gitkeep
+
+# Archivos internos de macOS
+.DS_Store
