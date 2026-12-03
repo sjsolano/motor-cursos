@@ -134,6 +134,7 @@
         const p = ctx.pantalla();
         irA(ctx, { fase: 'resultado' }, '#titulo-resultado');
         const r = resultado(ctx.estado, p);
+        ctx.resultadoTest(r.total ? r.aciertos / r.total : 0); // nota y estado al LMS
         const pct = Motor.plantilla('resultados').porcentaje;
         ctx.aviso(t('resumenResultado', { nota: pct(r.aciertos / r.total, ctx), minimo: pct(ctx.curso.notaMinima, ctx) }));
       },

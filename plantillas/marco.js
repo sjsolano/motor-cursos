@@ -89,6 +89,10 @@
   const NAVEGABLES = MODULOS.flatMap((m) => m.pantallas); // las que cuentan para el progreso
   const PORTADA = Math.max(0, PANTALLAS.findIndex((p) => p.clave === 'portada'));
   const MENU = 'menu';
+  const RETOMAR = 'retomar';     // pregunta «¿Continuar donde lo dejaste?»
+  const DESPEDIDA = 'despedida'; // después de Salir con LMS
+  const HAY_TEST = PANTALLAS.some((p) => p.clave === 'test');
+  const LMS = window.LMS || { conectado: false, iniciar: () => null, guardar() {}, resultado() {}, completado() {}, terminar() {} };
 
   const S = {
     actual: PORTADA,     // índice de la pantalla, o 'menu'
@@ -239,6 +243,102 @@
     dibujar();
   }
 
+  /* ---------- Guardar y recuperar el progreso (LMS) ---------- */
+  // Se guarda con los ID de pantalla de la hoja (no con su posición),
+  // para que un cambio de orden en el storyboard no mezcle el progreso.
+
+  const idDe = (i) => (typeof i === 'number' ? PANTALLAS[i].id : i);
+  const indiceDe = (id) => {
+    if (id === MENU) return MENU;
+    const i = PANTALLAS.findIndex((p) => p.id === id);
+    return i >= 0 ? i : null;
+  };
+
+  function instantanea() {
+    const e = {};
+    for (const [i, est] of Object.entries(S.estado)) {
+      if (est && Object.keys(est).length) e[PANTALLAS[i].id] = est;
+    }
+    return { v: 1, h: [...S.hechas].map(idDe), e };
+  }
+
+  function restaurar(d) {
+    if (!d || d.v !== 1) return;
+    S.hechas = new Set((d.h || []).map(indiceDe).filter((i) => typeof i === 'number'));
+    S.estado = {};
+    for (const [id, est] of Object.entries(d.e || {})) {
+      const i = indiceDe(id);
+      if (typeof i === 'number') S.estado[i] = est;
+    }
+  }
+
+  let guardado = null;   // progreso leído del LMS al empezar
+  let completadoEnviado = false;
+
+  function guardar(confirmar) {
+    // En la pregunta «¿Continuar…?» todavía no se ha cargado el progreso: no se toca lo guardado.
+    if (!LMS.conectado || S.actual === RETOMAR) return;
+    const donde = typeof S.actual === 'number' || S.actual === MENU ? idDe(S.actual) : '';
+    LMS.guardar(instantanea(), donde, confirmar);
+    // Curso sin test: se da por completado cuando se han visto todas las pantallas.
+    if (!HAY_TEST && !completadoEnviado && NAVEGABLES.every((i) => S.hechas.has(i))) {
+      completadoEnviado = true;
+      LMS.completado();
+    }
+  }
+
+  // El Test comunica su resultado (nota de 0 a 1).
+  function resultadoTest(nota) {
+    LMS.resultado(nota * 100, nota >= DATOS.curso.notaMinima);
+    guardar(true);
+  }
+
+  // Pantallas propias del marco: retomar y despedida. Usan la imagen de la portada.
+  function pantallaAviso(titulo, texto, botones) {
+    const fondo = PANTALLAS[PORTADA] && PANTALLAS[PORTADA].imagen;
+    return `<div class="aviso-fondo">${fondo ? imagen({ archivo: fondo.archivo, alt: '' }) : ''}</div>
+    <div class="pantalla aviso-pantalla">
+      <div class="caja esmerilado emerge aviso-tarjeta" ${botones ? 'role="dialog" aria-modal="true" aria-labelledby="aviso-titulo"' : ''}>
+        <span class="antetitulo">${esc(DATOS.curso.titulo)}</span>
+        <h1 id="aviso-titulo">${esc(titulo)}</h1>
+        ${texto ? `<p class="entradilla">${esc(texto)}</p>` : ''}
+        ${botones ? `<div class="aviso-botones">${botones}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function salir() {
+    if (!LMS.conectado) return ir(PORTADA); // sin LMS: vuelve a la portada, como antes
+    if (typeof S.actual === 'number' && completa(S.actual)) S.hechas.add(S.actual);
+    guardar(true);
+    LMS.terminar(true);
+    S.actual = DESPEDIDA;
+    S.lateral = false;
+    S.opciones = false;
+    dibujar();
+    const titulo = escenario.querySelector('h1');
+    if (titulo) { titulo.tabIndex = -1; titulo.focus(); }
+    // Si el LMS abrió el curso en una ventana nueva, se intenta cerrarla.
+    setTimeout(() => { try { window.close(); } catch (e) { /* nada */ } }, 1500);
+  }
+
+  // Si se cierra la ventana sin pulsar Salir, se guarda y se cierra la sesión igualmente.
+  window.addEventListener('pagehide', () => {
+    if (!LMS.conectado) return;
+    if (typeof S.actual === 'number' && completa(S.actual)) S.hechas.add(S.actual);
+    guardar(true);
+    LMS.terminar(true);
+  });
+
+  function iniciar() {
+    guardado = LMS.iniciar();
+    const d = guardado && guardado.datos;
+    if (d && ((d.h || []).length || Object.keys(d.e || {}).length)) {
+      S.actual = RETOMAR;
+    }
+    ir(S.actual);
+  }
+
   function ctx(i) {
     return {
       estado: estadoDe(i), indice: i, curso: DATOS.curso, tema: DATOS.tema,
@@ -246,6 +346,8 @@
       refrescarCabecera, aviso, redibujar: dibujar, reiniciar: reiniciarPantalla,
       // Pasa a la siguiente pantalla (lo usa, por ejemplo, el Test al terminar).
       siguiente,
+      // Envía al LMS la nota del test (de 0 a 1).
+      resultadoTest,
     };
   }
 
@@ -253,6 +355,12 @@
     let html;
     if (S.actual === MENU) {
       html = `<main class="principal-completo">${menu()}</main>`;
+    } else if (S.actual === RETOMAR) {
+      html = `<main class="principal-completo">${pantallaAviso(t('retomarPregunta'), t('retomarNota'),
+        `<button class="boton blanco" data-accion="continuar">${esc(t('continuar'))} ${icono('r', 20)}</button>
+         <button class="boton" data-accion="empezarDeNuevo">${icono('re', 20)} ${esc(t('empezarDeNuevo'))}</button>`)}</main>`;
+    } else if (S.actual === DESPEDIDA) {
+      html = `<main class="principal-completo">${pantallaAviso(t('despedidaTitulo'), t('despedidaTexto'))}</main>`;
     } else {
       const p = PANTALLAS[S.actual];
       const plantilla = plantillaDe(p);
@@ -281,6 +389,7 @@
     // El foco va al título de la pantalla
     const titulo = escenario.querySelector('h1, h2');
     if (titulo) { titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); }
+    guardar(true);
   }
 
   function siguiente() {
@@ -321,7 +430,19 @@
     comenzar: () => ir(MENU),
     menu: () => ir(MENU),
     cerrarMenu: () => ir(S.volver ?? PORTADA),
-    salir: () => ir(PORTADA),
+    salir,
+    // Pantalla «¿Quieres continuar donde lo dejaste?»
+    continuar: () => {
+      restaurar(guardado.datos);
+      const i = indiceDe(guardado.ubicacion);
+      ir(i === MENU || (typeof i === 'number' && alcanzable(i)) ? i : MENU);
+    },
+    empezarDeNuevo: () => {
+      guardado = null;
+      S.hechas = new Set();
+      S.estado = {};
+      ir(PORTADA);
+    },
     siguiente,
     anterior,
     lateral: abrirCerrarLateral,
@@ -363,7 +484,10 @@
     // Acciones propias de la plantilla de la pantalla actual
     if (typeof S.actual === 'number') {
       const p = plantillaDe(PANTALLAS[S.actual]);
-      if (p.acciones && p.acciones[nombre]) p.acciones[nombre](b, ctx(S.actual), e);
+      if (p.acciones && p.acciones[nombre]) {
+        p.acciones[nombre](b, ctx(S.actual), e);
+        guardar(false); // la actividad ha cambiado: se anota en el LMS (sin forzar la grabación)
+      }
     }
   }
 
@@ -389,5 +513,5 @@
 
   /* ---------- Exportar para las plantillas ---------- */
 
-  window.Motor = { registrar, plantilla: (clave) => plantillas[clave], esc, t, parrafos, imagen, icono, nodos, enfocar, iniciar: () => ir(S.actual) };
+  window.Motor = { registrar, plantilla: (clave) => plantillas[clave], esc, t, parrafos, imagen, icono, nodos, enfocar, iniciar };
 })();

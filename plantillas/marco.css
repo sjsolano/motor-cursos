@@ -185,3 +185,12 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .entrada .nodo{animation:aparecer 1s .3s both}
 .emerge{animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Pantallas del marco: «¿Continuar donde lo dejaste?» y despedida tras Salir */
+.aviso-fondo{position:absolute;inset:0;overflow:hidden}
+.aviso-fondo .foto{filter:brightness(.7)}
+.aviso-pantalla{width:100%;max-width:var(--ancho-maximo);margin:0 auto;flex:1;padding:var(--margen);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.aviso-tarjeta{width:min(38rem,100%);padding:clamp(1.75rem,1rem + 3vw,3rem);display:flex;flex-direction:column;gap:clamp(.9rem,.7rem + .8vw,1.25rem)}
+.aviso-tarjeta h1{font-size:var(--titulo-pantalla);line-height:1.1}
+.aviso-botones{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem;color:var(--color-blanco)}
+@media (max-width:30em){.aviso-botones .boton{flex:1 1 100%}}

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "generar": "node motor/generar.js",
-    "validar": "node motor/validar.js"
+    "validar": "node motor/validar.js",
+    "empaquetar": "node motor/empaquetar.js"
   },
   "dependencies": {
     "read-excel-file": "^9.3.20"

@@ -10,9 +10,10 @@ import { mostrarInforme, pedirIdCurso } from './informe.js';
 
 const PLANTILLAS = path.join(RAIZ, 'plantillas');
 
-// Orden de los archivos de plantillas. El marco va primero; «pendiente» se usa
-// para cualquier tipo de pantalla que todavía no tenga plantilla.
-const ARCHIVOS_FIJOS = ['marco', 'pendiente'];
+// Orden de los archivos de plantillas. Primero la comunicación con el LMS (lms.js),
+// después el marco; «pendiente» se usa para cualquier tipo de pantalla que
+// todavía no tenga plantilla.
+const ARCHIVOS_FIJOS = ['lms', 'marco', 'pendiente'];
 
 const idCurso = process.argv[2];
 if (!idCurso) {

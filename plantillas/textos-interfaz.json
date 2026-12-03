@@ -50,6 +50,12 @@
     "resumenResultado": "Has obtenido un {nota}. El mínimo para superar es {minimo}.",
     "revisarRespuestas": "Revisar respuestas",
     "repetirTest": "Repetir el test",
-    "volverAlMenu": "Ir al menú"
+    "volverAlMenu": "Ir al menú",
+    "retomarPregunta": "¿Quieres continuar donde lo dejaste?",
+    "retomarNota": "Tu progreso está guardado.",
+    "continuar": "Continuar",
+    "empezarDeNuevo": "Empezar de nuevo",
+    "despedidaTitulo": "Has salido del curso",
+    "despedidaTexto": "Tu progreso se ha guardado. Ya puedes cerrar esta ventana."
   }
 }

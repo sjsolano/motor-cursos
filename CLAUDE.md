@@ -104,6 +104,8 @@ Cuando existan, documenta aquí los comandos. La idea es:
 - `npm run generar -- S-SDLC`: valida la hoja y, si no hay errores, borra y vuelve a crear `salida/S-SDLC/` (index.html, tema/, css/, js/, img/ y curso.json). **Ya funciona.** El curso se abre con doble clic en `salida/S-SDLC/index.html`.
 - `npm run validar -- S-SDLC`: solo valida la hoja. **Ya funciona.** Muestra errores y avisos y, si no hay errores, guarda los datos del curso en `salida/S-SDLC/curso.json`.
 
+- `npm run empaquetar -- S-SDLC`: genera el curso, añade `imsmanifest.xml` (SCORM 1.2, con el ID, el título y la nota mínima de la pestaña Curso) y crea `salida/S-SDLC.zip`, listo para subir a Moodle como «Paquete SCORM». **Ya funciona.** No usa paquetes externos: el .zip lo crea `motor/zip.js` con lo que trae Node.
+
 `cursos/PRUEBA-ERRORES/` es una copia del storyboard con cuatro errores puestos a propósito (imagen que no existe, ID repetido, tipo mal escrito y pregunta sin letra correcta). Sirve para comprobar que el validador los detecta: `npm run validar -- PRUEBA-ERRORES`. No se corrige.
 
 Cómo está montado el curso generado:
@@ -115,5 +117,11 @@ Cómo está montado el curso generado:
 - `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
 - Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.
 - `temas/indra/`: `tema.css` (variables de color y tipografía), `fuentes/` (For Future Sans extraída del prototipo) `logo.svg` (versión normal, para fondos claros) y `logo-white.svg` (versión oficial en blanco, para fondos oscuros como la portada). El generador los pasa a las plantillas como `tema.logo` y `tema.logoBlanco`.
+
+Comunicación con el LMS (SCORM):
+- `plantillas/lms.js` busca el API del LMS (`API` en SCORM 1.2, `API_1484_11` en 2004) y ofrece `window.LMS` con funciones sencillas (iniciar, guardar, resultado, completado, terminar). Cada versión tiene su «traductor» de campos; el de 2004 está preparado pero aún no se empaqueta. Sin LMS (doble clic) no hace nada y el curso funciona igual.
+- `marco.js` guarda en `suspend_data` las pantallas hechas y el estado de cada actividad (incluidas las respuestas del test), usando los ID de pantalla de la hoja, y en `lesson_location` la última pantalla. Al volver pregunta «¿Quieres continuar donde lo dejaste?». Salir guarda, envía el tiempo de la sesión y cierra la sesión; si se cierra la ventana sin Salir, se hace lo mismo.
+- Estado: «incomplete» al empezar; el Test envía la nota (0-100) y «passed» o «failed» según la nota mínima. Un curso sin test se marca «completed» al ver todas las pantallas.
+- `motor/scorm.js`: manifiestos. Para SCORM 2004, añadir allí su manifiesto.
 
 Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
