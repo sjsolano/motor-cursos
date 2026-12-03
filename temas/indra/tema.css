@@ -12,8 +12,6 @@
 @font-face { font-family: 'For Future Sans'; src: url('fuentes/ForFutureSans-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
 
 :root {
-  color-scheme: light dark;
-
   /* Tipografía */
   --fuente: 'For Future Sans', system-ui, sans-serif;
   --peso-titulo: 300;      /* Light en titulares */
@@ -32,9 +30,10 @@
   --color-hover-claro: #EDECE6;   /* Fondo al pasar el ratón sobre fondo claro */
   --color-blanco: #FFFFFF;
 
-  /* Fondo de la página alrededor del curso (claro / oscuro) */
-  --color-fondo-pagina: light-dark(#C9CCC7, #00151D);
-  --color-sombra: #00151D;
+  --color-sombra: #00151D;        /* Sombras y velos */
+
+  /* Logo (logo.svg). Es azul oscuro: sobre fondos oscuros se pinta en blanco. */
+  --filtro-logo-fondo-oscuro: brightness(0) invert(1);
 
   /* Formas */
   --radio-contenedor: 14px;

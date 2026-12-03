@@ -1,7 +1,7 @@
-/* Plantilla: Portada */
-.portada-fondo{position:absolute;inset:0}
-.portada{padding:40px;justify-content:center}
-.portada-tarjeta{width:640px;padding:56px 56px 48px;display:flex;flex-direction:column;gap:22px}
-.portada-logo{display:block;max-width:220px;max-height:56px;object-fit:contain;object-position:left center;margin-bottom:28px}
-.portada-tarjeta h1{font-size:64px;line-height:1}
-.portada-tarjeta .boton{align-self:flex-start;margin-top:10px}
+/* Plantilla: Portada (adaptable) */
+.portada-fondo{position:absolute;inset:0;overflow:hidden}
+.portada{width:100%;max-width:var(--ancho-maximo);margin:0 auto;flex:1;padding:var(--margen);display:flex;flex-direction:column;justify-content:center}
+.portada-tarjeta{width:min(40rem,100%);padding:clamp(2rem,1rem + 3vw,3.5rem) clamp(1.5rem,.8rem + 3vw,3.5rem) clamp(1.75rem,1rem + 2.5vw,3rem);display:flex;flex-direction:column;gap:clamp(1rem,.8rem + .8vw,1.4rem)}
+.portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center;margin-bottom:1.75rem;filter:var(--filtro-logo-fondo-oscuro,none)}
+.portada-tarjeta h1{font-size:var(--titulo-portada);line-height:1}
+.portada-tarjeta .boton{align-self:flex-start;margin-top:.6rem}

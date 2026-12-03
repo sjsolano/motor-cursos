@@ -49,6 +49,7 @@
     ok: '<path d="M20 6 9 17l-5-5"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     ur: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+    mas: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
     hand: '<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10V9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.3L3 15.5a2 2 0 0 1 3-2.6L9 15"/>',
   };
   function icono(nombre, tam = 22, grosor = 1.6) {
@@ -87,6 +88,7 @@
     hechas: new Set(),   // pantallas completadas
     estado: {},          // estado interno de cada pantalla (pestañas vistas, respuestas…)
     lateral: false,
+    opciones: false,     // menú «Más opciones» de la cabecera compacta
   };
 
   const moduloDe = (i) => MODULOS.findIndex((m) => m.pantallas.includes(i));
@@ -141,11 +143,19 @@
       ${k ? `<span class="contador">${String(k).padStart(2, '0')} / ${total}</span>
       <div class="barra-progreso" role="progressbar" aria-label="${esc(t('progreso'))}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>` : ''}
       <div class="botonera">
-        <button class="icono-btn" data-accion="repetir" aria-label="${esc(t('repetirPantalla'))}">${icono('re', 28, 1.3)}</button>
-        <button class="icono-btn" data-accion="salir" aria-label="${esc(t('salir'))}">${icono('x', 28, 1.3)}</button>
+        <button class="icono-btn secundario" data-accion="repetir" aria-label="${esc(t('repetirPantalla'))}">${icono('re', 28, 1.3)}</button>
+        <button class="icono-btn secundario" data-accion="salir" aria-label="${esc(t('salir'))}">${icono('x', 28, 1.3)}</button>
         <button class="icono-btn" data-accion="anterior" aria-label="${esc(t('anterior'))}">${icono('l', 28, 1.3)}</button>
         <button class="icono-btn" data-accion="siguiente" aria-label="${esc(t('siguiente'))}" ${bloqueada ? 'aria-disabled="true"' : ''}>${icono('r', 28, 1.3)}</button>
-        <button class="icono-btn" data-accion="lateral" aria-label="${esc(t('verProgreso'))}" aria-expanded="${S.lateral}">${icono('menu', 28, 1.3)}</button>
+        <button class="icono-btn secundario" data-accion="lateral" aria-label="${esc(t('verProgreso'))}" aria-expanded="${S.lateral}">${icono('menu', 28, 1.3)}</button>
+        <div class="opciones">
+          <button class="icono-btn" data-accion="opciones" aria-label="${esc(t('masOpciones'))}" aria-expanded="${S.opciones}" aria-controls="lista-opciones">${icono('mas', 28, 1.3)}</button>
+          <ul id="lista-opciones" class="lista-opciones" ${S.opciones ? '' : 'hidden'}>
+            <li><button data-accion="lateral">${icono('menu', 20, 1.5)}${esc(t('verProgreso'))}</button></li>
+            <li><button data-accion="repetir">${icono('re', 20, 1.5)}${esc(t('repetirPantalla'))}</button></li>
+            <li><button data-accion="salir">${icono('x', 20, 1.5)}${esc(t('salir'))}</button></li>
+          </ul>
+        </div>
       </div>
     </header>`;
   }
@@ -163,9 +173,9 @@
     return `<div class="pantalla menu">
       <div class="menu-cabecera">
         <div><span class="antetitulo">${esc(t('menuDelCurso'))}</span><h1>${esc(DATOS.curso.titulo)}</h1></div>
-        <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}" style="color:var(--color-linea)">${icono('x')}</button>
+        <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}">${icono('x')}</button>
       </div>
-      <div class="modulos" data-escalonado style="grid-template-columns:repeat(${Math.max(MODULOS.length, 1)},minmax(0,1fr))">
+      <div class="modulos" data-escalonado style="--columnas:${Math.max(MODULOS.length, 1)}">
         ${MODULOS.map((m, i) => {
           const hecho = moduloHecho(i);
           const abierto = moduloAbierto(i);
@@ -221,22 +231,26 @@
   function dibujar() {
     let html;
     if (S.actual === MENU) {
-      html = menu();
+      html = `<main class="principal-completo">${menu()}</main>`;
     } else {
       const p = PANTALLAS[S.actual];
       const plantilla = plantillaDe(p);
       const cuerpo = plantilla.html(p, ctx(S.actual));
-      html = plantilla.cabecera === false ? cuerpo : `<div class="pantalla">${cabecera(S.actual)}${cuerpo}</div>`;
+      html = plantilla.cabecera === false
+        ? `<main class="principal-completo">${cuerpo}</main>`
+        : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
     escenario.innerHTML = html + (S.lateral ? lateral() : '') + '<div id="aviso" role="status" aria-live="polite"></div>';
   }
 
   function ir(destino) {
     S.lateral = false;
+    S.opciones = false;
     if (typeof S.actual === 'number' && completa(S.actual)) S.hechas.add(S.actual);
     if (typeof destino === 'number' && NAVEGABLES.includes(destino)) S.volver = destino;
     S.actual = destino;
     dibujar();
+    window.scrollTo(0, 0);
     // Animación de entrada
     escenario.classList.remove('entrada');
     void escenario.offsetWidth;
@@ -272,6 +286,7 @@
 
   function abrirCerrarLateral() {
     S.lateral = !S.lateral;
+    S.opciones = false;
     dibujar();
     const foco = S.lateral
       ? escenario.querySelector('.lateral [aria-current]') || escenario.querySelector('.lateral .cuadrado')
@@ -289,9 +304,16 @@
     siguiente,
     anterior,
     lateral: abrirCerrarLateral,
+    opciones: () => {
+      S.opciones = !S.opciones;
+      refrescarCabecera();
+      const destino = S.opciones ? escenario.querySelector('#lista-opciones button') : escenario.querySelector('[data-accion=opciones]');
+      if (destino) destino.focus();
+    },
     saltar: (b) => ir(+b.dataset.i),
     modulo: (b) => ir(MODULOS[+b.dataset.i].pantallas[0]),
     repetir: () => {
+      S.opciones = false;
       delete S.estado[S.actual];
       S.hechas.delete(S.actual);
       dibujar();
@@ -300,6 +322,7 @@
   };
 
   escenario.addEventListener('click', (e) => {
+    if (S.opciones && !e.target.closest('.opciones')) { S.opciones = false; refrescarCabecera(); }
     const b = e.target.closest('[data-accion]');
     if (!b || b.disabled) return;
     const nombre = b.dataset.accion;
@@ -312,15 +335,10 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && S.lateral) abrirCerrarLateral();
+    if (e.key !== 'Escape') return;
+    if (S.opciones) { ACCIONES.opciones(); return; }
+    if (S.lateral) abrirCerrarLateral();
   });
-
-  /* ---------- Escalar el lienzo a la ventana ---------- */
-
-  const ajuste = $('#ajuste');
-  const escalar = () => { ajuste.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1300, innerHeight / 740)})`; };
-  new ResizeObserver(escalar).observe(document.body);
-  escalar();
 
   /* ---------- Exportar para las plantillas ---------- */
 

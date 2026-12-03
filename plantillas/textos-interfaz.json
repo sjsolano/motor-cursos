@@ -24,6 +24,7 @@
     "pendiente": "pendiente",
     "bloqueada": "bloqueada",
     "plantillaPendiente": "Plantilla pendiente: {tipo}",
-    "plantillaPendienteNota": "Esta pantalla se mostrará cuando exista su plantilla. De momento puedes pasar con Siguiente."
+    "plantillaPendienteNota": "Esta pantalla se mostrará cuando exista su plantilla. De momento puedes pasar con Siguiente.",
+    "masOpciones": "Más opciones"
   }
 }

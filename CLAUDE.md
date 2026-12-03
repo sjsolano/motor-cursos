@@ -77,6 +77,16 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 - **Validación:** antes de generar, revisa la hoja y da los errores en español, indicando pestaña, fila y columna. Por ejemplo: «Pantallas, fila 5: falta la imagen "chip.jpg" en cursos/S-SDLC/img». Errores que bloquean: tipo desconocido, ID repetido, pantalla de Elementos o Preguntas que no existe, imagen que no está en la carpeta, test sin preguntas, letra correcta que no tiene opción. Avisos que no bloquean: pantallas que no están Aprobadas, textos más largos que los límites de la pestaña Guía, imágenes sin texto alternativo.
 - Usa el prototipo de `referencia/` como modelo de diseño y comportamiento de cada pantalla. Copia su estilo, no su estructura: allí el contenido está dentro del código, y aquí debe venir de la hoja.
 
+## Diseño adaptable (responsive)
+
+**Todas las plantillas, las que existen y las nuevas, deben ser adaptables.** El curso funciona como una web, no como un lienzo fijo que se escala.
+
+- El curso ocupa toda la ventana. El contenido tiene un ancho máximo (`--ancho-maximo`) y el fondo del tema rellena el resto.
+- Tamaños de texto y espacios con las variables fluidas de `plantillas/marco.css` (`--texto`, `--titulo-pantalla`, `--relleno`, `--hueco`…). Usan `clamp()` con `rem`, así que nunca quedan demasiado pequeños y respetan el zoom. No uses tamaños fijos en píxeles para textos ni anchos de columna.
+- Puntos de corte en `em`: `56em` (tableta vertical: columnas apiladas, imagen arriba y texto debajo, cabecera compacta con «Más opciones») y `30em` (móvil).
+- Ampliar al 200 % no puede ocultar contenido ni obligar a desplazarse en horizontal (WCAG 1.4.4 y 1.4.10). El desplazamiento vertical sí está permitido.
+- Antes de dar por buena una plantilla, pruébala en 1920×1080, 1280×720, 1024×768, 768×1024, 390×844 y 640×360 (equivale a 1280×720 con zoom al 200 %).
+
 ## Accesibilidad (base para llegar a WCAG 2.2 AA)
 
 - Todos los controles son botones o enlaces reales, con nombre accesible.
@@ -97,11 +107,11 @@ Cuando existan, documenta aquí los comandos. La idea es:
 `cursos/PRUEBA-ERRORES/` es una copia del storyboard con cuatro errores puestos a propósito (imagen que no existe, ID repetido, tipo mal escrito y pregunta sin letra correcta). Sirve para comprobar que el validador los detecta: `npm run validar -- PRUEBA-ERRORES`. No se corrige.
 
 Cómo está montado el curso generado:
-- `plantillas/marco.js` y `marco.css`: cabecera, menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
+- `plantillas/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
 - `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (portada, texto-imagen; faltan pestanas, acordeon y test). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
 - `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
 - `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
 - Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.
-- `temas/indra/`: `tema.css` (variables de color y tipografía) y `fuentes/` (For Future Sans extraída del prototipo). Si se añade `logo.svg` o `logo.png`, sale en la portada.
+- `temas/indra/`: `tema.css` (variables de color y tipografía), `fuentes/` (For Future Sans extraída del prototipo) y `logo.svg`, que sale en la portada. El logo es azul oscuro; `--filtro-logo-fondo-oscuro` lo pinta en blanco sobre fondos oscuros.
 
 Código del validador: `motor/reglas.js` (tipos, estados y límites de texto de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

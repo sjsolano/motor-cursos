@@ -1,5 +1,11 @@
-/* Plantilla: Texto con imagen */
-.ti-imagen{width:460px;flex:none}
-.ti-texto{flex:1;padding:56px 64px;display:flex;flex-direction:column;justify-content:flex-end;gap:20px}
-.ti-texto h2{font-size:52px}
-.ti-cuerpo{display:flex;flex-direction:column;gap:12px;font-size:18px;max-width:640px}
+/* Plantilla: Texto con imagen (adaptable)
+   Escritorio: imagen a la izquierda y texto a la derecha.
+   Pantallas estrechas: imagen arriba y texto debajo. */
+.ti-imagen{width:clamp(16rem,10rem + 18vw,30rem);flex:none}
+.ti-texto{flex:1;padding:var(--relleno);display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(1rem,.8rem + .6vw,1.25rem)}
+.ti-texto h2{font-size:var(--titulo-pantalla)}
+.ti-cuerpo{display:flex;flex-direction:column;gap:.75rem;font-size:var(--texto-grande);max-width:44rem}
+@media (max-width:56em){
+  .ti-imagen{width:100%;height:clamp(12rem,45vw,22rem)}
+  .ti-texto{justify-content:flex-start;padding-top:max(var(--relleno),2.75rem)}
+}
