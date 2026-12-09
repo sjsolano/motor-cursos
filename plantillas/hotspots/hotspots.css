@@ -1,19 +1,30 @@
 /* Plantilla: Hotspots (adaptable)
-   Escritorio: columna con título y explicación a la izquierda, imagen a la derecha.
-   Pantallas estrechas: título arriba, imagen en medio y explicación debajo.
+   Escritorio: imagen a la izquierda con el detalle flotante; título y lista de puntos a la derecha.
+   Pantallas estrechas: imagen arriba (el detalle va debajo de ella) y luego el texto.
    La imagen nunca se recorta: el «lienzo» se ajusta a ella y los puntos se
    colocan en % sobre el lienzo. */
-.hotspots-lateral{width:clamp(17rem,12rem + 10vw,24rem);flex:none;display:flex;flex-direction:column;gap:var(--hueco)}
-.hotspots-intro{padding:clamp(1.25rem,1rem + 1vw,1.875rem);display:flex;flex-direction:column;gap:.75rem}
+.hotspots-lateral{flex:4 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--hueco)}
+.hotspots-intro{flex:1;padding:clamp(1.25rem,1rem + 1vw,1.875rem);display:flex;flex-direction:column;gap:.75rem}
 .hotspots-intro h2{font-size:clamp(1.625rem,1.25rem + 1.2vw,2.125rem)}
-.hotspots-detalle{flex:1;padding:clamp(1.25rem,1rem + .8vw,1.75rem);display:flex;flex-direction:column;gap:.75rem;font-size:var(--texto)}
-.hotspots-detalle.vacio{border:1.5px dashed color-mix(in srgb,var(--color-blanco) 35%,transparent);color:var(--color-texto-suave-inv);justify-content:center}
-.hotspots-detalle-cabeza{display:flex;align-items:center;gap:.75rem}
-.hotspots-detalle-cabeza h3{flex:1;font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem)}
-.hotspots-detalle-numero{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid var(--color-principal);color:var(--color-principal);display:grid;place-items:center}
+.hotspots-lista{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.hotspots-fila{width:100%;display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:var(--radio-boton);border:1.5px solid color-mix(in srgb,var(--color-blanco) 30%,transparent);background:transparent;color:inherit;text-align:left;font:inherit;font-size:var(--texto-pequeno);cursor:pointer}
+.hotspots-fila:hover{background:color-mix(in srgb,var(--color-blanco) 12%,transparent)}
+.hotspots-fila.activa{background:var(--color-blanco);color:var(--color-oscuro)}
+.hotspots-fila:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
+.hotspots-fila-n{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:.85rem}
+.hotspots-fila-titulo{flex:1;min-width:0}
+.hotspots-fila-estado{flex:none;opacity:.8}
+.hotspots-fila-estado::first-letter{text-transform:uppercase}
+.hotspots-detalle{padding:clamp(1rem,.8rem + .8vw,1.5rem);display:flex;flex-direction:column;gap:.6rem;font-size:var(--texto);line-height:1.4;box-shadow:0 12px 30px color-mix(in srgb,var(--color-sombra) 35%,transparent)}
+.hotspots-detalle-cabeza{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.hotspots-detalle-cabeza h3{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem)}
+.hotspots-detalle .antetitulo{color:var(--color-principal)}
 .hotspots-detalle .cuadrado{color:var(--color-oscuro);border-color:var(--color-gris-oscuro)}
-.hotspots-escena{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+.hotspots-flotante{position:absolute;bottom:1rem;right:1rem;width:min(26rem,calc(100% - 2rem));line-height:1.4}
+.hotspots-flotante.izq{right:auto;left:1rem}
+.hotspots-escena{flex:8 1 0;min-width:0;display:flex;align-items:center;justify-content:center}
 .hotspots-lienzo{position:relative;display:inline-block;max-width:100%;border-radius:var(--radio-contenedor);overflow:hidden;line-height:0}
+.hotspots-marco{position:relative}
 .hotspots-foto{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - var(--alto-cabecera) - 2 * var(--margen))}
 .punto{position:absolute;width:3.25rem;height:3.25rem;margin:-1.625rem 0 0 -1.625rem;border-radius:50%;border:2px solid var(--color-blanco);background:color-mix(in srgb,var(--color-oscuro) 60%,transparent);color:var(--color-blanco);display:grid;place-items:center;font-size:1.2rem;font-weight:var(--peso-destacado);line-height:1;box-shadow:0 0 0 .5rem color-mix(in srgb,var(--color-blanco) 16%,transparent);transition:transform .2s,background .2s}
 .punto::after{content:"";position:absolute;inset:-.65rem;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--color-blanco) 60%,transparent);animation:pulso 2.2s infinite}
@@ -26,12 +37,11 @@
 @media (prefers-reduced-motion:reduce){.punto::after{animation:none;opacity:.6}.punto{transition:none}}
 @media (max-width:56em){
   .hotspots{flex-direction:column}
-  .hotspots-lateral{display:contents}
-  .hotspots-intro{order:1}
-  .hotspots-escena{order:2}
-  .hotspots-detalle{order:3;flex:none}
-  .hotspots-foto{max-height:none;width:100%}
-  .hotspots-lienzo{width:100%}
+  .hotspots-escena,.hotspots-lateral{flex:none}
+  .hotspots-lienzo{display:block;width:100%;overflow:visible;border-radius:0}
+  .hotspots-marco{border-radius:var(--radio-contenedor);overflow:hidden;line-height:0}
+  .hotspots-foto{max-height:none;width:100%;border-radius:var(--radio-contenedor)}
+  .hotspots-flotante{position:static;width:100%;margin-top:var(--hueco)}
 }
 @media (max-width:30em){
   .punto{width:2.75rem;height:2.75rem;margin:-1.375rem 0 0 -1.375rem;font-size:1rem}

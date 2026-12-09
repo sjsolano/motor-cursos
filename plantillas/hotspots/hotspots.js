@@ -1,6 +1,6 @@
 /* Plantilla: Hotspots
-   Columna con el título y la instrucción, y la imagen con puntos para pulsar.
-   Al pulsar un punto se muestra su explicación en la columna (y el lector de
+   Imagen con puntos para pulsar (izquierda) y, a la derecha, título, instrucción y lista de puntos.
+   Al pulsar un punto, su explicación flota sobre la imagen (y el lector de
    pantalla la lee). La flecha Siguiente se desbloquea cuando se han visto todos.
    Los puntos se colocan con Posición X e Y (en % sobre la imagen): la imagen
    se muestra entera, sin recortar, para que los puntos caigan siempre en su sitio.
@@ -41,26 +41,12 @@
       const e = preparar(ctx.estado);
       const total = p.elementos.length;
       const sel = e.sel >= 0 ? p.elementos[e.sel] : null;
+      // Como en el lienzo: imagen a la izquierda, con el detalle flotando sobre ella,
+      // y a la derecha la introducción y la lista de puntos con su estado.
       return `<div class="zona hotspots">
-        <div class="hotspots-lateral">
-          <div class="caja principal hotspots-intro">
-            ${p.antetitulo ? `<span class="antetitulo">${esc(p.antetitulo)}</span>` : ''}
-            <h2>${esc(p.titulo)}</h2>
-            ${parrafos(p.texto, 'class="entradilla"')}
-            <span class="pista">${icono('hand', 18)}${esc(t('descubiertosDe', { n: e.vistos.length, total }))}</span>
-          </div>
-          <div id="detalle-punto" class="caja hotspots-detalle${sel ? ' claro emerge' : ' vacio'}" aria-live="polite">
-            ${sel ? `<div class="hotspots-detalle-cabeza">
-                <span class="hotspots-detalle-numero" aria-hidden="true">${e.sel + 1}</span>
-                <h3>${esc(sel.titulo)}</h3>
-                <button class="cuadrado" data-accion="cerrarPunto" aria-label="${esc(t('cerrarDetalle'))}">${icono('x', 20)}</button>
-              </div>
-              ${parrafos(sel.texto)}`
-              : `<p>${esc(t('pulsaUnPunto'))}</p>`}
-          </div>
-        </div>
         <div class="hotspots-escena">
           <div class="hotspots-lienzo">
+            <div class="hotspots-marco">
             <img class="hotspots-foto" src="img/${esc(p.imagen.archivo)}" alt="${esc(p.imagen.alt)}">
             ${p.elementos.map((h, i) => {
               const activo = e.sel === i;
@@ -71,6 +57,37 @@
                 ${visto && !activo ? icono('ok', 20, 2) : i + 1}
               </button>`;
             }).join('')}
+            </div>
+            <div id="detalle-punto" class="hotspots-flotante${sel ? ' abierto' : ''}${sel && sel.x > 50 ? ' izq' : ''}" role="region" aria-live="polite" aria-label="${esc(t('detallePunto'))}">
+              ${sel ? `<div class="caja claro emerge hotspots-detalle">
+                <div class="hotspots-detalle-cabeza">
+                  <div>
+                    <span class="antetitulo">${esc(t('puntoN', { n: e.sel + 1 }))}</span>
+                    <h3>${esc(sel.titulo)}</h3>
+                  </div>
+                  <button class="cuadrado" data-accion="cerrarPunto" aria-label="${esc(t('cerrarDetalle'))}">${icono('x', 20)}</button>
+                </div>
+                ${parrafos(sel.texto)}
+              </div>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="hotspots-lateral">
+          <div class="caja principal hotspots-intro">
+            ${p.antetitulo ? `<span class="antetitulo">${esc(p.antetitulo)}</span>` : ''}
+            <h2>${esc(p.titulo)}</h2>
+            ${parrafos(p.texto, 'class="entradilla"')}
+            <span class="pista">${icono('hand', 18)}${esc(t('descubiertosDe', { n: e.vistos.length, total }))}</span>
+            <ul class="hotspots-lista" role="list">
+              ${p.elementos.map((h, i) => {
+                const visto = e.vistos.includes(i);
+                return `<li><button class="hotspots-fila${e.sel === i ? ' activa' : ''}${visto ? ' vista' : ''}" data-accion="punto" data-i="${i}" aria-pressed="${e.sel === i}">
+                  <span class="hotspots-fila-n" aria-hidden="true">${visto ? icono('ok', 16, 2) : i + 1}</span>
+                  <span class="hotspots-fila-titulo">${esc(h.titulo)}</span>
+                  <span class="hotspots-fila-estado">${esc(t(visto ? 'pestanaVista' : 'pendiente'))}</span>
+                </button></li>`;
+              }).join('')}
+            </ul>
           </div>
         </div>
       </div>`;

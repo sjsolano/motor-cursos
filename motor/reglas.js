@@ -15,6 +15,9 @@ export const ICONOS = ['escudo', 'llave', 'ojo', 'error', 'candado', 'documento'
 export const CATEGORIAS_ROSCO = ['Empieza por', 'Contiene'];
 
 // Categorías de las decisiones del Caso práctico.
+// Posición de la imagen en Texto con imagen.
+export const POSICIONES_IMAGEN = ['Izquierda', 'Derecha'];
+
 export const CATEGORIAS_CASO = ['Correcta', 'Incorrecta'];
 
 // Categoría de la fila que activa el banco de palabras en Completar frases.
@@ -54,7 +57,9 @@ export const TIPOS = {
   },
   'Texto con imagen': {
     clave: 'texto-imagen',
-    pantalla: { titulo: 60, texto: 450 },
+    // Texto: un párrafo por línea; una línea que empieza por «- » es un punto con viñeta.
+    // Posición de imagen (columna opcional de Pantallas): Izquierda (por defecto) o Derecha.
+    pantalla: { titulo: 60, texto: 450, posicionImagen: true },
   },
   'Datos clave': {
     clave: 'datos-clave',
@@ -309,7 +314,7 @@ export const COLUMNAS = {
 // Columnas de Pantallas que solo usan algunos tipos (Vídeo y Resumen del capítulo).
 // Si faltan en la hoja, solo es un error cuando el curso tiene una pantalla de un
 // tipo que las necesita de verdad (Archivo en Vídeo). Las hojas antiguas siguen valiendo.
-export const COLUMNAS_PANTALLAS_OPCIONALES = ['Archivo', 'Subtítulos', 'Transcripción'];
+export const COLUMNAS_PANTALLAS_OPCIONALES = ['Archivo', 'Subtítulos', 'Transcripción', 'Posición de imagen'];
 
 // Columnas de Elementos que solo necesitan algunos tipos. Si faltan en la hoja,
 // solo es un error cuando el curso tiene una pantalla de un tipo que las usa.

@@ -217,22 +217,35 @@
 
   /* ---------- Menú de módulos ---------- */
 
+  // Tarjetas de módulo que se ven a la vez en el menú; con más, salen flechas para desplazarlas.
+  const COLUMNAS_MENU = 3;
+
   function menu() {
     return `<div class="pantalla menu">
       <div class="menu-cabecera">
         <div><span class="antetitulo">${esc(t('menuDelCurso'))}</span><h1>${esc(DATOS.curso.titulo)}</h1></div>
         <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}">${icono('x')}</button>
       </div>
-      <div class="modulos" data-escalonado style="--columnas:${Math.max(MODULOS.length, 1)}">
+      <div class="menu-barra">
+        <div>
+          <span class="antetitulo">${esc(t('contenido'))}</span>
+          <p id="menu-contador" class="menu-contador">${esc(t('modulosCompletados', { n: MODULOS.filter((m, i) => moduloHecho(i)).length, total: MODULOS.length }))}</p>
+        </div>
+        ${MODULOS.length > COLUMNAS_MENU ? `<div class="menu-flechas">
+          <button class="cuadrado" data-accion="modulosAnteriores" aria-controls="menu-modulos" aria-label="${esc(t('modulosAnteriores'))}">${icono('l', 22, 1.8)}</button>
+          <button class="cuadrado" data-accion="modulosSiguientes" aria-controls="menu-modulos" aria-label="${esc(t('modulosSiguientes'))}">${icono('r', 22, 1.8)}</button>
+        </div>` : ''}
+      </div>
+      <div id="menu-modulos" class="modulos${MODULOS.length > COLUMNAS_MENU ? ' carrusel' : ''}" data-escalonado style="--columnas:${Math.max(Math.min(MODULOS.length, COLUMNAS_MENU), 1)}" role="group" aria-label="${esc(t('contenido'))}">
         ${MODULOS.map((m, i) => {
           const hecho = moduloHecho(i);
           const abierto = moduloAbierto(i);
-          const estado = hecho ? t('completado') : abierto ? t('disponible') : t('bloqueado');
+          const estado = hecho ? t('moduloVisto') : abierto ? t('disponible') : t('bloqueado');
           const ic = hecho ? icono('ok', 16, 2) : abierto ? icono('ur', 16, 2) : icono('lock', 16, 2);
           return `<button class="caja tarjeta-modulo" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'} aria-label="${esc(m.titulo)}: ${esc(estado)}">
             <span class="imagen">${m.imagen ? imagen({ archivo: m.imagen.archivo, alt: '' }) : ''}</span>
-            <span class="cuerpo"><span class="numero">${String(i + 1).padStart(2, '0')}</span><span class="titulo">${esc(m.titulo)}</span>
-            <span class="descripcion">${esc(m.descripcion)}</span><span class="estado">${ic}${esc(estado)}</span></span>
+            <span class="cuerpo"><span class="numero">${esc(t('modulo'))} ${String(i + 1).padStart(2, '0')}</span><span class="titulo">${esc(m.titulo)}</span>
+            <span class="descripcion">${esc(m.descripcion)}</span><span class="estado">${ic}${esc(estado)}${abierto ? `<span class="abrir" aria-hidden="true">${icono('ur', 20, 2)}</span>` : ''}</span></span>
           </button>`;
         }).join('')}
       </div>
@@ -427,6 +440,28 @@
     };
   }
 
+  // Menú con más de 3 módulos: las flechas desplazan la fila una tarjeta cada vez.
+  function desplazarModulos(sentido) {
+    const caja = document.getElementById('menu-modulos');
+    const tarjeta = caja && caja.querySelector('.tarjeta-modulo');
+    if (!tarjeta) return;
+    const paso = tarjeta.getBoundingClientRect().width + parseFloat(getComputedStyle(caja).columnGap || 0);
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    caja.scrollBy({ left: sentido * paso, behavior: sinMovimiento ? 'auto' : 'smooth' });
+  }
+
+  // Pone al día las flechas del menú: se desactivan al llegar a cada extremo.
+  function pintarFlechasMenu() {
+    const caja = document.getElementById('menu-modulos');
+    if (!caja) return;
+    const alFinal = caja.scrollLeft + caja.clientWidth >= caja.scrollWidth - 2;
+    const alInicio = caja.scrollLeft <= 2;
+    const prev = document.querySelector('[data-accion=modulosAnteriores]');
+    const sig = document.querySelector('[data-accion=modulosSiguientes]');
+    if (prev) { prev.disabled = alInicio; }
+    if (sig) { sig.disabled = alFinal; }
+  }
+
   function dibujar() {
     let html;
     if (S.actual === MENU) {
@@ -446,6 +481,10 @@
         : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
     escenario.innerHTML = html + (S.lateral ? lateral() : '') + etiquetaVistaPrevia();
+    if (S.actual === MENU) {
+      const caja = document.getElementById('menu-modulos');
+      if (caja) { caja.addEventListener('scroll', pintarFlechasMenu, { passive: true }); pintarFlechasMenu(); }
+    }
     // Las plantillas que lo necesitan (el vídeo) preparan aquí sus elementos ya dibujados.
     if (typeof S.actual === 'number') {
       const plantilla = plantillaDe(PANTALLAS[S.actual]);
@@ -532,6 +571,8 @@
       S.estado = {};
       ir(PORTADA);
     },
+    modulosAnteriores: () => desplazarModulos(-1),
+    modulosSiguientes: () => desplazarModulos(1),
     siguiente,
     // «Siguiente capítulo» (Resumen del capítulo): va a la primera pantalla del módulo
     // siguiente si ya está abierto; si no, al menú.

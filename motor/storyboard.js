@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, POSICIONES_IMAGEN, CAMPOS_CURSO } from './reglas.js';
 import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -371,6 +371,15 @@ export async function cargarCurso(idCurso) {
       locucion: f.celda('Locución'),
       estado,
     };
+    // Posición de imagen (Texto con imagen): Izquierda por defecto.
+    if (reglasPantalla.posicionImagen) {
+      const valor = celdaOpcional('Posición de imagen');
+      const bueno = POSICIONES_IMAGEN.find((v) => normalizar(v) === normalizar(valor));
+      if (valor && !bueno) informe.error(`${f.donde('Posición de imagen')}: «${valor}» no es válido. Elige Izquierda o Derecha.`);
+      pantalla.posicionImagen = bueno === 'Derecha' ? 'derecha' : 'izquierda';
+    } else if (celdaOpcional('Posición de imagen')) {
+      informe.aviso(`${f.donde('Posición de imagen')}: el tipo «${tipo}» no usa la posición de imagen. Se ignorará.`);
+    }
     if (archivo) pantalla.archivo = archivo;
     if (frasesSubtitulos) pantalla.subtitulos = frasesSubtitulos;
     if (transcripcion) pantalla.transcripcion = transcripcion;

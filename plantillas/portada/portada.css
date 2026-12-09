@@ -1,7 +1,22 @@
-/* Plantilla: Portada (adaptable) */
-.portada-fondo{position:absolute;inset:0;overflow:hidden}
-.portada{width:100%;max-width:var(--ancho-maximo);margin:0 auto;flex:1;padding:var(--margen);display:flex;flex-direction:column;justify-content:center}
-.portada-tarjeta{width:min(40rem,100%);padding:clamp(2rem,1rem + 3vw,3.5rem) clamp(1.5rem,.8rem + 3vw,3.5rem) clamp(1.75rem,1rem + 2.5vw,3rem);display:flex;flex-direction:column;gap:clamp(1rem,.8rem + .8vw,1.4rem)}
-.portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center;margin-bottom:1.75rem}
-.portada-tarjeta h1{font-size:var(--titulo-portada);line-height:1}
-.portada-tarjeta .boton{align-self:flex-start;margin-top:.6rem}
+/* Plantilla: Portada (adaptable)
+   Escritorio: tarjeta oscura a la izquierda; imagen y aviso a la derecha.
+   Pantallas estrechas: la tarjeta arriba y la imagen y el aviso debajo. */
+.portada{width:100%;max-width:var(--ancho-maximo);margin:0 auto;flex:1;padding:var(--margen);display:flex;flex-direction:column}
+.portada-rejilla{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hueco);min-height:min(36rem,calc(100dvh - 2 * var(--margen)))}
+.portada-rejilla.sola{grid-template-columns:minmax(0,1fr)}
+.portada-tarjeta{padding:clamp(1.75rem,1rem + 3.2vw,3.5rem);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(1.5rem,1rem + 2vw,2.5rem)}
+.portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center}
+.portada-titulos{display:flex;flex-direction:column;gap:clamp(.75rem,.6rem + .8vw,1.25rem)}
+.portada-titulos h1{font-size:var(--titulo-portada);line-height:1.05}
+.portada-tarjeta .boton{align-self:flex-start}
+.portada-derecha{display:flex;flex-direction:column;gap:var(--hueco);min-width:0}
+.portada-imagen{position:relative;flex:1;min-height:clamp(12rem,30vw,20rem)}
+.portada-aviso{flex:none;display:flex;align-items:center;gap:1rem;padding:clamp(.9rem,.7rem + .6vw,1.25rem) clamp(1rem,.8rem + .8vw,1.5rem)}
+.portada-aviso-icono{flex:none;width:3rem;height:3rem;border-radius:var(--radio-boton);background:var(--color-acento-oscuro);color:var(--color-blanco);display:grid;place-items:center}
+.portada-aviso-texto{min-width:0;font-size:var(--texto);color:var(--color-texto-suave)}
+.portada-aviso-texto p{margin:0}
+@media (max-width:56em){
+  .portada-rejilla{grid-template-columns:minmax(0,1fr);min-height:0}
+  .portada-tarjeta{gap:2rem}
+  .portada-imagen{flex:none;aspect-ratio:16/9;min-height:0}
+}

@@ -21,6 +21,11 @@
     </div>`;
   }
 
+  // Leyenda: cada extremo, visto o pendiente (el icono y el texto, no solo el color).
+  function estadoExtremo(el, visto) {
+    return `${icono(visto ? 'ok' : 'ojo', 16, 2)}<span>${esc(el.dato || el.titulo)} · ${esc(t(visto ? 'extremoVisto' : 'extremoPendiente'))}</span>`;
+  }
+
   function valorTexto(v, a, b) {
     return t('compararValor', { a: a.dato || a.titulo, pa: v, b: b.dato || b.titulo, pb: 100 - v });
   }
@@ -32,13 +37,17 @@
       const e = preparar(ctx.estado);
       const [a, b] = p.elementos;
       const vistos = (e.izquierda ? 1 : 0) + (e.derecha ? 1 : 0);
-      return `<div class="comparador">
+      return `<div class="zona comparador">
         <div class="comparador-cabeza">
           <div class="comparador-titulos">
             ${p.antetitulo ? `<span class="antetitulo">${esc(p.antetitulo)}</span>` : ''}
             <h2>${esc(p.titulo)}</h2>
             ${p.texto ? `<p class="entradilla">${esc(p.texto)}</p>` : ''}
           </div>
+          <ul class="comparador-leyenda" role="list">
+            <li id="cmp-izq" class="${e.izquierda ? 'visto' : ''}">${estadoExtremo(a, e.izquierda)}</li>
+            <li id="cmp-der" class="${e.derecha ? 'visto' : ''}">${estadoExtremo(b, e.derecha)}</li>
+          </ul>
           <span class="pista">${icono('hand', 18)}<span id="comparador-pista">${esc(t('extremosVistos', { n: vistos }))}</span></span>
         </div>
         <div class="caja comparador-marco" style="--valor:${e.valor}%">
@@ -66,6 +75,10 @@
         marco.style.setProperty('--valor', v + '%');
         input.setAttribute('aria-valuetext', valorTexto(v, p.elementos[0], p.elementos[1]));
         const vistos = (e.izquierda ? 1 : 0) + (e.derecha ? 1 : 0);
+        [['cmp-izq', 0, e.izquierda], ['cmp-der', 1, e.derecha]].forEach(([id, k, v2]) => {
+          const li = document.getElementById(id);
+          if (li) { li.className = v2 ? 'visto' : ''; li.innerHTML = estadoExtremo(p.elementos[k], v2); }
+        });
         document.getElementById('comparador-pista').textContent = t('extremosVistos', { n: vistos });
         if (!antes && e.izquierda && e.derecha) {
           ctx.refrescarCabecera();

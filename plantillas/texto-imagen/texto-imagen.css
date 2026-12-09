@@ -1,11 +1,16 @@
 /* Plantilla: Texto con imagen (adaptable)
    Escritorio: imagen a la izquierda y texto a la derecha.
    Pantallas estrechas: imagen arriba y texto debajo. */
-.ti-imagen{width:clamp(16rem,10rem + 18vw,30rem);flex:none}
-.ti-texto{flex:1;padding:var(--relleno);display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(1rem,.8rem + .6vw,1.25rem)}
+.ti-imagen{flex:5 1 0;min-width:0}
+.ti-derecha{flex-direction:row-reverse}
+.ti-texto{flex:7 1 0;min-width:0;padding:var(--relleno);display:flex;flex-direction:column;justify-content:center;gap:clamp(1rem,.8rem + .6vw,1.25rem)}
 .ti-texto h2{font-size:var(--titulo-pantalla)}
+.ti-puntos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.ti-puntos li{display:flex;align-items:flex-start;gap:.75rem}
+.ti-vineta{flex:none;width:.6rem;height:.6rem;margin-top:.6em;border-radius:50%;background:var(--color-acento-oscuro)}
 .ti-cuerpo{display:flex;flex-direction:column;gap:.75rem;font-size:var(--texto-grande);max-width:44rem}
 @media (max-width:56em){
-  .ti-imagen{width:100%;height:clamp(12rem,45vw,22rem)}
-  .ti-texto{justify-content:flex-start;padding-top:max(var(--relleno),2.75rem)}
+  .ti-derecha{flex-direction:column}
+  .ti-imagen{flex:none;width:100%;height:clamp(12rem,45vw,22rem)}
+  .ti-texto{flex:none;justify-content:flex-start;padding-top:max(var(--relleno),2.75rem)}
 }

@@ -61,7 +61,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
-**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos y Transcripción.
+**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos, Transcripción y Posición de imagen (Izquierda o Derecha, solo en Texto con imagen).
 - Tipo es uno de los 23 tipos de la tabla de abajo.
 - **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
 - Estado es uno de: Borrador, En revisión, Aprobado.
@@ -87,8 +87,8 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 | Tipo | Clave (plantilla) | Qué usa de Elementos o Preguntas | Reglas y límites |
 |---|---|---|---|
-| Portada | portada | — | Título 70, Texto 120. |
-| Texto con imagen | texto-imagen | — | Título 60, Texto 450. |
+| Portada | portada | — | Título 70, Texto 120 (sale como aviso junto a la imagen, p. ej. la nota de locución). |
+| Texto con imagen | texto-imagen | Pantallas: Posición de imagen (opcional). | Título 60, Texto 450. Una línea del Texto que empieza por «- » es un punto con viñeta. Posición de imagen: Izquierda (por defecto) o Derecha; otro valor = error. |
 | Datos clave | datos-clave | Elementos: Dato (cifra), Título, Texto. Imagen lateral opcional en Pantallas. | 2 a 4 datos. Dato 6, Título 20, Texto 120. |
 | Proceso | proceso | Elementos: Título (fase), Texto breve, Texto (detalle al pulsar). | 3 a 6 fases. Título 20, Texto breve 40, Texto 200. |
 | Comparador | comparador | Elementos: fila 1 = izquierda, fila 2 = derecha. Dato (etiqueta), Título y Texto con un punto por línea. | **Exactamente 2 filas** (error). Título 40. 2 a 4 puntos de 80. |
