@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Completar frases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">ACTIVIDAD</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">COMPLETAR</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 15 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 63%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 4; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">ACTIVIDAD</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #2D2A7A">Completa las frases</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Escribe la palabra que falta en cada frase. No importan las tildes ni las mayúsculas.</p>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 16px; background: #F3F1FA">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #55537A">PALABRAS DISPONIBLES (OPCIONAL)</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="height: 34px; padding: 0 12px; border-radius: 10px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; font-size: 14px; font-weight: 600">autenticación</span><span style="height: 34px; padding: 0 12px; border-radius: 10px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; font-size: 14px; font-weight: 600">cifrado</span><span style="height: 34px; padding: 0 12px; border-radius: 10px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; font-size: 14px; font-weight: 600">mínimo</span><span style="height: 34px; padding: 0 12px; border-radius: 10px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; font-size: 14px; font-weight: 600">parametrizadas</span></div>
+      </div>
+    </div>
+    <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 14px">
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+        <li style="display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; border-radius: 20px; background: #FFFFFF">
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">1</span>
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px">
+            <p style="margin: 0; font-size: 19px; line-height: 2.1">Las consultas <label for="hueco-1" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hueco 1</label><input id="hueco-1" type="text" value="parametrizadas" placeholder="Escribe aquí" style="width: 222px; height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #2D2A7A; background: #E3DFF6; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; box-sizing: border-box; vertical-align: middle"> evitan la inyección SQL porque separan el código de los datos.</p>
+            <span style="font-size: 14px; color: #2D2A7A; font-weight: 600">¡Correcto!</span>
+          </div>
+          <span style="flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        </li>
+        <li style="display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; border-radius: 20px; background: #FFFFFF">
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">2</span>
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px">
+            <p style="margin: 0; font-size: 19px; line-height: 2.1">Cada usuario recibe solo los permisos que necesita: es el principio de <label for="hueco-2" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hueco 2</label><input id="hueco-2" type="text" value="menor" placeholder="Escribe aquí" style="width: 150px; height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #F26A45; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; box-sizing: border-box; vertical-align: middle"> privilegio.</p>
+            <span style="font-size: 14px; color: #1B1A3A"><strong>No es correcto.</strong> Pista: empieza por «m».</span>
+          </div>
+          <span style="flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span>
+        </li>
+        <li style="display: flex; gap: 16px; align-items: flex-start; padding: 22px 24px; border-radius: 20px; background: #FFFFFF">
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">3</span>
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px">
+            <p style="margin: 0; font-size: 19px; line-height: 2.1">La <label for="hueco-3" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hueco 3</label><input id="hueco-3" type="text" value="" placeholder="Escribe aquí" style="width: 209px; height: 44px; padding: 0 14px; border-radius: 12px; border: 2px dashed #C9C6DE; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; box-sizing: border-box; vertical-align: middle"> verifica la identidad de un usuario antes de darle acceso.</p>
+            <span style="font-size: 14px; color: #55537A">Sin responder</span>
+          </div>
+          <span style="flex-shrink: 0; width: 28px; height: 28px"></span>
+        </li>
+      </ol>
+      <span style="flex-grow: 1"></span>
+      <div style="display: flex; align-items: center; gap: 16px; background: #FFFFFF; border-radius: 20px; padding: 16px 16px 16px 24px">
+        <span style="flex-grow: 1; font-size: 15px; color: #55537A">1 de 3 correctas · Corrige la frase marcada y vuelve a comprobar.</span>
+        <button style="height: 52px; padding: 0 28px; border: none; border-radius: 14px; background: #2D2A7A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em">COMPROBAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

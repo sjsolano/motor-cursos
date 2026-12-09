@@ -30,6 +30,14 @@
   --color-hover-claro: #EDECE6;   /* Fondo al pasar el ratón sobre fondo claro */
   --color-blanco: #FFFFFF;
 
+  /* Acento: lo que debe llamar la atención (progreso, estado actual y aciertos).
+     Verde de la paleta corporativa secundaria del manual de Indra.
+     --color-acento va sobre fondos oscuros (8,3:1 sobre Azul Oscuro, 5,7:1 sobre Azul Amazónico).
+     --color-acento-oscuro va sobre fondos claros (4,9:1 sobre Gris Cerámica, 6,4:1 sobre Blanco)
+     y admite texto blanco encima (6,4:1). */
+  --color-acento: #65D16F;
+  --color-acento-oscuro: #246B4E;
+
   --color-sombra: #00151D;        /* Sombras y velos */
 
   /* Formas */

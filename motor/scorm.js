@@ -1,6 +1,6 @@
 // Manifiestos SCORM (imsmanifest.xml).
 // Hoy se usa SCORM 1.2. Para añadir SCORM 2004, se escribe aquí otra función
-// con su manifiesto y se añade a MANIFIESTOS; el curso (plantillas/lms.js)
+// con su manifiesto y se añade a MANIFIESTOS; el curso (plantillas/_comun/lms.js)
 // ya sabe hablar con un LMS SCORM 2004.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));

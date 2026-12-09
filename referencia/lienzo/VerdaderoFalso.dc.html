@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Verdadero o falso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">ACTIVIDAD</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">VERDADERO O FALSO</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 19 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 79%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 5; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">ACTIVIDAD</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #2D2A7A">Verdadero o falso</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Lee cada afirmación y decide si es verdadera o falsa. Al responder verás una breve explicación.</p>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 14px; color: #55537A">Afirmación 2 de 5</span>
+      <div style="display: flex; gap: 6px"><span style="width: 32px; height: 6px; border-radius: 3px; background: #F26A45"></span><span style="width: 32px; height: 6px; border-radius: 3px; background: #F26A45"></span><span style="width: 32px; height: 6px; border-radius: 3px; background: #E3DFF6"></span><span style="width: 32px; height: 6px; border-radius: 3px; background: #E3DFF6"></span><span style="width: 32px; height: 6px; border-radius: 3px; background: #E3DFF6"></span></div>
+    </div>
+    <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 14px">
+      <div style="flex-grow: 1; position: relative; overflow: hidden; background: #2D2A7A; border-radius: 24px; padding: 36px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <div aria-hidden="true" style="position: absolute; right: -90px; top: -90px; width: 240px; height: 240px; border-radius: 50%; border: 2px solid #F26A45"></div>
+        <span style="align-self: flex-start; height: 32px; padding: 0 14px; border-radius: 10px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.1em">AFIRMACIÓN 2/5</span>
+        <p style="position: relative; margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 26px; line-height: 1.25; color: #FFFFFF">La seguridad solo debe revisarse en la fase de pruebas, cuando el software ya está terminado.</p>
+      </div>
+      <div role="radiogroup" aria-label="Respuesta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <button role="radio" aria-checked="false" style="height: 72px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border: 2px solid #FFFFFF; border-radius: 20px; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600"><span style="width: 40px; height: 40px; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>Verdadero</button>
+        <button role="radio" aria-checked="true" style="height: 72px; display: flex; align-items: center; gap: 14px; padding: 0 20px; border: 2px solid #2D2A7A; border-radius: 20px; background: #E3DFF6; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600"><span style="width: 40px; height: 40px; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span>Falso</button>
+      </div>
+      <div role="status" style="background: #FFFFFF; border-radius: 20px; padding: 20px 24px; display: flex; align-items: center; gap: 16px">
+        <span style="flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        <p style="margin: 0; flex-grow: 1; font-size: 15px; line-height: 1.45"><strong style="color: #2D2A7A">¡Correcto! Es falso.</strong> La seguridad se integra en todas las fases, desde la planificación.</p>
+        <button style="flex-shrink: 0; height: 48px; padding: 0 24px; border: none; border-radius: 14px; background: #2D2A7A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em">SIGUIENTE</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

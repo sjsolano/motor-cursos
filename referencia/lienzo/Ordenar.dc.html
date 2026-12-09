@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ordenar pasos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">ACTIVIDAD</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">ORDENAR</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 14 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 58%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 4; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">ACTIVIDAD</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #2D2A7A">Ordena las fases</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Coloca las fases del S-SDLC en el orden en que se aplican. Arrástralas o usa las flechas.</p>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 16px; background: #F3F1FA; font-size: 14px; line-height: 1.45; color: #55537A">
+        <span style="font-weight: 600; color: #2D2A7A">Con teclado</span>
+        Usa Tab para ir a cada fase y los botones de flecha para subirla o bajarla.
+      </div>
+    </div>
+    <div style="grid-column: span 8; display: flex; flex-direction: column; gap: 12px">
+      <ol aria-label="Fases para ordenar" style="flex-grow: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+        <li style="flex-grow: 1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; border-radius: 18px; background: #FFFFFF; border: 2px solid #FFFFFF">
+          <span style="color: #8E8AC9; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span>
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">1</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600; color: #2D2A7A">Planificación</span><span style="font-size: 14px; color: #55537A">Requisitos y objetivos de seguridad.</span></span>
+          <button aria-label="Subir Planificación" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg></button>
+          <button aria-label="Bajar Planificación" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+        <li style="flex-grow: 1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; border-radius: 18px; background: #FFFFFF; border: 2px solid #FFFFFF">
+          <span style="color: #8E8AC9; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span>
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">2</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600; color: #2D2A7A">Diseño</span><span style="font-size: 14px; color: #55537A">Modelar amenazas y elegir controles.</span></span>
+          <button aria-label="Subir Diseño" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg></button>
+          <button aria-label="Bajar Diseño" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+        <li style="flex-grow: 1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; border-radius: 18px; background: #FFFFFF; border: 2px solid #F26A45; box-shadow: 0 14px 32px rgba(28, 26, 82, 0.2); transform: translateX(12px) rotate(-0.6deg)">
+          <span style="color: #8E8AC9; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span>
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">3</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600; color: #2D2A7A">Pruebas</span><span style="font-size: 14px; color: #55537A">Análisis y pruebas de intrusión.</span></span>
+          <button aria-label="Subir Pruebas" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg></button>
+          <button aria-label="Bajar Pruebas" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+        <li style="flex-grow: 1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; border-radius: 18px; background: #FFFFFF; border: 2px solid #FFFFFF">
+          <span style="color: #8E8AC9; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span>
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">4</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600; color: #2D2A7A">Desarrollo</span><span style="font-size: 14px; color: #55537A">Programar con código seguro.</span></span>
+          <button aria-label="Subir Desarrollo" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg></button>
+          <button aria-label="Bajar Desarrollo" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+        <li style="flex-grow: 1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 12px; border-radius: 18px; background: #FFFFFF; border: 2px solid #FFFFFF">
+          <span style="color: #8E8AC9; display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span>
+          <span style="flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700">5</span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600; color: #2D2A7A">Despliegue</span><span style="font-size: 14px; color: #55537A">Configurar, vigilar y mantener.</span></span>
+          <button aria-label="Subir Despliegue" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg></button>
+          <button aria-label="Bajar Despliegue" style="width: 40px; height: 40px; border: none; border-radius: 10px; background: #F3F1FA; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+      </ol>
+      <div style="display: flex; justify-content: flex-end"><button style="height: 56px; padding: 0 32px; border: none; background: #2D2A7A; color: #FFFFFF; border-radius: 16px; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">COMPROBAR</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

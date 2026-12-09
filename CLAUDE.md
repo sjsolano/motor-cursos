@@ -40,13 +40,18 @@ Fuera, para fases posteriores: locuciones con ElevenLabs y subtítulos, SCORM 20
 motor-cursos/
   CLAUDE.md
   package.json
-  referencia/          Prototipo HTML del curso S-SDLC. Solo se consulta, no se edita.
+  .claude/commands/    Comandos del equipo: /nuevo-curso, /vista-previa y /publicar.
+  referencia/          Prototipo HTML del curso S-SDLC y lienzo/ con el diseño de todas las pantallas. Solo se consulta.
   motor/               Código que lee la hoja, la valida y genera el curso.
-  plantillas/          Un archivo por tipo de pantalla, más el marco común (cabecera, navegación, progreso).
+  plantillas/_comun/   Marco (cabecera, navegación, progreso), lms.js, index.html, textos-interfaz.json y storyboards/ (modelos de hoja).
+  plantillas/<clave>/  Una carpeta por tipo de pantalla: <clave>.js y <clave>.css (también resultados/ y pendiente/).
   temas/indra/         tema.css con variables de color, tipografías y logo.
   cursos/<id>/         storyboard.xlsx e img/ con las imágenes del curso.
   salida/<id>/         Curso generado. Nunca se edita a mano: se borra y se vuelve a generar.
+  salida/<id>-vista-previa/  Vista previa para el cliente. Nunca se empaqueta.
 ```
+
+**Referencia de diseño:** la de todas las pantallas está en `referencia/lienzo/`. Lee antes su `LEEME.md`.
 
 ## El storyboard
 
@@ -100,7 +105,7 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 ## Reglas del código
 
 - **Ningún texto del curso se escribe en el código.** Todo sale de la hoja. Los textos fijos de la interfaz (Siguiente, Menú, Comprobar…) van en un único archivo de textos de interfaz.
-- **Las plantillas no conocen al cliente.** Los colores y las fuentes salen solo de variables CSS del tema.
+- **Las plantillas no conocen al cliente.** Los colores y las fuentes salen solo de variables CSS del tema. Lo que debe llamar la atención (progreso, estado actual y aciertos) usa `--color-acento` sobre fondos oscuros y `--color-acento-oscuro` sobre fondos claros; todo tema nuevo debe definir las dos (en Indra, el verde de la paleta secundaria del manual, con contraste AA comprobado).
 - Usa HTML, CSS y JavaScript sin frameworks. El curso generado debe funcionar sin conexión y abriendo `index.html` directamente.
 - Mantén las dependencias al mínimo. Para leer el .xlsx basta un paquete. Pregunta antes de añadir cualquier otro.
 - **Validación:** antes de generar, revisa la hoja y da los errores en español, indicando pestaña, fila y columna. Por ejemplo: «Pantallas, fila 5: falta la imagen "chip.jpg" en cursos/S-SDLC/img». Errores que bloquean: tipo desconocido, ID repetido, pantalla de Elementos o Preguntas que no existe, imagen que no está en la carpeta, test sin preguntas, letra correcta que no tiene opción, y las reglas propias de cada tipo marcadas como «error» en la tabla de tipos. Avisos que no bloquean: pantallas que no están Aprobadas, textos más largos que los límites de la pestaña Guía, imágenes sin texto alternativo.
@@ -111,7 +116,7 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 **Todas las plantillas, las que existen y las nuevas, deben ser adaptables.** El curso funciona como una web, no como un lienzo fijo que se escala.
 
 - El curso ocupa toda la ventana. El contenido tiene un ancho máximo (`--ancho-maximo`) y el fondo del tema rellena el resto.
-- Tamaños de texto y espacios con las variables fluidas de `plantillas/marco.css` (`--texto`, `--titulo-pantalla`, `--relleno`, `--hueco`…). Usan `clamp()` con `rem`, así que nunca quedan demasiado pequeños y respetan el zoom. No uses tamaños fijos en píxeles para textos ni anchos de columna.
+- Tamaños de texto y espacios con las variables fluidas de `plantillas/_comun/marco.css` (`--texto`, `--titulo-pantalla`, `--relleno`, `--hueco`…). Usan `clamp()` con `rem`, así que nunca quedan demasiado pequeños y respetan el zoom. No uses tamaños fijos en píxeles para textos ni anchos de columna.
 - Puntos de corte en `em`: `56em` (tableta vertical: columnas apiladas, imagen arriba y texto debajo, cabecera compacta con «Más opciones») y `30em` (móvil).
 - Ampliar al 200 % no puede ocultar contenido ni obligar a desplazarse en horizontal (WCAG 1.4.4 y 1.4.10). El desplazamiento vertical sí está permitido.
 - Antes de dar por buena una plantilla, pruébala en 1920×1080, 1280×720, 1024×768, 768×1024, 390×844 y 640×360 (equivale a 1280×720 con zoom al 200 %).
@@ -128,8 +133,10 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 
 ## Comandos
 
-Cuando existan, documenta aquí los comandos. La idea es:
+**Flujo de trabajo:** `/nuevo-curso ID tema` → rellenar `cursos/ID/storyboard.xlsx` y poner las imágenes en `img/` → `/vista-previa ID` para que el cliente comente por número de pantalla → corregir la hoja → `/publicar ID` (valida, genera, crea el SCORM, guarda la versión con Git y la sube a GitHub).
 
+- `npm run nuevo-curso -- ID tema [modelo]`: crea `cursos/ID/` con `img/` y una copia de `plantillas/_comun/storyboards/<modelo>.xlsx` (por defecto `vacio`: solo cabeceras y la Guía) con el ID y el Tema rellenados. Avisa si el tema no existe y nunca sobrescribe un curso.
+- `npm run vista-previa -- ID`: como generar, pero en `salida/ID-vista-previa/`, sin bloqueos de avance, sin LMS y con una etiqueta en una esquina con el ID y el estado de cada pantalla («Vista previa · P03 · Borrador»).
 - `npm run generar -- S-SDLC`: valida la hoja y, si no hay errores, borra y vuelve a crear `salida/S-SDLC/` (index.html, tema/, css/, js/, img/ y curso.json). **Ya funciona.** El curso se abre con doble clic en `salida/S-SDLC/index.html`.
 - `npm run validar -- S-SDLC`: solo valida la hoja. **Ya funciona.** Muestra errores y avisos y, si no hay errores, guarda los datos del curso en `salida/S-SDLC/curso.json`.
 
@@ -138,17 +145,17 @@ Cuando existan, documenta aquí los comandos. La idea es:
 `cursos/PRUEBA-ERRORES/` es una copia del storyboard con cuatro errores puestos a propósito (imagen que no existe, ID repetido, tipo mal escrito y pregunta sin letra correcta). Sirve para comprobar que el validador los detecta: `npm run validar -- PRUEBA-ERRORES`. No se corrige.
 
 Cómo está montado el curso generado:
-- `plantillas/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 13 tipos). Si un tipo no tiene plantilla, se usa `pendiente.js` (tarjeta provisional).
-- `plantillas/resultados.js` y `.css`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
+- `plantillas/_comun/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
+- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 13 tipos). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
+- `plantillas/resultados/`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
 - Las pantallas con actividad bloquean Siguiente hasta completarla: ver todas las pestañas, fases o tarjetas, abrir todos los apartados o puntos, llegar a los dos extremos del Comparador, colocar bien todas las tareas de Arrastrar, responder todas las letras del Rosco y todas las afirmaciones o preguntas.
-- `plantillas/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
-- `plantillas/index.html`: la página base; el generador rellena idioma, título y scripts.
+- `plantillas/_comun/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
+- `plantillas/_comun/index.html`: la página base; el generador rellena idioma, título y scripts.
 - Los datos van en `js/datos.js` (`window.CURSO`) y no en un .json, para que funcione abriendo el archivo sin servidor.
 - `temas/indra/`: `tema.css` (variables de color y tipografía), `fuentes/` (For Future Sans extraída del prototipo) `logo.svg` (versión normal, para fondos claros) y `logo-white.svg` (versión oficial en blanco, para fondos oscuros como la portada). El generador los pasa a las plantillas como `tema.logo` y `tema.logoBlanco`.
 
 Comunicación con el LMS (SCORM):
-- `plantillas/lms.js` busca el API del LMS (`API` en SCORM 1.2, `API_1484_11` en 2004) y ofrece `window.LMS` con funciones sencillas (iniciar, guardar, resultado, completado, terminar). Cada versión tiene su «traductor» de campos; el de 2004 está preparado pero aún no se empaqueta. Sin LMS (doble clic) no hace nada y el curso funciona igual.
+- `plantillas/_comun/lms.js` busca el API del LMS (`API` en SCORM 1.2, `API_1484_11` en 2004) y ofrece `window.LMS` con funciones sencillas (iniciar, guardar, resultado, completado, terminar). Cada versión tiene su «traductor» de campos; el de 2004 está preparado pero aún no se empaqueta. Sin LMS (doble clic) no hace nada y el curso funciona igual.
 - `marco.js` guarda en `suspend_data` las pantallas hechas y el estado de cada actividad (incluidas las respuestas del test), usando los ID de pantalla de la hoja, y en `lesson_location` la última pantalla. Al volver pregunta «¿Quieres continuar donde lo dejaste?». Salir guarda, envía el tiempo de la sesión y cierra la sesión; si se cierra la ventana sin Salir, se hace lo mismo.
 - Estado: «incomplete» al empezar; el Test envía la nota (0-100) y «passed» o «failed» según la nota mínima. Un curso sin test se marca «completed» al ver todas las pantallas.
 - `motor/scorm.js`: manifiestos. Para SCORM 2004, añadir allí su manifiesto.

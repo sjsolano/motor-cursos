@@ -22,7 +22,7 @@
 .retro-arrastrar{display:flex;align-items:center;gap:.9rem;padding:.875rem 1.125rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);font-size:var(--texto);animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
 .retro-arrastrar b{font-weight:var(--peso-destacado)}
 .retro-arrastrar:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
-.retro-arrastrar .retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-principal);color:var(--color-blanco)}
+.retro-arrastrar .retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-acento-oscuro);color:var(--color-blanco)}
 .retro-arrastrar.mal .retro-icono{background:var(--color-gris-oscuro)}
 .arrastrar .boton[aria-disabled=true]{opacity:.45;cursor:not-allowed}
 /* Las zonas ocupan una fila si caben con un ancho mínimo; si no, pasan a la fila siguiente. */

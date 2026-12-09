@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjetas con pop-up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">CAPÍTULO 3</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">HERRAMIENTAS</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 11 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 46%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 4; position: relative; overflow: hidden; background: #2D2A7A; border-radius: 24px; padding: 44px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+      <div aria-hidden="true" style="position: absolute; right: -100px; top: -100px; width: 260px; height: 260px; border-radius: 50%; border: 2px solid #F26A45"></div>
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #F26A45">RECURSOS</span>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #FFFFFF">Herramientas del equipo</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #E3DFF6">Pulsa en cada tarjeta para abrir una ventana con más información sobre la herramienta.</p>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 14px; color: #C9C6DE">1 de 4 vistas</span>
+      <span style="height: 6px; border-radius: 3px; background: #3B3794; display: flex"><span style="width: 25%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="grid-column: span 8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div style="position: relative; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+          <span style="position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: #F26A45; color: #1B1A3A; font-size: 12px; font-weight: 600; letter-spacing: 0.08em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>VISTO</span>
+          <span style="width: 52px; height: 52px; border-radius: 14px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg></span>
+          <span style="font-size: 19px; font-weight: 600; color: #2D2A7A">Análisis estático (SAST)</span>
+          <span style="font-size: 15px; line-height: 1.45; color: #55537A">Revisa el código fuente sin ejecutarlo.</span>
+          <span style="flex-grow: 1"></span>
+          <a href="TarjetasPopupAbierto.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 12px; background: #F3F1FA; color: #2D2A7A; text-decoration: none; font-size: 14px; font-weight: 600">Más información<span style="width: 32px; height: 32px; border-radius: 9px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+        </div>
+        <div style="position: relative; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+          
+          <span style="width: 52px; height: 52px; border-radius: 14px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"></rect><path d="M19 7l-3 2"></path><path d="M5 7l3 2"></path><path d="M19 13h-3"></path><path d="M5 13h3"></path><path d="M19 19l-3-2"></path><path d="M5 19l3-2"></path></svg></span>
+          <span style="font-size: 19px; font-weight: 600; color: #2D2A7A">Análisis dinámico (DAST)</span>
+          <span style="font-size: 15px; line-height: 1.45; color: #55537A">Ataca la aplicación en ejecución.</span>
+          <span style="flex-grow: 1"></span>
+          <a href="TarjetasPopupAbierto.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 12px; background: #F3F1FA; color: #2D2A7A; text-decoration: none; font-size: 14px; font-weight: 600">Más información<span style="width: 32px; height: 32px; border-radius: 9px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+        </div>
+        <div style="position: relative; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+          
+          <span style="width: 52px; height: 52px; border-radius: 14px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg></span>
+          <span style="font-size: 19px; font-weight: 600; color: #2D2A7A">Gestor de secretos</span>
+          <span style="font-size: 15px; line-height: 1.45; color: #55537A">Guarda claves y contraseñas fuera del código.</span>
+          <span style="flex-grow: 1"></span>
+          <a href="TarjetasPopupAbierto.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 12px; background: #F3F1FA; color: #2D2A7A; text-decoration: none; font-size: 14px; font-weight: 600">Más información<span style="width: 32px; height: 32px; border-radius: 9px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+        </div>
+        <div style="position: relative; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px">
+          
+          <span style="width: 52px; height: 52px; border-radius: 14px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+          <span style="font-size: 19px; font-weight: 600; color: #2D2A7A">Modelado de amenazas</span>
+          <span style="font-size: 15px; line-height: 1.45; color: #55537A">Anticipa ataques antes de programar.</span>
+          <span style="flex-grow: 1"></span>
+          <a href="TarjetasPopupAbierto.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 12px; background: #F3F1FA; color: #2D2A7A; text-decoration: none; font-size: 14px; font-weight: 600">Más información<span style="width: 32px; height: 32px; border-radius: 9px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span></a>
+        </div>
+        
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -8,7 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "nuevo-curso": "node motor/nuevo-curso.js",
     "generar": "node motor/generar.js",
+    "vista-previa": "node motor/generar.js --vista-previa",
     "validar": "node motor/validar.js",
     "empaquetar": "node motor/empaquetar.js"
   },

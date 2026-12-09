@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menú de contenidos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="height: 272px; flex-shrink: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 8; position: relative; overflow: hidden; background: #2D2A7A; border-radius: 24px; padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+      <div aria-hidden="true" style="position: absolute; right: -90px; bottom: -150px; width: 300px; height: 300px; border-radius: 50%; border: 2px solid #F26A45"></div>
+      <div style="display: flex; align-items: center; justify-content: center; width: 152px; height: 48px; border: 1.5px dashed #8E8AC9; border-radius: 12px; color: #C9C6DE; font-size: 12px; letter-spacing: 0.08em">[LOGO CLIENTE]</div>
+      <h1 style="position: relative; margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 48px; line-height: 1.05; color: #FFFFFF">La Seguridad en el Ciclo de Vida del Software</h1>
+    </div>
+    <div style="grid-column: span 4; position: relative; border-radius: 24px; background: repeating-linear-gradient(135deg, #E3DFF6 0 14px, #DCD8F2 14px 28px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #55537A; font-size: 14px">
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+      Imagen del curso
+      <button aria-label="Cerrar menú" style="position: absolute; top: 20px; right: 20px; width: 48px; height: 48px; border: none; border-radius: 12px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+    </div>
+  </div>
+  <div style="flex-grow: 1; background: #FFFFFF; border-radius: 24px; padding: 24px 32px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #2D2A7A">CONTENIDO</span>
+      <span style="font-size: 13px; color: #55537A">1 de 6 módulos completado</span>
+      <span style="flex-grow: 1"></span>
+      <button aria-label="Módulos anteriores" style="width: 44px; height: 44px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Módulos siguientes" style="width: 44px; height: 44px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #2D2A7A; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px; color: #FFFFFF">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #C9C6DE">MÓDULO 01</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">S-SDLC</span>
+        <span style="font-size: 15px; line-height: 1.45; color: #E3DFF6">[Descripción breve del módulo, una o dos líneas]</span>
+        <span style="flex-grow: 1"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 10px; background: #3B3794; font-size: 12px; font-weight: 600; letter-spacing: 0.1em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>VISTO</span>
+          <a href="Video.dc.html" aria-label="Abrir S-SDLC" style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+        </div>
+      </div>
+      <div style="background: #F26A45; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px; color: #1B1A3A">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em">MÓDULO 02</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">Planificación</span>
+        <span style="font-size: 15px; line-height: 1.45">[Descripción breve del módulo, una o dos líneas]</span>
+        <span style="flex-grow: 1"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #1B1A3A; font-size: 12px; font-weight: 600; letter-spacing: 0.1em">DISPONIBLE</span>
+          <a href="Video.dc.html" aria-label="Abrir Planificación" style="width: 44px; height: 44px; border-radius: 12px; background: #1B1A3A; color: #F26A45; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></a>
+        </div>
+      </div>
+      <div style="background: #EEECF7; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px; color: #55537A">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em">MÓDULO 03</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px">Diseño</span>
+        <span style="font-size: 15px; line-height: 1.45">[Descripción breve del módulo, una o dos líneas]</span>
+        <span style="flex-grow: 1"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #8E8AC9; font-size: 12px; font-weight: 600; letter-spacing: 0.1em"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>BLOQUEADO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -107,6 +107,9 @@
   const RETOMAR = 'retomar';     // pregunta «¿Continuar donde lo dejaste?»
   const DESPEDIDA = 'despedida'; // después de Salir con LMS
   const HAY_TEST = PANTALLAS.some((p) => p.clave === 'test');
+  // Vista previa (npm run vista-previa): sin bloqueos de avance y con una etiqueta
+  // con el ID y el estado de cada pantalla, para que el cliente comente por número.
+  const VISTA_PREVIA = DATOS.vistaPrevia === true;
   const LMS = window.LMS || { conectado: false, iniciar: () => null, guardar() {}, resultado() {}, completado() {}, terminar() {} };
 
   const S = {
@@ -120,16 +123,18 @@
 
   const moduloDe = (i) => MODULOS.findIndex((m) => m.pantallas.includes(i));
   const moduloHecho = (m) => MODULOS[m].pantallas.every((i) => S.hechas.has(i));
-  const moduloAbierto = (m) => m === 0 || moduloHecho(m - 1);
+  const moduloAbierto = (m) => VISTA_PREVIA || m === 0 || moduloHecho(m - 1);
 
   function estadoDe(i) { return (S.estado[i] = S.estado[i] || {}); }
 
   function completa(i) {
+    if (VISTA_PREVIA) return true;
     const p = plantillaDe(PANTALLAS[i]);
     return p.completa ? p.completa(estadoDe(i), PANTALLAS[i]) : true;
   }
 
   function alcanzable(i) {
+    if (VISTA_PREVIA) return true;
     if (S.hechas.has(i) || i === S.actual) return true;
     const m = moduloDe(i);
     if (m < 0 || !moduloAbierto(m)) return false;
@@ -384,7 +389,15 @@
         ? `<main class="principal-completo">${cuerpo}</main>`
         : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
-    escenario.innerHTML = html + (S.lateral ? lateral() : '');
+    escenario.innerHTML = html + (S.lateral ? lateral() : '') + etiquetaVistaPrevia();
+  }
+
+  // Etiqueta discreta en una esquina: «Vista previa · P03 · Borrador».
+  function etiquetaVistaPrevia() {
+    if (!VISTA_PREVIA || typeof S.actual !== 'number') return '';
+    const p = PANTALLAS[S.actual];
+    const partes = [t('vistaPrevia'), p.id, p.estado || t('sinEstado')].filter(Boolean);
+    return `<p class="etiqueta-vista-previa">${partes.map(esc).join(' · ')}</p>`;
   }
 
   function ir(destino) {

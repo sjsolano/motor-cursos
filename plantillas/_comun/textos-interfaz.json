@@ -112,6 +112,8 @@
     "vfCorrecto": "¡Correcto! Es {valor}.",
     "vfIncorrecto": "No exactamente. Es {valor}.",
     "eligeUnaOpcion": "Elige una opción.",
-    "siguienteAfirmacion": "Siguiente afirmación"
+    "siguienteAfirmacion": "Siguiente afirmación",
+    "vistaPrevia": "Vista previa",
+    "sinEstado": "Sin estado"
   }
 }

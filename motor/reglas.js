@@ -16,7 +16,7 @@ export const CATEGORIAS_ROSCO = ['Empieza por', 'Contiene'];
 
 /*
   Cada tipo de pantalla:
-  - clave: nombre interno que usan las plantillas (plantillas/<clave>.js).
+  - clave: nombre interno que usan las plantillas (plantillas/<clave>/<clave>.js).
   - pantalla: límites de Título y Texto en la pestaña Pantallas, y si la imagen
     o su texto alternativo son obligatorios.
   - elementos: si usa filas de la pestaña Elementos. «nombre» es cómo se llaman

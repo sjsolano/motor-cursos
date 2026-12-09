@@ -20,6 +20,10 @@ if (!idCurso) {
   pedirIdCurso('empaquetar', cursosDisponibles());
   process.exit(1);
 }
+if (idCurso.endsWith('-vista-previa')) {
+  console.log('✖ La vista previa no se empaqueta. Indica el ID del curso, por ejemplo: npm run empaquetar -- S-SDLC');
+  process.exit(1);
+}
 
 // ---------- 1. Generar el curso ----------
 const generar = spawnSync(process.execPath, [path.join(RAIZ, 'motor', 'generar.js'), idCurso], { stdio: 'inherit' });

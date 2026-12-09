@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portada del curso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+  <div style="position: relative; overflow: hidden; background: #2D2A7A; border-radius: 24px; padding: 56px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+    <div aria-hidden="true" style="position: absolute; right: -140px; bottom: -140px; width: 360px; height: 360px; border-radius: 50%; border: 2px solid #F26A45"></div>
+    <div aria-hidden="true" style="position: absolute; right: -60px; bottom: -60px; width: 200px; height: 200px; border-radius: 50%; background: #3B3794"></div>
+    <div style="display: flex; align-items: center; justify-content: center; width: 168px; height: 56px; border: 1.5px dashed #8E8AC9; border-radius: 12px; color: #C9C6DE; font-size: 13px; letter-spacing: 0.08em">[LOGO CLIENTE]</div>
+    <div style="position: relative; display: flex; flex-direction: column; gap: 20px">
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #F26A45">CURSO ONLINE</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; line-height: 1.05; color: #FFFFFF">La Seguridad en el Ciclo de Vida del Software</h1>
+    </div>
+    <a href="Presentacion.dc.html" style="position: relative; align-self: flex-start; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 28px; border-radius: 16px; background: #F26A45; color: #1B1A3A; text-decoration: none; font-size: 16px; font-weight: 600; letter-spacing: 0.06em">COMENZAR
+      <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #1B1A3A; color: #F26A45"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg></span>
+    </a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="flex-grow: 1; border-radius: 24px; background: repeating-linear-gradient(135deg, #E3DFF6 0 14px, #DCD8F2 14px 28px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #55537A; font-size: 14px">
+      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>
+      Imagen de portada
+    </div>
+    <div style="display: flex; gap: 16px">
+      <div style="flex-grow: 1; display: flex; align-items: center; gap: 16px; background: #FFFFFF; border-radius: 20px; padding: 16px 20px">
+        <span style="flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: #F26A45; color: #1B1A3A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></span>
+        <p style="margin: 0; font-size: 15px; line-height: 1.4; color: #55537A"><strong style="color: #2D2A7A">Recuerda:</strong> este curso tiene locución en cada pantalla. Te animamos a ponerte los auriculares.</p>
+      </div>
+      <button aria-label="Opciones de accesibilidad" style="flex-shrink: 0; width: 80px; border: none; border-radius: 20px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.5"></circle><path d="M5 8l7 1.5L19 8"></path><path d="M12 9.5V14l-3 6"></path><path d="M12 14l3 6"></path></svg></button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

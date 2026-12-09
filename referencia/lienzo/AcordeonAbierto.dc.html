@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Acordeón abierto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">CAPÍTULO 2</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">DESARROLLO</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 08 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 33%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 5; position: relative; overflow: hidden; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px">
+      <div aria-hidden="true" style="position: absolute; right: -90px; bottom: -90px; width: 240px; height: 240px; border-radius: 50%; border: 2px solid #F26A45"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">BUENAS PRÁCTICAS</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #2D2A7A">Principios de código seguro</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Despliega cada principio para leer en qué consiste y cómo aplicarlo en tu día a día.</p>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <span style="align-self: flex-start; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; font-size: 14px; font-weight: 500"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"></path><path d="M13 10V9a2 2 0 0 1 4 0v3"></path><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.5-3.3L3 15.5a2 2 0 0 1 3-2.6L9 15"></path></svg>Pulsa cada apartado para desplegarlo</span>
+    </div>
+    <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #2D2A7A; border-radius: 20px; display: flex; flex-direction: column">
+          <button aria-expanded="true" style="height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 20px; border: none; background: transparent; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; text-align: left">
+            <span style="width: 36px; height: 36px; border-radius: 10px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; justify-content: center; font-size: 14px">01</span>
+            <span style="flex-grow: 1">Valida todas las entradas</span>
+            <span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path></svg></span>
+          </button>
+          <div style="padding: 0 24px 24px 72px; display: flex; flex-direction: column; gap: 14px">
+            <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E3DFF6">Trata cualquier dato externo como no fiable: formularios, ficheros, cabeceras o APIs. Comprueba tipo, longitud y formato antes de usarlo, y rechaza lo que no cumpla las reglas.</p>
+            <span style="align-self: flex-start; padding: 10px 14px; border-radius: 12px; background: #3B3794; color: #FFFFFF; font-size: 14px">Ejemplo: las consultas parametrizadas evitan la inyección SQL.</span>
+          </div>
+        </div>
+        <button aria-expanded="false" style="flex-shrink: 0; height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 20px; border: none; border-radius: 20px; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; text-align: left">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-size: 14px">02</span>
+          <span style="flex-grow: 1">Aplica el mínimo privilegio</span>
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+        </button>
+        <button aria-expanded="false" style="flex-shrink: 0; height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 20px; border: none; border-radius: 20px; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; text-align: left">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-size: 14px">03</span>
+          <span style="flex-grow: 1">Gestiona los errores sin exponer datos</span>
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+        </button>
+        <button aria-expanded="false" style="flex-shrink: 0; height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 20px; border: none; border-radius: 20px; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; text-align: left">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-size: 14px">04</span>
+          <span style="flex-grow: 1">Mantén las dependencias actualizadas</span>
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+        </button>
+        
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

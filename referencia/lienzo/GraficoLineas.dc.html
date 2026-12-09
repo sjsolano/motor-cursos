@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pantalla de datos clave y gráfico de líneas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">CAPÍTULO 4</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">RESULTADOS</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 20 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 83%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 4; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">RESULTADOS</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; color: #2D2A7A">El impacto del S-SDLC</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Compara dos equipos durante seis meses y fíjate en cómo cambia la tendencia.</p>
+      </div>
+      <span style="flex-grow: 1"></span>
+      <div style="background: #F3F1FA; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1; color: #2D2A7A">−72 %</span>
+          <span style="font-size: 14px; line-height: 1.35; color: #55537A">vulnerabilidades por mes de enero a junio</span>
+        </div><div style="background: #F3F1FA; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1; color: #2D2A7A">3,2 días</span>
+          <span style="font-size: 14px; line-height: 1.35; color: #55537A">tiempo medio para corregir un fallo</span>
+        </div><div style="background: #F3F1FA; border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1; color: #2D2A7A">92 %</span>
+          <span style="font-size: 14px; line-height: 1.35; color: #55537A">del equipo ha completado la formación</span>
+        </div>
+    </div>
+    <div style="grid-column: span 8; background: #FFFFFF; border-radius: 24px; box-sizing: border-box; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h3 style="margin: 0; font-size: 18px; font-weight: 600; color: #1B1A3A">Vulnerabilidades detectadas en producción</h3>
+          <span style="font-size: 14px; color: #55537A">Número de fallos por mes, enero a junio</span>
+        </div>
+        <button onClick="{{toggle}}" style="height: 40px; padding: 0 16px; border: 2px solid #E3DFF6; border-radius: 12px; background: #FFFFFF; color: #2D2A7A; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">{{toggleLabel}}</button>
+      </div>
+      <div style="display: flex; gap: 16px; align-items: center; font-size: 14px"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 3px; border-radius: 2px; background: #4F4AB8"></span>Con S-SDLC</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 3px; border-radius: 2px; background: #F26A45"></span>Sin S-SDLC</span></div>
+      <sc-if value="{{showChart}}" hint-placeholder-val="{{true}}">
+        <div role="img" aria-label="Gráfico de líneas: sin S-SDLC se mantiene entre 30 y 34 fallos al mes; con S-SDLC baja de 30 a 9." style="position: relative; flex-grow: 1; min-height: 0">
+          <sc-for list="{{grid}}" as="g" hint-placeholder-count="5">
+            <div style="position: absolute; left: 0; width: 604px; top: {{g.top}}px; display: flex; align-items: center; gap: 8px; margin-top: -8px">
+              <span style="width: 28px; text-align: right; font-size: 12px; color: #55537A">{{g.label}}</span>
+              <span style="flex-grow: 1; height: 1px; background: {{g.color}}"></span>
+            </div>
+          </sc-for>
+          <div style="position: absolute; left: {{crossLeft}}px; top: 0; width: 1px; height: 280px; background: #C9C6DE"></div>
+          <svg aria-hidden="true" width="560" height="280" viewBox="0 0 560 280" style="position: absolute; left: 44px; top: 0; overflow: visible">
+            <polyline points="{{ptsSin}}" fill="none" stroke="#F26A45" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <polyline points="{{ptsCon}}" fill="none" stroke="#4F4AB8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          </svg>
+          <sc-for list="{{markers}}" as="m" hint-placeholder-count="12">
+            <span style="position: absolute; left: {{m.left}}px; top: {{m.top}}px; width: 8px; height: 8px; border-radius: 50%; background: {{m.color}}; box-shadow: 0 0 0 2px #FFFFFF"></span>
+          </sc-for>
+          <span style="position: absolute; left: 616px; top: {{endSin}}px; font-size: 13px; font-weight: 600; color: #1B1A3A">Sin S-SDLC</span>
+          <span style="position: absolute; left: 616px; top: {{endCon}}px; font-size: 13px; font-weight: 600; color: #1B1A3A">Con S-SDLC</span>
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="6">
+            <div>
+            <div onMouseEnter="{{c.enter}}" style="position: absolute; left: {{c.left}}px; top: 0; width: {{c.width}}px; height: 310px"></div>
+            <span style="position: absolute; left: {{c.labelLeft}}px; top: 290px; width: 60px; text-align: center; font-size: 13px; color: #55537A">{{c.label}}</span>
+            </div>
+          </sc-for>
+          <div style="position: absolute; left: {{tipLeft}}px; top: 8px; width: 170px; background: #1B1A3A; color: #FFFFFF; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; pointer-events: none">
+            <span style="font-size: 13px; font-weight: 600">{{tipMonth}}</span>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 3px; background: #F26A45"></span>Sin S-SDLC: {{tipSin}}</span>
+            <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 10px; height: 3px; background: #8E8AE0"></span>Con S-SDLC: {{tipCon}}</span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{showTable}}" hint-placeholder-val="{{false}}">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px">
+          <thead><tr><th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid #E3DFF6; color: #55537A; font-weight: 600">Mes</th><th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #E3DFF6; color: #55537A; font-weight: 600">Sin S-SDLC</th><th style="text-align: right; padding: 10px 12px; border-bottom: 2px solid #E3DFF6; color: #55537A; font-weight: 600">Con S-SDLC</th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <tr><td style="padding: 8px 12px; border-bottom: 1px solid #E3DFF6">{{r.m}}</td><td style="padding: 8px 12px; border-bottom: 1px solid #E3DFF6; text-align: right">{{r.s}}</td><td style="padding: 8px 12px; border-bottom: 1px solid #E3DFF6; text-align: right">{{r.c}}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </sc-if>
+      <span style="font-size: 12px; color: #55537A">Datos de ejemplo · sustituir por la fuente del curso</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { h: 3, table: false }; }
+  renderVals() {
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'];
+    const sin = [32, 30, 33, 31, 34, 32], con = [32, 24, 18, 14, 11, 9];
+    const PW = 560, PH = 280, MAX = 40, step = PW / 5, X0 = 44;
+    const Y = v => PH - v / MAX * PH;
+    const pts = a => a.map((v, i) => (i * step) + ',' + Y(v)).join(' ');
+    const h = this.state.h;
+    const markers = [];
+    sin.forEach((v, i) => markers.push({ left: X0 + i * step - 4, top: Y(v) - 4, color: '#F26A45' }));
+    con.forEach((v, i) => markers.push({ left: X0 + i * step - 4, top: Y(v) - 4, color: '#4F4AB8' }));
+    const cols = months.map((m, i) => ({ label: m.slice(0, 3), labelLeft: X0 + i * step - 30,
+      left: Math.max(0, X0 + i * step - step / 2), width: step, enter: () => this.setState({ h: i }) }));
+    const crossLeft = X0 + h * step;
+    const tipLeft = h >= 3 ? crossLeft - 182 : crossLeft + 12;
+    const grid = [0, 10, 20, 30, 40].map(v => ({ label: v, top: Y(v), color: v === 0 ? '#C9C6DE' : '#EEECF7' }));
+    return { ptsSin: pts(sin), ptsCon: pts(con), markers, cols, crossLeft, tipLeft, grid,
+      endSin: Y(sin[5]) - 9, endCon: Y(con[5]) - 9,
+      tipMonth: months[h], tipSin: sin[h], tipCon: con[h],
+      rows: months.map((m, i) => ({ m, s: sin[i], c: con[i] })),
+      showChart: !this.state.table, showTable: this.state.table,
+      toggleLabel: this.state.table ? 'Ver gráfico' : 'Ver como tabla', toggle: () => this.setState({ table: !this.state.table }) };
+  }
+}
+</script>
+</body>
+</html>

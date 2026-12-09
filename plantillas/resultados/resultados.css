@@ -7,6 +7,7 @@
 .resultados-aciertos{font-size:var(--texto-grande)}
 .resultados-barra{position:relative;width:min(100%,16rem);height:.25rem;background:var(--color-separador);margin-top:.5rem}
 .resultados-relleno{position:absolute;left:0;top:0;bottom:0;background:var(--color-principal);transition:width 1s}
+.aprobado .resultados-relleno{background:var(--color-acento-oscuro)}
 .resultados-marca{position:absolute;top:-.4rem;width:2px;height:1.05rem;background:var(--color-oscuro)}
 .resultados-minimo{font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
 .resultados-hueco{flex:1;min-height:.75rem}

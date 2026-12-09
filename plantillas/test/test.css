@@ -21,13 +21,13 @@
 .opcion:has(input:checked) .opcion-letra{background:var(--color-principal);color:var(--color-blanco)}
 .opcion:has(input:focus-visible){outline:3px solid var(--color-blanco);outline-offset:3px}
 .opcion:has(input:disabled){cursor:default}
-.opcion.ok{border-color:var(--color-principal);background:var(--color-hover-claro)}
-.opcion.ok .opcion-letra{background:var(--color-principal);color:var(--color-blanco)}
-.opcion.ko{border-color:var(--color-gris-oscuro);background:var(--color-claro)}
-.opcion.ko .opcion-letra{background:var(--color-gris-oscuro);border-color:var(--color-gris-oscuro);color:var(--color-blanco)}
+.opcion.ok,.opcion.ok:has(input:checked){border-color:var(--color-acento-oscuro);background:var(--color-hover-claro)}
+.opcion.ok .opcion-letra,.opcion.ok:has(input:checked) .opcion-letra{background:var(--color-acento-oscuro);border-color:var(--color-acento-oscuro);color:var(--color-blanco)}
+.opcion.ko,.opcion.ko:has(input:checked){border-color:var(--color-gris-oscuro);background:var(--color-claro)}
+.opcion.ko .opcion-letra,.opcion.ko:has(input:checked) .opcion-letra{background:var(--color-gris-oscuro);border-color:var(--color-gris-oscuro);color:var(--color-blanco)}
 .retro{display:flex;align-items:flex-start;gap:.9rem;padding:1rem 1.25rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);font-size:var(--texto);animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
 .retro:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
-.retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-principal);color:var(--color-blanco)}
+.retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-acento-oscuro);color:var(--color-blanco)}
 .retro.mal .retro-icono{background:var(--color-gris-oscuro)}
 .retro-titulo{font-weight:var(--peso-destacado);margin-bottom:.25rem}
 .test-botones{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.75rem;color:var(--color-blanco)}

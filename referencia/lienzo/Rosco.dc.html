@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rosco</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 40px; background: #F3F1FA; font-family: Inter, sans-serif; color: #1B1A3A; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; gap: 12px; align-items: center; height: 64px; flex-shrink: 0">
+    <div style="flex-grow: 1; height: 64px; background: #FFFFFF; border-radius: 16px; display: flex; align-items: center; gap: 14px; padding: 0 24px; box-sizing: border-box">
+      <a href="Menu.dc.html" aria-label="Ir al menú" style="color: #2D2A7A; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg></a>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: #2D2A7A">ACTIVIDAD</span>
+      <span style="width: 6px; height: 6px; border-radius: 50%; background: #F26A45"></span><span style="font-size: 14px; letter-spacing: 0.08em; color: #55537A">JUEGO</span>
+      <span style="flex-grow: 1"></span>
+      <span style="font-size: 13px; color: #55537A">Pantalla 17 / 24</span>
+      <span style="width: 120px; height: 6px; border-radius: 3px; background: #E3DFF6; display: flex"><span style="width: 71%; height: 6px; border-radius: 3px; background: #F26A45"></span></span>
+    </div>
+    <div style="display: flex; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; height: 64px; box-sizing: border-box">
+      <button aria-label="Audio" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg></button>
+      <button aria-label="Repetir pantalla" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg></button>
+      <button aria-label="Anterior" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+      <button aria-label="Siguiente" style="width: 48px; height: 48px; border: none; border-radius: 12px; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+    </div>
+    <button style="height: 64px; padding: 0 28px; border: none; border-radius: 16px; background: #1B1A3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em">SALIR</button>
+  </div>
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px">
+    <div style="grid-column: span 5; background: #FFFFFF; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+      <div style="position: relative; width: 400px; height: 400px">
+        <ol aria-label="Letras del rosco" style="margin: 0; padding: 0; list-style: none">
+        <li aria-label="A, acertada" style="position: absolute; left: 172px; top: 12px; width: 56px; height: 56px; border-radius: 50%; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">A</li>
+        <li aria-label="C, acertada" style="position: absolute; left: 275px; top: 49px; width: 56px; height: 56px; border-radius: 50%; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">C</li>
+        <li aria-label="D, fallada" style="position: absolute; left: 330px; top: 144px; width: 56px; height: 56px; border-radius: 50%; background: #FFB59E; color: #1B1A3A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">D</li>
+        <li aria-label="F, acertada" style="position: absolute; left: 311px; top: 252px; width: 56px; height: 56px; border-radius: 50%; background: #2D2A7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">F</li>
+        <li aria-label="I, actual" style="position: absolute; left: 227px; top: 322px; width: 56px; height: 56px; border-radius: 50%; background: #F26A45; color: #1B1A3A; box-shadow: 0 0 0 6px #FFFFFF, 0 0 0 9px #F26A45; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">I</li>
+        <li aria-label="M, pendiente" style="position: absolute; left: 117px; top: 322px; width: 56px; height: 56px; border-radius: 50%; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">M</li>
+        <li aria-label="P, pasada" style="position: absolute; left: 33px; top: 252px; width: 56px; height: 56px; border-radius: 50%; background: #FFFFFF; color: #2D2A7A; border: 2px dashed #2D2A7A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">P</li>
+        <li aria-label="R, pendiente" style="position: absolute; left: 14px; top: 144px; width: 56px; height: 56px; border-radius: 50%; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">R</li>
+        <li aria-label="V, pendiente" style="position: absolute; left: 69px; top: 49px; width: 56px; height: 56px; border-radius: 50%; background: #E3DFF6; color: #2D2A7A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px">V</li>
+        </ol>
+        <div style="position: absolute; left: 110px; top: 110px; width: 180px; height: 180px; border-radius: 50%; background: #F3F1FA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 56px; line-height: 1; color: #2D2A7A">3</span>
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #55537A">ACIERTOS</span>
+          <span style="font-size: 13px; color: #55537A">1 fallo · 5 por jugar</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 18px; font-size: 13px; color: #55537A"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #2D2A7A; box-sizing: border-box"></span>Acertada</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #FFB59E; box-sizing: border-box"></span>Fallada</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #2D2A7A; box-sizing: border-box"></span>Pasada</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #E3DFF6; box-sizing: border-box"></span>Pendiente</span></div>
+    </div>
+    <div style="grid-column: span 7; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 32px 40px; box-sizing: border-box">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: #55537A">JUEGO</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; color: #2D2A7A">El rosco de la seguridad</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #55537A">Escribe la palabra que corresponde a cada definición. Las que pases vuelven al final.</p>
+      </div>
+      </div>
+      <div style="flex-grow: 1; position: relative; overflow: hidden; background: #2D2A7A; border-radius: 24px; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div aria-hidden="true" style="position: absolute; right: -90px; top: -90px; width: 240px; height: 240px; border-radius: 50%; border: 2px solid #F26A45"></div>
+        <div style="position: relative; display: flex; align-items: center; gap: 14px">
+          <span style="width: 56px; height: 56px; border-radius: 16px; background: #F26A45; color: #1B1A3A; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px">I</span>
+          <span style="font-size: 14px; font-weight: 600; letter-spacing: 0.12em; color: #FFB59E">EMPIEZA POR I</span>
+        </div>
+        <p style="position: relative; margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 24px; line-height: 1.3; color: #FFFFFF">Ataque que introduce código malicioso a través de una entrada de datos.</p>
+        <span style="flex-grow: 1"></span>
+        <label for="rosco-respuesta" style="position: relative; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3DFF6">TU RESPUESTA</label>
+        <div style="position: relative; display: flex; gap: 12px">
+          <input id="rosco-respuesta" type="text" value="Inyecc" style="flex-grow: 1; min-width: 0; height: 56px; padding: 0 20px; border: 2px solid #FFFFFF; border-radius: 14px; background: #FFFFFF; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 18px; box-sizing: border-box">
+          <button style="height: 56px; padding: 0 22px; border: 2px solid #FFFFFF; border-radius: 14px; background: transparent; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em">PASAPALABRA</button>
+          <button style="height: 56px; padding: 0 26px; border: none; border-radius: 14px; background: #F26A45; color: #1B1A3A; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em">RESPONDER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

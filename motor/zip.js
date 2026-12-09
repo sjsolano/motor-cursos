@@ -12,14 +12,15 @@ function fechaDos(d) {
 }
 
 // archivos: lista de { nombre: 'ruta/dentro/del/zip', ruta: 'ruta/en/el/disco' }
+// (o { nombre, datos } si el contenido ya está en memoria).
 export function crearZip(destino, archivos) {
   const partes = [];
   const central = [];
   let posicion = 0;
   const { hora, fecha } = fechaDos(new Date());
 
-  for (const { nombre, ruta } of archivos) {
-    const datos = fs.readFileSync(ruta);
+  for (const { nombre, ruta, datos: enMemoria } of archivos) {
+    const datos = enMemoria ?? fs.readFileSync(ruta);
     const comprimidos = zlib.deflateRawSync(datos, { level: 9 });
     // Si comprimir no ahorra espacio (imágenes, fuentes), se guarda tal cual.
     const guardarTalCual = comprimidos.length >= datos.length;
@@ -69,4 +70,30 @@ export function crearZip(destino, archivos) {
   fin.writeUInt32LE(posicion, 16);
 
   fs.writeFileSync(destino, Buffer.concat([...partes, ...central, fin]));
+}
+
+// Lee un .zip (por ejemplo, un .xlsx) y devuelve la lista de { nombre, datos }.
+export function leerZip(ruta) {
+  const zip = fs.readFileSync(ruta);
+  // El índice («directorio central») está al final del archivo.
+  let fin = zip.length - 22;
+  while (fin >= 0 && zip.readUInt32LE(fin) !== 0x06054b50) fin--;
+  if (fin < 0) throw new Error(`${ruta} no es un archivo .zip válido`);
+  const total = zip.readUInt16LE(fin + 10);
+  let p = zip.readUInt32LE(fin + 16);
+  const archivos = [];
+  for (let i = 0; i < total; i++) {
+    const metodo = zip.readUInt16LE(p + 10);
+    const tamComprimido = zip.readUInt32LE(p + 20);
+    const largoNombre = zip.readUInt16LE(p + 28);
+    const largoExtra = zip.readUInt16LE(p + 30);
+    const largoComentario = zip.readUInt16LE(p + 32);
+    const local = zip.readUInt32LE(p + 42);
+    const nombre = zip.toString('utf8', p + 46, p + 46 + largoNombre);
+    const inicio = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const cuerpo = zip.subarray(inicio, inicio + tamComprimido);
+    archivos.push({ nombre, datos: metodo === 8 ? zlib.inflateRawSync(cuerpo) : Buffer.from(cuerpo) });
+    p += 46 + largoNombre + largoExtra + largoComentario;
+  }
+  return archivos;
 }

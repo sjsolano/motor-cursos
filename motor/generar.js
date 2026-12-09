@@ -2,6 +2,11 @@
 // 1. Revisa el storyboard. Si hay errores, se detiene.
 // 2. Borra salida/<ID>/ y la vuelve a crear con el curso listo para abrir:
 //    index.html, tema/, css/, js/, img/ y curso.json.
+//
+// Comando: npm run vista-previa -- <ID del curso>
+// Igual, pero para que el cliente revise: sin bloqueos de avance, sin LMS y con
+// una etiqueta con el ID y el estado de cada pantalla. Se crea en
+// salida/<ID>-vista-previa/ y nunca se empaqueta.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,15 +14,24 @@ import { cargarCurso, cursosDisponibles, RAIZ } from './storyboard.js';
 import { mostrarInforme, pedirIdCurso } from './informe.js';
 
 const PLANTILLAS = path.join(RAIZ, 'plantillas');
+// Archivos comunes a todos los cursos (marco, LMS, página base y textos de interfaz).
+const COMUN = path.join(PLANTILLAS, '_comun');
+// Las piezas comunes están en plantillas/_comun/; cada tipo de pantalla, en su
+// propia carpeta: plantillas/<clave>/<clave>.js y <clave>.css.
+const COMUNES = new Set(['lms', 'marco']);
+const rutaPlantilla = (nombre, ext) => COMUNES.has(nombre)
+  ? path.join(COMUN, `${nombre}.${ext}`)
+  : path.join(PLANTILLAS, nombre, `${nombre}.${ext}`);
 
 // Orden de los archivos de plantillas. Primero la comunicación con el LMS (lms.js),
 // después el marco; «pendiente» se usa para cualquier tipo de pantalla que
 // todavía no tenga plantilla.
 const ARCHIVOS_FIJOS = ['lms', 'marco', 'pendiente'];
 
-const idCurso = process.argv[2];
+const VISTA_PREVIA = process.argv.includes('--vista-previa');
+const idCurso = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!idCurso) {
-  pedirIdCurso('generar', cursosDisponibles());
+  pedirIdCurso(VISTA_PREVIA ? 'vista-previa' : 'generar', cursosDisponibles());
   process.exit(1);
 }
 
@@ -39,7 +53,8 @@ if (!fs.existsSync(path.join(carpetaTema, 'tema.css'))) {
 }
 
 // ---------- 3. Preparar la carpeta de salida ----------
-const salida = path.join(RAIZ, 'salida', idCurso);
+const carpetaSalida = VISTA_PREVIA ? `${idCurso}-vista-previa` : idCurso;
+const salida = path.join(RAIZ, 'salida', carpetaSalida);
 fs.rmSync(salida, { recursive: true, force: true });
 for (const sub of ['css', 'js', 'img']) fs.mkdirSync(path.join(salida, sub), { recursive: true });
 
@@ -54,31 +69,32 @@ const logoBlanco = archivosTema.find((f) => /^logo-white\.(svg|png|jpe?g|webp)$/
 // Se incluyen el marco, la plantilla provisional y las plantillas de los tipos
 // que usa el curso y que ya existen.
 const clavesUsadas = [...new Set(datos.pantallas.map((p) => p.clave))];
-const existe = (nombre, ext) => fs.existsSync(path.join(PLANTILLAS, `${nombre}.${ext}`));
+const existe = (nombre, ext) => fs.existsSync(rutaPlantilla(nombre, ext));
 // Algunas plantillas necesitan otra: el Test muestra la pantalla de Resultados.
 const ACOMPANANTES = { test: ['resultados'] };
+// La vista previa no incluye lms.js: así nunca envía datos a un LMS.
 const nombres = [...new Set([
-  ...ARCHIVOS_FIJOS,
+  ...ARCHIVOS_FIJOS.filter((n) => !(VISTA_PREVIA && n === 'lms')),
   ...clavesUsadas.filter((c) => existe(c, 'js')).flatMap((c) => [c, ...(ACOMPANANTES[c] || [])]),
 ])].filter((n) => existe(n, 'js'));
 const pendientes = clavesUsadas.filter((c) => !existe(c, 'js'));
 
 const css = nombres.filter((n) => existe(n, 'css'))
-  .map((n) => `/* ===== plantillas/${n}.css ===== */\n` + fs.readFileSync(path.join(PLANTILLAS, `${n}.css`), 'utf8'))
+  .map((n) => `/* ===== plantillas/${n}.css ===== */\n` + fs.readFileSync(rutaPlantilla(n, 'css'), 'utf8'))
   .join('\n');
 fs.writeFileSync(path.join(salida, 'css', 'curso.css'), css);
 
-for (const n of nombres) fs.copyFileSync(path.join(PLANTILLAS, `${n}.js`), path.join(salida, 'js', `${n}.js`));
+for (const n of nombres) fs.copyFileSync(rutaPlantilla(n, 'js'), path.join(salida, 'js', `${n}.js`));
 
 // ---------- 5. Datos del curso ----------
 // Se guardan como script (datos.js) y no como JSON para que el curso
 // funcione abriendo index.html con doble clic, sin servidor.
-const todosLosTextos = JSON.parse(fs.readFileSync(path.join(PLANTILLAS, 'textos-interfaz.json'), 'utf8'));
+const todosLosTextos = JSON.parse(fs.readFileSync(path.join(COMUN, 'textos-interfaz.json'), 'utf8'));
 const textos = todosLosTextos[datos.curso.idioma] || todosLosTextos.es;
 if (!todosLosTextos[datos.curso.idioma]) {
   console.log(`⚠ No hay textos de interfaz en «${datos.curso.idioma}»; se usan los de español.`);
 }
-const datosCurso = { ...datos, textos, tema: {
+const datosCurso = { ...datos, ...(VISTA_PREVIA ? { vistaPrevia: true } : {}), textos, tema: {
   nombre: datos.curso.tema,
   logo: logo ? `tema/${logo}` : null,
   logoBlanco: logoBlanco ? `tema/${logoBlanco}` : null,
@@ -101,15 +117,16 @@ for (const archivo of imagenes) {
 
 // ---------- 7. index.html ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const html = fs.readFileSync(path.join(PLANTILLAS, 'index.html'), 'utf8')
+const html = fs.readFileSync(path.join(COMUN, 'index.html'), 'utf8')
   .replace('{{idioma}}', esc(datos.curso.idioma))
   .replace('{{titulo}}', esc(datos.curso.titulo))
   .replace('{{scripts}}', nombres.map((n) => `<script src="js/${n}.js"></script>`).join('\n'));
 fs.writeFileSync(path.join(salida, 'index.html'), html);
 
 // ---------- Resultado ----------
-console.log(`✔ Curso generado en salida/${idCurso}/`);
-console.log(`  Ábrelo con doble clic en salida/${idCurso}/index.html`);
+console.log(VISTA_PREVIA ? `✔ Vista previa generada en salida/${carpetaSalida}/` : `✔ Curso generado en salida/${carpetaSalida}/`);
+console.log(`  Ábrelo con doble clic en salida/${carpetaSalida}/index.html`);
+if (VISTA_PREVIA) console.log('  Sin bloqueos de avance y con el ID y el estado de cada pantalla en una esquina. No se empaqueta.');
 console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}`);
 if (pendientes.length) {
   const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
