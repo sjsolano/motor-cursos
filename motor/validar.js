@@ -5,12 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cargarCurso, cursosDisponibles, RAIZ } from './storyboard.js';
 import { mostrarInforme, pedirIdCurso } from './informe.js';
+import { resolverCurso } from './clientes.js';
 
-const idCurso = process.argv[2];
-if (!idCurso) {
+// Acepta un ID (S-SDLC) o un curso de cliente (Indra/Sostenibilidad INAP).
+if (!process.argv[2]) {
   pedirIdCurso('validar', cursosDisponibles());
   process.exit(1);
 }
+const { id: idCurso } = resolverCurso(process.argv[2]);
 
 const resultado = await cargarCurso(idCurso);
 mostrarInforme(idCurso, resultado);

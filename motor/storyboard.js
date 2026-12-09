@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, POSICIONES_IMAGEN, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, ESTADO_IMAGEN_PROPUESTA, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, POSICIONES_IMAGEN, CAMPOS_CURSO } from './reglas.js';
 import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,7 +15,7 @@ export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 // Convierte el contenido de una celda en texto limpio ('' si está vacía).
 function texto(valor) {
   if (valor === null || valor === undefined) return '';
-  return String(valor).trim();
+  return String(valor).trim().normalize('NFC');
 }
 
 // Letra de columna de Excel a partir de su posición (0 → A, 1 → B…).
@@ -28,6 +28,15 @@ function letraColumna(indice) {
     n = Math.floor((n - 1) / 26);
   }
   return letra;
+}
+
+// «decorativa» en la columna Texto alternativo marca una imagen decorativa a propósito:
+// en el curso sale con alt="" y el validador no avisa de que falta el texto.
+function esDecorativa(valor) {
+  return /^decorativ[ao]$/.test(normalizar(texto(valor)));
+}
+function altDe(valor) {
+  return esDecorativa(valor) ? '' : texto(valor);
 }
 
 // Quita tildes y mayúsculas para comparar palabras con tolerancia.
@@ -123,10 +132,14 @@ export async function cargarCurso(idCurso) {
   }
 
   // Lista de imágenes que hay en la carpeta img del curso.
-  const imagenes = fs.existsSync(carpetaImg) ? fs.readdirSync(carpetaImg) : [];
+  // Los nombres se comparan en forma NFC: macOS guarda a veces las tildes como dos
+  // caracteres (a + ´) y la hoja como uno (á); se ven iguales pero no lo son.
+  const nfc = (n) => n.normalize('NFC');
+  const imagenes = fs.existsSync(carpetaImg) ? fs.readdirSync(carpetaImg).map(nfc) : [];
 
   function comprobarImagen(archivo, donde) {
     if (!archivo) return;
+    archivo = nfc(archivo);
     if (imagenes.includes(archivo)) return;
     const parecida = imagenes.find((f) => f.toLowerCase() === archivo.toLowerCase());
     if (parecida) {
@@ -137,11 +150,12 @@ export async function cargarCurso(idCurso) {
   }
 
   // Archivos de la carpeta media del curso (vídeos, subtítulos y descargas).
-  const archivosMedia = fs.existsSync(carpetaMedia) ? fs.readdirSync(carpetaMedia) : [];
+  const archivosMedia = fs.existsSync(carpetaMedia) ? fs.readdirSync(carpetaMedia).map(nfc) : [];
 
   // Comprueba que el archivo tiene una extensión válida y está en media/.
   // Devuelve true si todo está bien.
   function comprobarMedia(archivo, donde, extensiones, quees) {
+    archivo = nfc(archivo);
     const extension = path.extname(archivo).slice(1).toLowerCase();
     if (extensiones && !extensiones.includes(extension)) {
       informe.error(`${donde}: «${archivo}» no sirve como ${quees}. Usa un archivo ${extensiones.map((e) => `.${e}`).join(', ')}.`);
@@ -158,6 +172,7 @@ export async function cargarCurso(idCurso) {
   }
 
   function avisarSinAlt(archivo, alt, donde) {
+    // «decorativa» en Texto alternativo = imagen decorativa a propósito: no se avisa.
     if (archivo && !alt) {
       informe.aviso(`${donde}: la imagen «${archivo}» no tiene texto alternativo. Si es decorativa, puedes ignorar este aviso; si aporta información, descríbela.`);
     }
@@ -243,7 +258,7 @@ export async function cargarCurso(idCurso) {
       id,
       titulo: f.celda('Título'),
       descripcion: f.celda('Descripción'),
-      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+      imagen: imagen ? { archivo: imagen, alt: altDe(f.celda('Texto alternativo')) } : null,
     });
   }
 
@@ -302,8 +317,8 @@ export async function cargarCurso(idCurso) {
       informe.error(`${f.donde('Imagen')}: falta la imagen. En ${tipo} es obligatoria.`);
     }
     if (reglasPantalla.altObligatorio) {
-      if (imagen && !f.celda('Texto alternativo')) {
-        informe.error(`${f.donde('Texto alternativo')}: falta el texto alternativo. En ${tipo} es obligatorio: describe la escena para quien no puede verla.`);
+      if (imagen && !altDe(f.celda('Texto alternativo'))) {
+        informe.error(`${f.donde('Texto alternativo')}: falta el texto alternativo${esDecorativa(f.celda('Texto alternativo')) ? ' (aquí no puede ser «decorativa»)' : ''}. En ${tipo} es obligatorio: describe la escena para quien no puede verla.`);
       }
     } else if (tipo !== 'Portada') {
       // La imagen de la portada es un fondo decorativo: no necesita texto alternativo.
@@ -315,6 +330,8 @@ export async function cargarCurso(idCurso) {
       informe.aviso(`${f.donde('Estado')}: la pantalla ${id} no tiene estado.`);
     } else if (!ESTADOS.includes(estado)) {
       informe.aviso(`${f.donde('Estado')}: el estado «${estado}» no es válido. Usa ${ESTADOS.join(', ')}.`);
+    } else if (estado === ESTADO_IMAGEN_PROPUESTA) {
+      informe.aviso(`${f.donde('Estado')}: la pantalla ${id} tiene una imagen propuesta por /imagenes («${f.celda('Imagen')}»). Revísala y, si te vale, cambia el estado a Aprobado.`);
     } else if (estado !== 'Aprobado') {
       informe.aviso(`${f.donde('Estado')}: la pantalla ${id} está en «${estado}», todavía no está aprobada.`);
     }
@@ -367,7 +384,7 @@ export async function cargarCurso(idCurso) {
       titulo,
       antetitulo: f.celda('Antetítulo'),
       texto: f.celda('Texto'),
-      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+      imagen: imagen ? { archivo: imagen, alt: altDe(f.celda('Texto alternativo')) } : null,
       locucion: f.celda('Locución'),
       estado,
     };
@@ -556,7 +573,7 @@ export async function cargarCurso(idCurso) {
       fila: f.numero,
       titulo: v['Título'] ?? f.celda('Título'),
       texto: v['Texto'] ?? f.celda('Texto'),
-      imagen: imagen ? { archivo: imagen, alt: f.celda('Texto alternativo') } : null,
+      imagen: imagen ? { archivo: imagen, alt: altDe(f.celda('Texto alternativo')) } : null,
     };
     if ('Texto breve' in v) elemento.textoBreve = v['Texto breve'];
     if ('Dato' in v) elemento.dato = v['Dato'];

@@ -9,14 +9,16 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { cargarCurso, cursosDisponibles, RAIZ } from './storyboard.js';
 import { mostrarInforme, pedirIdCurso } from './informe.js';
+import { resolverCurso, devolverLocuciones } from './clientes.js';
 
 const args = process.argv.slice(2);
-const idCurso = args.find((a) => !a.startsWith('--'));
-if (!idCurso) {
+const argumento = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--solo');
+if (!argumento) {
   pedirIdCurso('locuciones', cursosDisponibles());
   process.exit(1);
 }
 const forzar = args.includes('--forzar');
+// La comprobación de .env va antes de copiar nada.
 const iSolo = args.indexOf('--solo');
 const solo = iSolo >= 0 && args[iSolo + 1] ? new Set(args[iSolo + 1].split(',').map((s) => s.trim()).filter(Boolean)) : null;
 
@@ -43,6 +45,8 @@ if (!clave || !voz) {
 }
 
 // ---------- Hoja ----------
+// Acepta un ID (S-SDLC) o un curso de cliente (Indra/Sostenibilidad INAP).
+const { id: idCurso, origen } = resolverCurso(argumento);
 const resultado = await cargarCurso(idCurso);
 if (resultado.errores.length) {
   mostrarInforme(idCurso, resultado);
@@ -109,4 +113,5 @@ console.log(`Locuciones: ${nuevas} generadas · ${iguales} sin cambios · ${fall
 if (caracteres.length) console.log(`Caracteres enviados a ElevenLabs: ${caracteres.reduce((a, b) => a + b, 0)}`);
 if (huerfanas.length) console.log(`⚠ Hay MP3 de pantallas sin locución en la hoja: ${huerfanas.join(', ')}. No se han borrado.`);
 console.log(`Carpeta: cursos/${idCurso}/media/locuciones/`);
+if (origen) console.log(`Copiadas también a ${origen.cliente}/Cursos/${origen.curso}/audios/locuciones/ (${devolverLocuciones(idCurso, origen)} archivos)`);
 if (fallos) process.exitCode = 1;

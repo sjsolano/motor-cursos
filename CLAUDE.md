@@ -40,7 +40,7 @@ Fuera, para fases posteriores: locuciones con ElevenLabs y subtítulos, SCORM 20
 motor-cursos/
   CLAUDE.md
   package.json
-  .claude/commands/    Comandos del equipo: /nuevo-curso, /vista-previa y /publicar.
+  .claude/commands/    Comandos del equipo: /maquetar, /imagenes, /locuciones, /nuevo-curso, /vista-previa y /publicar.
   referencia/          Prototipo HTML del curso S-SDLC y lienzo/ con el diseño de todas las pantallas. Solo se consulta.
   motor/               Código que lee la hoja, la valida y genera el curso.
   plantillas/_comun/   Marco (cabecera, navegación, progreso), lms.js, index.html, textos-interfaz.json y storyboards/ (modelos de hoja).
@@ -49,6 +49,7 @@ motor-cursos/
   cursos/<id>/         storyboard.xlsx, img/ con las imágenes y media/ con vídeos, subtítulos .vtt y documentos para descargar.
   salida/<id>/         Curso generado. Nunca se edita a mano: se borra y se vuelve a generar.
   salida/<id>-vista-previa/  Vista previa para el cliente. Nunca se empaqueta.
+../Clientes/<Cliente>/Cursos/<Curso>/  Cursos de cliente (ver ../Clientes/LEEME.md): storyboard.xlsx, videos/, subtitulos/, imagenes/, audios/, documentos/ y entregas/.
 ```
 
 **Referencia de diseño:** la de todas las pantallas está en `referencia/lienzo/`. Lee antes su `LEEME.md`.
@@ -57,14 +58,15 @@ motor-cursos/
 
 El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exactos. **Las columnas se leen siempre por su nombre, nunca por su posición**: el orden puede cambiar entre versiones de la hoja (por ejemplo, en Elementos, Imagen y Texto alternativo ya no son las últimas).
 
-**Curso** (columnas: Campo, Valor, Para qué sirve). Una fila por dato: ID del curso, Título, Cliente, Tema, Idioma, Nota mínima para aprobar, Título si aprueba, Texto si aprueba, Título si no aprueba, Texto si no aprueba.
+**Curso** (columnas: Campo, Valor, Para qué sirve). Una fila por dato: ID del curso, Título, Cliente, Tema, Idioma, Nota mínima para aprobar, Título si aprueba, Texto si aprueba, Título si no aprueba, Texto si no aprueba y, opcional, Estilo de imagen (una frase que usa /imagenes: tipo de imagen, ambiente, colores, qué evitar).
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
 **Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos, Transcripción y Posición de imagen (Izquierda o Derecha, solo en Texto con imagen).
 - Tipo es uno de los 23 tipos de la tabla de abajo.
 - **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
-- Estado es uno de: Borrador, En revisión, Aprobado.
+- Estado es uno de: Borrador, En revisión, Imagen propuesta, Aprobado. «Imagen propuesta» lo pone /imagenes en las pantallas a las que ha puesto imagen, para que alguien la revise y la pase a Aprobado.
+- Texto alternativo: «decorativa» marca una imagen decorativa a propósito (sale con `alt=""` y no se avisa). En Hotspots no vale.
 - Notas para el equipo nunca se muestra en el curso.
 - Locución se lee pero no se usa en el MVP.
 
@@ -147,7 +149,14 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 
 ## Comandos
 
-**Flujo de trabajo:** `/nuevo-curso ID tema` → rellenar `cursos/ID/storyboard.xlsx` y poner las imágenes en `img/` → `/vista-previa ID` para que el cliente comente por número de pantalla → corregir la hoja → `/publicar ID` (valida, genera, crea el SCORM, guarda la versión con Git y la sube a GitHub).
+**Cursos de cliente (lo normal desde diciembre de 2026):** `/maquetar Cliente/Curso` hace todo el flujo sin preguntar rutas. Lee `../Clientes/<Cliente>/Cursos/<Curso>/storyboard.xlsx`, copia vídeos, subtítulos, audios, documentos e imágenes, añade «Estilo de imagen» si falta (y lo pide), valida, genera las locuciones, rellena las imágenes con `/imagenes` y deja la vista previa en `entregas/vista-previa/`. `/publicar Cliente/Curso` deja también el SCORM en `entregas/<ID>-SCORM.zip`.
+- La carpeta del cliente es la buena. El motor trabaja sobre una **copia de trabajo** en `cursos/<ID>/` (ID = «ID del curso» de la hoja), que se rehace en cada comando, lleva un `origen.json` y no se guarda en Git (su `.gitignore` lo ignora todo: los vídeos pesan cientos de MB). Los vídeos se «copian» con enlaces duros: no ocupan el doble de disco.
+- Correspondencia: `imagenes/` → `img/`; `videos/`, `subtitulos/`, `audios/` y `documentos/` → `media/`; `audios/locuciones/` ↔ `media/locuciones/` (las locuciones generadas vuelven al cliente).
+- Todos los comandos `npm run` aceptan un ID (`S-SDLC`) o `"Cliente/Curso"` entre comillas. Código: `motor/clientes.js` (copia y entregas), `motor/maquetar.js`, `motor/imagenes.js` y `motor/hoja.js` (edita celdas del .xlsx sin paquetes, buscando columnas por nombre; antes de guardar deja `storyboard.copia.xlsx`).
+- `npm run maquetar -- "Cliente/Curso" [--estilo "…"] [--vaciar-imagenes]`: prepara, copia y valida. `--vaciar-imagenes` quita Imagen y Texto alternativo de Pantallas y Módulos (imágenes provisionales).
+- `npm run imagenes -- "Cliente/Curso" --lista | --aplicar propuesta.json`: la parte de la hoja de `/imagenes`. Huecos: pantallas con Imagen vacía cuyo tipo muestra imagen (no Hotspots), una sola portada común para todos los Vídeos y las imágenes de Módulos (menú). Las imágenes las busca Claude con Magnific: primero el banco de Freepik (40 créditos la gratuita) y, si nada encaja, las genera (unos 135). Se guardan en `imagenes/` del cliente y se apuntan en `imagenes/creditos-imagenes.md`.
+
+**Flujo de trabajo sin cliente:** `/nuevo-curso ID tema` → rellenar `cursos/ID/storyboard.xlsx` y poner las imágenes en `img/` → `/vista-previa ID` para que el cliente comente por número de pantalla → corregir la hoja → `/publicar ID` (valida, genera, crea el SCORM, guarda la versión con Git y la sube a GitHub).
 
 - `npm run nuevo-curso -- ID tema [modelo]`: crea `cursos/ID/` con `img/` y una copia de `plantillas/_comun/storyboards/<modelo>.xlsx` (por defecto `vacio`: solo cabeceras y la Guía) con el ID y el Tema rellenados. Avisa si el tema no existe y nunca sobrescribe un curso.
 - `npm run vista-previa -- ID`: como generar, pero en `salida/ID-vista-previa/`, sin bloqueos de avance, sin LMS y con una etiqueta en una esquina con el ID y el estado de cada pantalla («Vista previa · P03 · Borrador»).
@@ -174,5 +183,7 @@ Comunicación con el LMS (SCORM):
 - `marco.js` guarda en `suspend_data` las pantallas hechas y el estado de cada actividad (incluidas las respuestas del test), usando los ID de pantalla de la hoja, y en `lesson_location` la última pantalla. Al volver pregunta «¿Quieres continuar donde lo dejaste?». Salir guarda, envía el tiempo de la sesión y cierra la sesión; si se cierra la ventana sin Salir, se hace lo mismo.
 - Estado: «incomplete» al empezar; el Test envía la nota (0-100) y «passed» o «failed» según la nota mínima. Un curso sin test se marca «completed» al ver todas las pantallas.
 - `motor/scorm.js`: manifiestos. Para SCORM 2004, añadir allí su manifiesto.
+
+Los nombres de archivo se comparan en forma NFC (macOS guarda a veces «á» como «a» + tilde): así «3A El Cambio Climático.mp4» se encuentra aunque la hoja y el disco lo escriban distinto.
 
 Código del validador: `motor/reglas.js` (los 23 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

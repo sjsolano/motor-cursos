@@ -1,7 +1,10 @@
 // Reglas del storyboard: tipos de pantalla, estados, listas permitidas y límites.
 // Todo copia la pestaña «Guía» del storyboard. Si cambia la Guía, se cambia aquí.
 
-export const ESTADOS = ['Borrador', 'En revisión', 'Aprobado'];
+// «Imagen propuesta»: la pone /imagenes en las pantallas a las que ha puesto una imagen
+// (de stock o generada) para que alguien la revise antes de aprobarla.
+export const ESTADO_IMAGEN_PROPUESTA = 'Imagen propuesta';
+export const ESTADOS = ['Borrador', 'En revisión', ESTADO_IMAGEN_PROPUESTA, 'Aprobado'];
 
 export const LETRAS = ['A', 'B', 'C', 'D'];
 
@@ -325,6 +328,8 @@ export const CAMPOS_CURSO = [
   { campo: 'ID del curso', clave: 'id', obligatorio: true },
   { campo: 'Título', clave: 'titulo', obligatorio: true },
   { campo: 'Cliente', clave: 'cliente', obligatorio: false },
+  // Estilo de imagen: cómo deben ser las imágenes que busca o genera /imagenes.
+  { campo: 'Estilo de imagen', clave: 'estiloImagen', obligatorio: false },
   { campo: 'Tema', clave: 'tema', obligatorio: true },
   { campo: 'Idioma', clave: 'idioma', obligatorio: true },
   { campo: 'Nota mínima para aprobar', clave: 'notaMinima', obligatorio: true },

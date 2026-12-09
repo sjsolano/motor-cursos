@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cargarCurso, cursosDisponibles, RAIZ } from './storyboard.js';
 import { mostrarInforme, pedirIdCurso } from './informe.js';
+import { resolverCurso, entregar, enlazarOCopiar } from './clientes.js';
 
 const PLANTILLAS = path.join(RAIZ, 'plantillas');
 // Archivos comunes a todos los cursos (marco, LMS, página base y textos de interfaz).
@@ -29,11 +30,13 @@ const rutaPlantilla = (nombre, ext) => COMUNES.has(nombre)
 const ARCHIVOS_FIJOS = ['lms', 'marco', 'pendiente'];
 
 const VISTA_PREVIA = process.argv.includes('--vista-previa');
-const idCurso = process.argv.slice(2).find((a) => !a.startsWith('--'));
-if (!idCurso) {
+const argumento = process.argv.slice(2).find((a) => !a.startsWith('--'));
+if (!argumento) {
   pedirIdCurso(VISTA_PREVIA ? 'vista-previa' : 'generar', cursosDisponibles());
   process.exit(1);
 }
+// Acepta un ID (S-SDLC) o un curso de cliente (Indra/Sostenibilidad INAP).
+const { id: idCurso, origen } = resolverCurso(argumento);
 
 // ---------- 1. Revisar ----------
 const resultado = await cargarCurso(idCurso);
@@ -132,7 +135,8 @@ for (const archivo of imagenes) {
 const archivosMedia = [...new Set(datos.pantallas.map((p) => p.archivo).filter(Boolean))];
 if (archivosMedia.length) fs.mkdirSync(path.join(salida, 'media'), { recursive: true });
 for (const archivo of archivosMedia) {
-  fs.copyFileSync(path.join(RAIZ, 'cursos', idCurso, 'media', archivo), path.join(salida, 'media', archivo));
+  // Enlace duro si se puede: los vídeos no ocupan el doble de disco.
+  enlazarOCopiar(path.join(RAIZ, 'cursos', idCurso, 'media', archivo), path.join(salida, 'media', archivo));
 }
 
 if (locucionesUsadas.length) {
@@ -158,6 +162,10 @@ console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${ima
 if (pendientes.length) {
   const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
   console.log(`  Tipos con plantilla provisional: ${nombresTipo.join(', ')}`);
+}
+// Curso de cliente: la vista previa se deja también en su carpeta entregas/.
+if (VISTA_PREVIA && origen) {
+  console.log(`  También en ${entregar(origen, salida, 'vista-previa')}/ (ábrela con doble clic en index.html)`);
 }
 if (!logoBlanco) console.log(`  Nota: el tema «${datos.curso.tema}» no tiene logo en blanco (temas/${datos.curso.tema}/logo-white.svg). La portada se muestra sin logo.`);
 console.log('');
