@@ -1,0 +1,47 @@
+/* Plantilla: Completar frases (adaptable)
+   Escritorio: título y banco de palabras a la izquierda; frases con huecos a la derecha.
+   Pantallas estrechas: todo apilado. */
+.cmp-lateral{flex:4 1 0;min-width:0;padding:clamp(1.5rem,1rem + 2vw,2.75rem);display:flex;flex-direction:column;gap:clamp(.8rem,.6rem + .8vw,1.25rem)}
+.cmp-lateral h2{font-size:var(--titulo-pantalla)}
+.cmp-vacio{flex:1;min-height:.5rem}
+.cmp-banco{display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.25rem;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-blanco) 10%,transparent)}
+.cmp-banco h3{margin:0;font-size:var(--texto-pequeno);font-weight:var(--peso-destacado);color:var(--color-gris)}
+.cmp-banco ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.cmp-banco li{padding:.3rem .75rem;border-radius:calc(var(--radio-boton) - 2px);background:var(--color-blanco);color:var(--color-principal);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
+.cmp-derecha{flex:8 1 0;min-width:0;display:flex;flex-direction:column;gap:.875rem}
+.cmp-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.875rem}
+.cmp-frase{display:flex;align-items:flex-start;gap:1rem;padding:clamp(1rem,.8rem + .6vw,1.375rem) clamp(1rem,.8rem + .8vw,1.5rem);border:2px solid var(--color-blanco);border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro)}
+.cmp-frase.bien{border-color:var(--color-acento-oscuro)}
+.cmp-frase.mal{border-color:var(--color-gris-oscuro);background:var(--color-claro)}
+.cmp-n{flex:none;width:2.25rem;height:2.25rem;border-radius:calc(var(--radio-boton) - 2px);background:var(--color-claro);color:var(--color-principal);display:grid;place-items:center;font-weight:var(--peso-destacado)}
+.cmp-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:.4rem}
+.cmp-texto{margin:0;font-size:var(--texto-grande);line-height:2.1}
+.cmp-hueco{min-width:7rem;max-width:100%;height:2.75rem;padding:0 .875rem;border:2px dashed var(--color-gris);border-radius:calc(var(--radio-boton) - 2px);background:var(--color-blanco);color:var(--color-oscuro);font:inherit;font-size:var(--texto);font-weight:var(--peso-destacado);vertical-align:middle;box-sizing:border-box}
+.cmp-hueco:not(:placeholder-shown){border-style:solid;border-color:var(--color-principal);background:var(--color-claro)}
+.cmp-hueco::placeholder{color:var(--color-texto-suave);font-weight:400}
+.cmp-hueco:focus-visible{outline:3px solid var(--color-principal);outline-offset:2px}
+.cmp-hueco.bien{border-color:var(--color-acento-oscuro);border-style:solid}
+.cmp-hueco.mal{border-color:var(--color-gris-oscuro);border-style:solid;background:var(--color-blanco)}
+.cmp-estado{margin:0;font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
+.cmp-estado b{font-weight:var(--peso-destacado);color:var(--color-oscuro)}
+.cmp-marca{flex:none;width:1.75rem;height:1.75rem}
+.cmp-marca.bien,.cmp-marca.mal{border-radius:50%;display:grid;place-items:center;color:var(--color-blanco)}
+.cmp-marca.bien{background:var(--color-acento-oscuro)}
+.cmp-marca.mal{background:var(--color-gris-oscuro)}
+.cmp-hueco-flex{flex:1}
+.cmp-pie{display:flex;align-items:center;gap:1rem;padding:.875rem .875rem .875rem 1.25rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro)}
+.cmp-resumen{flex:1;margin:0;font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
+.cmp-resumen b{font-weight:var(--peso-destacado);color:var(--color-oscuro)}
+.cmp-resumen:focus-visible{outline:3px solid var(--color-principal);outline-offset:3px}
+.cmp-pie .boton{background:var(--color-principal);border-color:var(--color-principal);color:var(--color-blanco)}
+.cmp-pie .boton:not(:disabled):hover{background:var(--color-oscuro);border-color:var(--color-oscuro)}
+@media (max-width:56em){
+  .cmp-lateral,.cmp-derecha{flex:none}
+  .cmp-vacio,.cmp-hueco-flex{display:none}
+  .cmp-lateral .nodo{display:none}
+  .cmp-texto{font-size:var(--texto)}
+}
+@media (max-width:30em){
+  .cmp-frase{gap:.6rem}
+  .cmp-marca{display:none}
+}

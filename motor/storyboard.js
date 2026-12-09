@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CAMPOS_CURSO } from './reglas.js';
 import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -446,6 +446,16 @@ export async function cargarCurso(idCurso) {
       continue;
     }
     const reglas = TIPOS[pantalla.tipo].elementos;
+
+    // Completar frases: una fila con Categoría «Banco» activa el banco de palabras.
+    if (reglas.huecos && normalizar(f.celda('Categoría')) === normalizar(CATEGORIA_BANCO)) {
+      if (pantalla.banco) informe.aviso(`${f.donde('Categoría')}: la pantalla ${idPantalla} ya tiene una fila «${CATEGORIA_BANCO}». Se usará la primera.`);
+      else {
+        pantalla.banco = true;
+        pantalla.distractores = f.celda('Título').split(',').map((x) => x.trim()).filter(Boolean);
+      }
+      continue;
+    }
     const v = {};
     for (const [columna, regla] of Object.entries(reglas.columnas)) {
       v[columna] = revisarCelda(f, columna, regla, pantalla.tipo);
@@ -479,6 +489,30 @@ export async function cargarCurso(idCurso) {
       }
     }
 
+    // Completar frases: los huecos van entre corchetes, con varias respuestas separadas por «|».
+    let partes;
+    if (reglas.huecos && v['Texto']) {
+      partes = [];
+      let resto = v['Texto'];
+      let huecos = 0;
+      for (let m = resto.match(/\[([^\]]*)\]/); m; m = resto.match(/\[([^\]]*)\]/)) {
+        if (m.index > 0) partes.push({ texto: resto.slice(0, m.index) });
+        const respuestas = m[1].split('|').map((x) => x.trim()).filter(Boolean);
+        if (!respuestas.length) informe.error(`${f.donde('Texto')}: hay un hueco vacío «[]». Escribe dentro de los corchetes la palabra que falta.`);
+        else partes.push({ respuestas });
+        huecos++;
+        resto = resto.slice(m.index + m[0].length);
+      }
+      if (resto) partes.push({ texto: resto });
+      if (/[\[\]]/.test(partes.filter((x) => x.texto).map((x) => x.texto).join(''))) {
+        informe.error(`${f.donde('Texto')}: falta cerrar o abrir un corchete. Cada hueco se escribe así: «[palabra]».`);
+      } else if (huecos === 0) {
+        informe.error(`${f.donde('Texto')}: la frase no tiene ningún hueco. Escribe entre corchetes la palabra que falta, por ejemplo «[mínimo]».`);
+      } else if (huecos > 3) {
+        informe.aviso(`${f.donde('Texto')}: la frase tiene ${huecos} huecos; lo recomendado es de 1 a 3.`);
+      }
+    }
+
     const orden = Number(f.valor('Orden'));
     const elemento = {
       orden: Number.isFinite(orden) ? orden : pantalla.elementos.length + 1,
@@ -493,6 +527,7 @@ export async function cargarCurso(idCurso) {
     if ('Categoría' in v) elemento.categoria = v['Categoría'];
     if ('Posición X' in v) { elemento.x = v['Posición X']; elemento.y = v['Posición Y']; }
     if (puntos) elemento.puntos = puntos;
+    if (partes) elemento.partes = partes;
     pantalla.elementos.push(elemento);
   }
 
@@ -625,6 +660,13 @@ export async function cargarCurso(idCurso) {
         const { min: cMin, max: cMax } = info.elementos.categorias;
         if (categorias.length < cMin || categorias.length > cMax) {
           informe.aviso(`${donde}: la pantalla ${pantalla.id} tiene ${categorias.length} categoría${categorias.length === 1 ? '' : 's'}; lo recomendado es de ${cMin} a ${cMax}.`);
+        }
+      }
+      // Caso práctico: exactamente una decisión es la correcta.
+      if (info.elementos.unaCorrecta && n) {
+        const correctas = pantalla.elementos.filter((e) => e.categoria === 'Correcta').length;
+        if (correctas !== 1) {
+          informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) tiene ${correctas} decisiones con Categoría «Correcta» y necesita exactamente una.`);
         }
       }
       // Rosco: cada letra una sola vez.

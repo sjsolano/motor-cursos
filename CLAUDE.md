@@ -27,7 +27,7 @@ La persona que usa este proyecto **no es desarrolladora**. Es diseñadora de e-l
 Dentro:
 
 - Leer el storyboard .xlsx y validarlo.
-- Diecisiete tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test o de la Opción múltiple.
+- Veintiún tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test o de la Opción múltiple.
 - Menú de módulos, navegación con anterior y siguiente, barra de progreso y bloqueo de la flecha siguiente hasta completar la actividad.
 - Un tema: Indra.
 - Salida: una carpeta con el curso que se abre con doble clic en `index.html`.
@@ -62,7 +62,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
 **Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos y Transcripción.
-- Tipo es uno de los 17 tipos de la tabla de abajo.
+- Tipo es uno de los 21 tipos de la tabla de abajo.
 - **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
 - Estado es uno de: Borrador, En revisión, Aprobado.
 - Notas para el equipo nunca se muestra en el curso.
@@ -104,6 +104,10 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 | Resumen del capítulo | resumen-capitulo | Elementos: Título (idea), Texto. Archivo opcional (descarga). | 2 a 6 ideas. Título de idea 40, Texto 120. Título 50, Texto 160. Si es la última del módulo, su botón pasa al capítulo siguiente. |
 | Opción múltiple | opcion-multiple | Preguntas: Enunciado, 2 a 4 opciones, Correcta (una o varias letras), Explicación. | Enunciado 150, Opción 90. Letra no válida = error. Cuenta para la nota junto con el Test. |
 | Vídeo | video | Pantallas: Imagen (portada), Archivo (obligatorio), Subtítulos, Transcripción. | Archivo obligatorio y con extensión de vídeo (error). Siguiente se desbloquea al ver el 90 %; no se puede adelantar más de lo visto (en la vista previa sí). Título 70, Texto 200. |
+| Caso práctico | caso-practico | Elementos: Título (decisión), Texto (consecuencia), Categoría (Correcta o Incorrecta). Imagen opcional en Pantallas. | 2 a 3 decisiones y **exactamente una Correcta** (error). La última línea del Texto de la pantalla es la pregunta. Decisión 120, consecuencia 250, Texto 450. Siguiente se desbloquea al elegir la correcta o ver todas. |
+| Ordenar pasos | ordenar | Elementos: Título (paso), Texto (detalle, opcional). El orden de las filas es el orden correcto. | 3 a 8 pasos. Título 40, Texto 80. Arrastrar o botones subir/bajar. |
+| Relacionar columnas | relacionar | Elementos: Título (concepto), Texto (definición). | 3 a 6 parejas. Concepto 30, definición 100. Se pulsa concepto y definición; las parejas comparten número. |
+| Completar frases | completar | Elementos: Texto con huecos `[palabra]` o `[menor\|mínimo]`, Texto breve (pista, opcional). Fila con Categoría «Banco» = banco de palabras (su Título: palabras de más separadas por comas). | 3 a 8 frases; frase sin hueco o corchete sin cerrar = error. Sin tildes ni mayúsculas. Frase 200, pista 60. |
 | Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. La nota del curso suma todas las preguntas del Test y de la Opción múltiple. |
 
 Los números son caracteres máximos recomendados (aviso, no bloquea) salvo donde dice «error». Un número de elementos fuera del rango recomendado es un aviso; una pantalla sin elementos o preguntas es un error.
@@ -152,7 +156,7 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 
 Cómo está montado el curso generado:
 - `plantillas/_comun/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 17 tipos). Una plantilla puede definir `puntuacion(estado, pantalla)` (cuenta para la nota; el marco suma las de todas las pantallas) y `montar(ctx)` (se llama justo después de dibujar la pantalla; lo usa Vídeo para conectar el reproductor). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
+- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 21 tipos). Una plantilla puede definir `puntuacion(estado, pantalla)` (cuenta para la nota; el marco suma las de todas las pantallas) y `montar(ctx)` (se llama justo después de dibujar la pantalla; lo usa Vídeo para conectar el reproductor). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
 - `plantillas/resultados/`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
 - Las pantallas con actividad bloquean Siguiente hasta completarla: ver todas las pestañas, fases o tarjetas, abrir todos los apartados o puntos, llegar a los dos extremos del Comparador, colocar bien todas las tareas de Arrastrar, responder todas las letras del Rosco y todas las afirmaciones o preguntas.
 - `plantillas/_comun/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
@@ -166,4 +170,4 @@ Comunicación con el LMS (SCORM):
 - Estado: «incomplete» al empezar; el Test envía la nota (0-100) y «passed» o «failed» según la nota mínima. Un curso sin test se marca «completed» al ver todas las pantallas.
 - `motor/scorm.js`: manifiestos. Para SCORM 2004, añadir allí su manifiesto.
 
-Código del validador: `motor/reglas.js` (los 13 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
+Código del validador: `motor/reglas.js` (los 21 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).

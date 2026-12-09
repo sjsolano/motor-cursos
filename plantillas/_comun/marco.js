@@ -41,6 +41,7 @@
     home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
     chev: '<path d="m9 5 7 7-7 7"/>',
     up: '<path d="m18 15-6-6-6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
     re: '<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3.5v5h-5"/>',
     x: '<path d="M5 5l14 14M19 5 5 19"/>',
     l: '<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',

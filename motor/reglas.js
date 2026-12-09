@@ -14,6 +14,12 @@ export const ICONOS = ['escudo', 'llave', 'ojo', 'error', 'candado', 'documento'
 // Categorías del Rosco.
 export const CATEGORIAS_ROSCO = ['Empieza por', 'Contiene'];
 
+// Categorías de las decisiones del Caso práctico.
+export const CATEGORIAS_CASO = ['Correcta', 'Incorrecta'];
+
+// Categoría de la fila que activa el banco de palabras en Completar frases.
+export const CATEGORIA_BANCO = 'Banco';
+
 // Archivos de la carpeta media/ del curso (vídeos, subtítulos y descargas).
 export const EXTENSIONES_VIDEO = ['mp4', 'webm', 'm4v', 'ogv'];
 export const EXTENSIONES_SUBTITULOS = ['vtt'];
@@ -148,6 +154,59 @@ export const TIPOS = {
         'Título': { obligatoria: true },
         'Texto': { obligatoria: true, max: 140 },
         'Categoría': { obligatoria: true, lista: CATEGORIAS_ROSCO },
+      },
+    },
+  },
+  'Caso práctico': {
+    clave: 'caso-practico',
+    pantalla: { titulo: 50, texto: 450 },
+    elementos: {
+      // Cada fila es una decisión con su consecuencia. Exactamente una es la Correcta.
+      nombre: 'decisiones', min: 2, max: 3, unaCorrecta: true,
+      columnas: {
+        'Título': { obligatoria: true, max: 120 },
+        'Texto': { obligatoria: true, max: 250 },
+        'Categoría': { obligatoria: true, lista: CATEGORIAS_CASO },
+      },
+    },
+  },
+  'Ordenar pasos': {
+    clave: 'ordenar',
+    pantalla: { titulo: 50, texto: 200 },
+    elementos: {
+      // El orden de las filas (columna Orden) es el orden correcto; el alumno los ve mezclados.
+      nombre: 'pasos', min: 3, max: 8,
+      columnas: {
+        'Título': { obligatoria: true, max: 40 },
+        'Texto': { obligatoria: false, max: 80 },
+      },
+    },
+  },
+  'Relacionar columnas': {
+    clave: 'relacionar',
+    pantalla: { titulo: 50, texto: 200 },
+    elementos: {
+      // Cada fila es una pareja: concepto (Título) y definición (Texto). Se muestran mezcladas.
+      nombre: 'parejas', min: 3, max: 6,
+      columnas: {
+        'Título': { obligatoria: true, max: 30 },
+        'Texto': { obligatoria: true, max: 100 },
+      },
+    },
+  },
+  'Completar frases': {
+    clave: 'completar',
+    pantalla: { titulo: 50, texto: 200 },
+    elementos: {
+      // Texto lleva la frase con los huecos entre corchetes: «Cada usuario tiene el [mínimo] privilegio».
+      // Varias respuestas válidas: [mínimo|menor]. Texto breve = pista (opcional).
+      // Una fila con Categoría «Banco» activa el banco de palabras; su Título puede llevar palabras
+      // de más (distractores) separadas por comas.
+      nombre: 'frases', min: 3, max: 8, huecos: true,
+      columnas: {
+        'Texto': { obligatoria: true, max: 200 },
+        'Texto breve': { obligatoria: false, max: 60 },
+        'Categoría': { obligatoria: false, lista: [CATEGORIA_BANCO] },
       },
     },
   },
