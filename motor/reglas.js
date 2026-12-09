@@ -19,6 +19,7 @@ export const CATEGORIAS_CASO = ['Correcta', 'Incorrecta'];
 
 // Categoría de la fila que activa el banco de palabras en Completar frases.
 export const CATEGORIA_BANCO = 'Banco';
+export const CATEGORIA_PREGUNTA = 'Pregunta';
 
 // Archivos de la carpeta media/ del curso (vídeos, subtítulos y descargas).
 export const EXTENSIONES_VIDEO = ['mp4', 'webm', 'm4v', 'ogv'];
@@ -162,7 +163,8 @@ export const TIPOS = {
     pantalla: { titulo: 50, texto: 450 },
     elementos: {
       // Cada fila es una decisión con su consecuencia. Exactamente una es la Correcta.
-      nombre: 'decisiones', min: 2, max: 3, unaCorrecta: true,
+      // Una fila con Categoría «Pregunta» (Título = la pregunta) es opcional; si falta, la interfaz pone la suya.
+      nombre: 'decisiones', min: 2, max: 3, unaCorrecta: true, pregunta: { max: 80 },
       columnas: {
         'Título': { obligatoria: true, max: 120 },
         'Texto': { obligatoria: true, max: 250 },

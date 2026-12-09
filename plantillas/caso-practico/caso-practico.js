@@ -2,8 +2,8 @@
    Una situación y de 2 a 3 decisiones. Al elegir una se ve su consecuencia
    (columna Texto de Elementos); la decisión correcta se marca con la Categoría
    «Correcta». Se puede volver atrás y ver las demás.
-   Texto de la pantalla: la situación. Si tiene más de una línea, la última es la
-   pregunta que se destaca (por ejemplo «¿Qué haces?»).
+   Texto de la pantalla: solo la situación. La pregunta sale de una fila de Elementos
+   con Categoría «Pregunta» (Título); si no hay, se muestra el texto de la interfaz.
    Siguiente se desbloquea al elegir la decisión correcta o al ver todas. */
 (function () {
   const { esc, t, imagen, icono, nodos, enfocar } = Motor;
@@ -18,8 +18,7 @@
 
   function situacion(p) {
     const lineas = String(p.texto || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
-    const pregunta = lineas.length > 1 ? lineas.pop() : '';
-    return `${lineas.map((l) => `<p class="entradilla">${esc(l)}</p>`).join('')}${pregunta ? `<p class="cp-pregunta">${esc(pregunta)}</p>` : ''}`;
+    return `${lineas.map((l) => `<p class="entradilla">${esc(l)}</p>`).join('')}<p class="cp-pregunta">${esc(p.pregunta || t('casoPregunta'))}</p>`;
   }
 
   function opcion(p, e, i) {

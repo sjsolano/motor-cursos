@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, CAMPOS_CURSO } from './reglas.js';
 import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -453,6 +453,17 @@ export async function cargarCurso(idCurso) {
       else {
         pantalla.banco = true;
         pantalla.distractores = f.celda('Título').split(',').map((x) => x.trim()).filter(Boolean);
+      }
+      continue;
+    }
+    // Caso práctico: una fila con Categoría «Pregunta» lleva la pregunta en su Título.
+    if (reglas.pregunta && normalizar(f.celda('Categoría')) === normalizar(CATEGORIA_PREGUNTA)) {
+      const texto = f.celda('Título');
+      if (!texto) informe.error(`${f.donde('Título')}: la fila «${CATEGORIA_PREGUNTA}» necesita la pregunta en el Título.`);
+      else if (pantalla.pregunta) informe.aviso(`${f.donde('Categoría')}: la pantalla ${idPantalla} ya tiene una fila «${CATEGORIA_PREGUNTA}». Se usará la primera.`);
+      else {
+        pantalla.pregunta = texto;
+        if (texto.length > reglas.pregunta.max) informe.aviso(`${f.donde('Título')}: la pregunta tiene ${texto.length} caracteres; lo recomendado es ${reglas.pregunta.max} como máximo.`);
       }
       continue;
     }

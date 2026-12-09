@@ -104,13 +104,15 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 | Resumen del capítulo | resumen-capitulo | Elementos: Título (idea), Texto. Archivo opcional (descarga). | 2 a 6 ideas. Título de idea 40, Texto 120. Título 50, Texto 160. Si es la última del módulo, su botón pasa al capítulo siguiente. |
 | Opción múltiple | opcion-multiple | Preguntas: Enunciado, 2 a 4 opciones, Correcta (una o varias letras), Explicación. | Enunciado 150, Opción 90. Letra no válida = error. Cuenta para la nota junto con el Test. |
 | Vídeo | video | Pantallas: Imagen (portada), Archivo (obligatorio), Subtítulos, Transcripción. | Archivo obligatorio y con extensión de vídeo (error). Siguiente se desbloquea al ver el 90 %; no se puede adelantar más de lo visto (en la vista previa sí). Título 70, Texto 200. |
-| Caso práctico | caso-practico | Elementos: Título (decisión), Texto (consecuencia), Categoría (Correcta o Incorrecta). Imagen opcional en Pantallas. | 2 a 3 decisiones y **exactamente una Correcta** (error). La última línea del Texto de la pantalla es la pregunta. Decisión 120, consecuencia 250, Texto 450. Siguiente se desbloquea al elegir la correcta o ver todas. |
+| Caso práctico | caso-practico | Elementos: Título (decisión), Texto (consecuencia), Categoría (Correcta o Incorrecta). Una fila opcional con Categoría «Pregunta» lleva la pregunta en el Título (si no hay, «¿Qué haces?»). Imagen opcional en Pantallas. | 2 a 3 decisiones y **exactamente una Correcta** (error). El Texto de la pantalla es solo la situación. Decisión 120, consecuencia 250, pregunta 80, Texto 450. Siguiente se desbloquea al elegir la correcta o ver todas. |
 | Ordenar pasos | ordenar | Elementos: Título (paso), Texto (detalle, opcional). El orden de las filas es el orden correcto. | 3 a 8 pasos. Título 40, Texto 80. Arrastrar o botones subir/bajar. |
 | Relacionar columnas | relacionar | Elementos: Título (concepto), Texto (definición). | 3 a 6 parejas. Concepto 30, definición 100. Se pulsa concepto y definición; las parejas comparten número. |
 | Completar frases | completar | Elementos: Texto con huecos `[palabra]` o `[menor\|mínimo]`, Texto breve (pista, opcional). Fila con Categoría «Banco» = banco de palabras (su Título: palabras de más separadas por comas). | 3 a 8 frases; frase sin hueco o corchete sin cerrar = error. Sin tildes ni mayúsculas. Frase 200, pista 60. |
 | Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. La nota del curso suma todas las preguntas del Test y de la Opción múltiple. |
 
 Los números son caracteres máximos recomendados (aviso, no bloquea) salvo donde dice «error». Un número de elementos fuera del rango recomendado es un aviso; una pantalla sin elementos o preguntas es un error.
+
+**Al añadir un tipo de pantalla nuevo:** hay que ampliar el rango del desplegable de Tipo. En la hoja, la validación de datos de la columna Tipo (pestaña Pantallas) lee los nombres de la columna A de la pestaña Guía (`'Guía'!$A$2:$A$22`, 21 tipos). Si no se amplía el rango, el tipo nuevo no aparece en la lista. No se puede escribir la lista a mano: con más de 21 tipos pasa del límite de 255 caracteres de Excel.
 
 ## Reglas del código
 
