@@ -68,6 +68,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .contador{font-size:var(--texto-pequeno);white-space:nowrap}
 .barra-progreso{width:5.6rem;height:2px;flex:none;background:color-mix(in srgb,var(--color-blanco) 18%,transparent)}
 .barra-progreso i{display:block;height:100%;background:var(--color-acento);transition:width .5s}
+.locucion{display:flex;align-items:center;gap:.25rem}
+.icono-btn.activo,.icono-btn[aria-pressed=true]{color:var(--color-acento)}
+.locucion-flotante{position:fixed;top:var(--margen);right:var(--margen);z-index:12;background:color-mix(in srgb,var(--color-oscuro) 82%,transparent);border:1px solid color-mix(in srgb,var(--color-blanco) 25%,transparent);border-radius:var(--radio-boton);padding:.15rem .25rem}
 .botonera{display:flex;align-items:center;gap:.6rem;margin-left:.5rem}
 
 /* Menú «Más opciones» (solo en pantallas estrechas) */

@@ -7,3 +7,6 @@ salida/*
 
 # Archivos internos de macOS
 .DS_Store
+
+# Claves y datos secretos (ElevenLabs, etc.). Nunca se suben a Git.
+.env

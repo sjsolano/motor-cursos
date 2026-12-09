@@ -174,6 +174,88 @@
 
   /* ---------- Cabecera ---------- */
 
+  /* ---------- Locución (audio de la pantalla) ---------- */
+  // Un solo reproductor para todo el curso: suena al entrar en cada pantalla que tenga
+  // locución, se para al cambiar de pantalla o al dar al play de un vídeo o podcast, y
+  // el alumno puede pausarla o silenciarla (el silencio se recuerda entre pantallas).
+  const CLAVE_SILENCIO = 'motor-locucion-silencio';
+  let locucion = null;
+  let silencio = false;
+  try { silencio = localStorage.getItem(CLAVE_SILENCIO) === '1'; } catch (e) { /* sin almacenamiento */ }
+  let hayInteraccion = false;
+  const audioDe = (i) => (typeof i === 'number' && PANTALLAS[i] ? PANTALLAS[i].audioLocucion : null);
+  const locucionSonando = () => !!locucion && !!locucion.src && !locucion.paused && !locucion.ended;
+
+  function botonesLocucion(i) {
+    if (!audioDe(i)) return '';
+    const suena = locucionSonando();
+    return `<span class="locucion" role="group" aria-label="${esc(t('locucion'))}">
+      <button class="icono-btn${suena ? ' activo' : ''}" data-accion="locucionPlay" aria-label="${esc(t(suena ? 'locucionPausar' : 'locucionReproducir'))}">${icono(suena ? 'pausa' : 'play', 26, 1.3)}</button>
+      <button class="icono-btn" data-accion="locucionSilencio" aria-pressed="${silencio}" aria-label="${esc(t(silencio ? 'locucionActivar' : 'locucionSilenciar'))}">${icono(silencio ? 'silencio' : 'volumen', 28, 1.3)}</button>
+    </span>`;
+  }
+
+  // Pone al día los botones sin redibujar la pantalla.
+  function pintarLocucion() {
+    const suena = locucionSonando();
+    document.querySelectorAll('[data-accion=locucionPlay]').forEach((b) => {
+      b.innerHTML = icono(suena ? 'pausa' : 'play', 26, 1.3);
+      b.setAttribute('aria-label', t(suena ? 'locucionPausar' : 'locucionReproducir'));
+      b.classList.toggle('activo', suena);
+    });
+    document.querySelectorAll('[data-accion=locucionSilencio]').forEach((b) => {
+      b.innerHTML = icono(silencio ? 'silencio' : 'volumen', 28, 1.3);
+      b.setAttribute('aria-pressed', String(silencio));
+      b.setAttribute('aria-label', t(silencio ? 'locucionActivar' : 'locucionSilenciar'));
+    });
+  }
+
+  function prepararLocucion(i) {
+    const src = audioDe(i);
+    if (!locucion && !src) return;
+    if (!locucion) {
+      locucion = new Audio();
+      locucion.preload = 'auto';
+      ['play', 'pause', 'ended', 'error'].forEach((ev) => locucion.addEventListener(ev, pintarLocucion));
+    }
+    locucion.pause();
+    if (src) {
+      locucion.src = src;
+    } else {
+      locucion.removeAttribute('src');
+      locucion.load();
+    }
+    pintarLocucion();
+    // Los navegadores solo dejan sonar solos tras un clic del alumno (por ejemplo, en «Comenzar»).
+    const activo = hayInteraccion || (navigator.userActivation && navigator.userActivation.hasBeenActive);
+    if (src && !silencio && activo) {
+      const p = locucion.play();
+      if (p && p.catch) p.catch(pintarLocucion);
+    }
+  }
+
+  function alternarLocucion() {
+    if (!locucion || !locucion.src) return;
+    if (locucionSonando()) { locucion.pause(); return; }
+    if (silencio) { silencio = false; try { localStorage.setItem(CLAVE_SILENCIO, '0'); } catch (e) { /* nada */ } }
+    document.querySelectorAll('video, audio').forEach((m) => { if (m !== locucion) m.pause(); });
+    if (locucion.ended) locucion.currentTime = 0;
+    const p = locucion.play();
+    if (p && p.catch) p.catch(() => { pintarLocucion(); aviso(t('locucionError')); });
+  }
+
+  function alternarSilencio() {
+    silencio = !silencio;
+    try { localStorage.setItem(CLAVE_SILENCIO, silencio ? '1' : '0'); } catch (e) { /* nada */ }
+    if (silencio && locucion) locucion.pause();
+    pintarLocucion();
+  }
+
+  // Si empieza un vídeo o un podcast, la locución se calla.
+  document.addEventListener('play', (e) => {
+    if (locucion && e.target !== locucion && locucionSonando()) locucion.pause();
+  }, true);
+
   function cabecera(i) {
     const p = PANTALLAS[i];
     const m = moduloDe(i);
@@ -191,6 +273,7 @@
       ${k ? `<span class="contador">${String(k).padStart(2, '0')} / ${total}</span>
       <div class="barra-progreso" role="progressbar" aria-label="${esc(t('progreso'))}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>` : ''}
       <div class="botonera">
+        ${botonesLocucion(i)}
         <button class="icono-btn secundario" data-accion="repetir" aria-label="${esc(t('repetirPantalla'))}">${icono('re', 28, 1.3)}</button>
         <button class="icono-btn secundario" data-accion="salir" aria-label="${esc(t('salir'))}">${icono('x', 28, 1.3)}</button>
         <button class="icono-btn" data-accion="anterior" aria-label="${esc(t('anterior'))}">${icono('l', 28, 1.3)}</button>
@@ -477,7 +560,7 @@
       const plantilla = plantillaDe(p);
       const cuerpo = plantilla.html(p, ctx(S.actual));
       html = plantilla.cabecera === false
-        ? `<main class="principal-completo">${cuerpo}</main>`
+        ? `<main class="principal-completo">${cuerpo}</main>${audioDe(S.actual) ? `<div class="locucion-flotante">${botonesLocucion(S.actual)}</div>` : ''}`
         : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
     escenario.innerHTML = html + (S.lateral ? lateral() : '') + etiquetaVistaPrevia();
@@ -507,6 +590,7 @@
     if (typeof destino === 'number' && NAVEGABLES.includes(destino)) S.volver = destino;
     S.actual = destino;
     dibujar();
+    prepararLocucion(destino);
     window.scrollTo(0, 0);
     // Animación de entrada
     escenario.classList.remove('entrada');
@@ -592,6 +676,8 @@
       const destino = S.opciones ? escenario.querySelector('#lista-opciones button') : escenario.querySelector('[data-accion=opciones]');
       if (destino) destino.focus();
     },
+    locucionPlay: alternarLocucion,
+    locucionSilencio: alternarSilencio,
     saltar: (b) => ir(+b.dataset.i),
     modulo: (b) => ir(MODULOS[+b.dataset.i].pantallas[0]),
     repetir: () => {
@@ -603,6 +689,7 @@
     },
   };
 
+  escenario.addEventListener('click', () => { hayInteraccion = true; }, true);
   escenario.addEventListener('click', (e) => {
     if (S.opciones && !e.target.closest('.opciones')) { S.opciones = false; refrescarCabecera(); }
     const b = e.target.closest('[data-accion]');

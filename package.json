@@ -12,7 +12,8 @@
     "generar": "node motor/generar.js",
     "vista-previa": "node motor/generar.js --vista-previa",
     "validar": "node motor/validar.js",
-    "empaquetar": "node motor/empaquetar.js"
+    "empaquetar": "node motor/empaquetar.js",
+    "locuciones": "node motor/locuciones.js"
   },
   "dependencies": {
     "read-excel-file": "^9.3.20"

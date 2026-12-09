@@ -86,6 +86,18 @@ fs.writeFileSync(path.join(salida, 'css', 'curso.css'), css);
 
 for (const n of nombres) fs.copyFileSync(rutaPlantilla(n, 'js'), path.join(salida, 'js', `${n}.js`));
 
+// ---------- 4b. Locuciones ----------
+// Si existe cursos/<ID>/media/locuciones/<pantalla>.mp3 (lo crea /locuciones) y la pantalla
+// tiene texto de locución, el curso lo usa. Si no hay MP3, la pantalla simplemente no suena.
+const carpetaLocuciones = path.join(RAIZ, 'cursos', idCurso, 'media', 'locuciones');
+const locucionesUsadas = [];
+for (const p of datos.pantallas) {
+  if (p.locucion && p.locucion.trim() && fs.existsSync(path.join(carpetaLocuciones, `${p.id}.mp3`))) {
+    p.audioLocucion = `media/locuciones/${p.id}.mp3`;
+    locucionesUsadas.push(p.id);
+  }
+}
+
 // ---------- 5. Datos del curso ----------
 // Se guardan como script (datos.js) y no como JSON para que el curso
 // funcione abriendo index.html con doble clic, sin servidor.
@@ -123,6 +135,13 @@ for (const archivo of archivosMedia) {
   fs.copyFileSync(path.join(RAIZ, 'cursos', idCurso, 'media', archivo), path.join(salida, 'media', archivo));
 }
 
+if (locucionesUsadas.length) {
+  fs.mkdirSync(path.join(salida, 'media', 'locuciones'), { recursive: true });
+  for (const id of locucionesUsadas) {
+    fs.copyFileSync(path.join(carpetaLocuciones, `${id}.mp3`), path.join(salida, 'media', 'locuciones', `${id}.mp3`));
+  }
+}
+
 // ---------- 7. index.html ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const html = fs.readFileSync(path.join(COMUN, 'index.html'), 'utf8')
@@ -135,7 +154,7 @@ fs.writeFileSync(path.join(salida, 'index.html'), html);
 console.log(VISTA_PREVIA ? `✔ Vista previa generada en salida/${carpetaSalida}/` : `✔ Curso generado en salida/${carpetaSalida}/`);
 console.log(`  Ábrelo con doble clic en salida/${carpetaSalida}/index.html`);
 if (VISTA_PREVIA) console.log('  Sin bloqueos de avance y con el ID y el estado de cada pantalla en una esquina. No se empaqueta.');
-console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}${archivosMedia.length ? ` · Archivos de media: ${archivosMedia.length}` : ''}`);
+console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}${archivosMedia.length ? ` · Archivos de media: ${archivosMedia.length}` : ''}${locucionesUsadas.length ? ` · Locuciones: ${locucionesUsadas.length}` : ''}`);
 if (pendientes.length) {
   const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
   console.log(`  Tipos con plantilla provisional: ${nombresTipo.join(', ')}`);
