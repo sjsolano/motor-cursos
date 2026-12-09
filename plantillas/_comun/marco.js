@@ -140,6 +140,8 @@
   const moduloDe = (i) => MODULOS.findIndex((m) => m.pantallas.includes(i));
   const moduloHecho = (m) => MODULOS[m].pantallas.every((i) => S.hechas.has(i));
   const moduloAbierto = (m) => VISTA_PREVIA || m === 0 || moduloHecho(m - 1);
+  // Módulo por el que seguir: el primero abierto que aún no está hecho (-1 si están todos).
+  const moduloRecomendado = () => MODULOS.findIndex((m, i) => moduloAbierto(i) && !moduloHecho(i));
 
   function estadoDe(i) { return (S.estado[i] = S.estado[i] || {}); }
 
@@ -323,10 +325,11 @@
         ${MODULOS.map((m, i) => {
           const hecho = moduloHecho(i);
           const abierto = moduloAbierto(i);
-          const estado = hecho ? t('moduloVisto') : abierto ? t('disponible') : t('bloqueado');
+          const recomendado = i === moduloRecomendado() && MODULOS.some((x, j) => moduloHecho(j));
+          const estado = recomendado ? t('continuaAqui') : hecho ? t('moduloVisto') : abierto ? t('disponible') : t('bloqueado');
           const ic = hecho ? icono('ok', 16, 2) : abierto ? icono('ur', 16, 2) : icono('lock', 16, 2);
-          return `<button class="caja tarjeta-modulo" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'} aria-label="${esc(m.titulo)}: ${esc(estado)}">
-            <span class="imagen">${m.imagen ? imagen({ archivo: m.imagen.archivo, alt: '' }) : ''}</span>
+          return `<button class="caja tarjeta-modulo${recomendado ? ' recomendado' : ''}" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'} aria-label="${esc(m.titulo)}: ${esc(estado)}">
+            <span class="imagen">${m.imagen ? imagen({ archivo: m.imagen.archivo, alt: '' }) : ''}${recomendado ? `<span class="insignia-recomendado" aria-hidden="true">${esc(t('continuaAqui'))}</span>` : ''}</span>
             <span class="cuerpo"><span class="numero">${esc(t('modulo'))} ${String(i + 1).padStart(2, '0')}</span><span class="titulo">${esc(m.titulo)}</span>
             <span class="descripcion">${esc(m.descripcion)}</span><span class="estado">${ic}${esc(estado)}${abierto ? `<span class="abrir" aria-hidden="true">${icono('ur', 20, 2)}</span>` : ''}</span></span>
           </button>`;
@@ -566,7 +569,15 @@
     escenario.innerHTML = html + (S.lateral ? lateral() : '') + etiquetaVistaPrevia();
     if (S.actual === MENU) {
       const caja = document.getElementById('menu-modulos');
-      if (caja) { caja.addEventListener('scroll', pintarFlechasMenu, { passive: true }); pintarFlechasMenu(); }
+      if (caja) {
+        // El módulo por el que seguir se coloca a la vista (si el menú es un carrusel, se desplaza hasta él).
+        const rec = caja.querySelector('.recomendado');
+        if (rec && caja.scrollWidth > caja.clientWidth) {
+          caja.scrollLeft = Math.min(rec.offsetLeft - caja.firstElementChild.offsetLeft, caja.scrollWidth - caja.clientWidth);
+        }
+        caja.addEventListener('scroll', pintarFlechasMenu, { passive: true });
+        pintarFlechasMenu();
+      }
     }
     // Las plantillas que lo necesitan (el vídeo) preparan aquí sus elementos ya dibujados.
     if (typeof S.actual === 'number') {

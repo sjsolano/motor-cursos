@@ -7,8 +7,10 @@
 .video-tarjeta h2{font-size:clamp(1.625rem,1.2rem + 1.6vw,2.375rem)}
 .video-tarjeta .boton{margin-top:.25rem}
 
-.video-reproductor{flex:1;display:flex;flex-direction:column;background:var(--color-sombra);color:var(--color-blanco)}
-.video-pantalla{position:relative;flex:1;min-height:clamp(15rem,30vw,22rem);background:var(--color-sombra);overflow:hidden}
+/* El reproductor toma el tamaño del vídeo (16:9): todo el ancho si cabe en alto con los controles; si no, se estrecha y se centra. Así el vídeo nunca queda como un recuadro con bandas negras. */
+.video-reproductor{flex:none;width:min(100%,calc((100dvh - var(--alto-cabecera) - var(--margen) - var(--alto-controles,7.5rem)) * 16 / 9));margin-inline:auto;align-self:flex-start;display:flex;flex-direction:column;background:var(--color-sombra);color:var(--color-blanco)}
+/* El vídeo ocupa todo el ancho en proporción 16:9 (si no cabe en alto, la página se desplaza en vertical). */
+.video-pantalla{position:relative;flex:none;aspect-ratio:16/9;background:var(--color-sombra);overflow:hidden}
 .video-visor{position:absolute;inset:0}
 .video-pantalla .video-elemento{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .video-cabeza{position:absolute;left:clamp(.75rem,.5rem + 1vw,1.5rem);top:clamp(.75rem,.5rem + 1vw,1.25rem);right:clamp(.75rem,.5rem + 1vw,1.5rem);display:flex;align-items:center;gap:.75rem;width:fit-content;max-width:calc(100% - 1.5rem);padding:.4rem .8rem;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-sombra) 75%,transparent)}
@@ -43,12 +45,13 @@
 .video-t-total{color:var(--color-gris)}
 .video-estado{flex:1 1 12rem;min-width:0;text-align:center;font-size:var(--texto-pequeno);color:var(--color-gris)}
 .video-reproductor:fullscreen{border-radius:0}
-.video-reproductor:fullscreen .video-pantalla{min-height:0}
+.video-reproductor:fullscreen{display:flex;width:100%}
+.video-reproductor:fullscreen .video-pantalla{flex:1;aspect-ratio:auto}
 .video-reproductor:-webkit-full-screen{border-radius:0}
 
 @media (max-width:56em){
-  .video-reproductor{flex:none}
-  .video-pantalla{flex:none;min-height:0;overflow:visible}
+  .video-reproductor{flex:none;width:100%}
+  .video-pantalla{flex:none;aspect-ratio:auto;overflow:visible}
   .video-visor{position:relative;inset:auto;aspect-ratio:16/9;overflow:hidden}
   .video-transcripcion{position:static;width:100%;max-height:14rem;background:color-mix(in srgb,var(--color-blanco) 8%,transparent)}
   .video-reproductor:fullscreen{flex:1}

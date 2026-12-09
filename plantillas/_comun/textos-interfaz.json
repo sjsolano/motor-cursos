@@ -233,6 +233,7 @@
     "locucionPausar": "Pausar la locución",
     "locucionSilenciar": "Silenciar las locuciones del curso",
     "locucionActivar": "Activar las locuciones del curso",
-    "locucionError": "No se ha podido reproducir la locución."
+    "locucionError": "No se ha podido reproducir la locución.",
+    "continuaAqui": "Continúa aquí"
   }
 }

@@ -112,6 +112,8 @@ export const TIPOS = {
   },
   'Acordeón': {
     clave: 'acordeon',
+    // Posición de imagen: Izquierda (por defecto) o Derecha. Mueve la columna de la imagen y el título.
+    pantalla: { posicionImagen: true },
     elementos: {
       nombre: 'apartados', min: 3, max: 6,
       columnas: {

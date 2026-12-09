@@ -62,7 +62,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
-**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos, Transcripción y Posición de imagen (Izquierda o Derecha, solo en Texto con imagen).
+**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos, Transcripción y Posición de imagen (Izquierda o Derecha, solo en Texto con imagen y Acordeón).
 - Tipo es uno de los 23 tipos de la tabla de abajo.
 - **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
 - Estado es uno de: Borrador, En revisión, Imagen propuesta, Aprobado. «Imagen propuesta» lo pone /imagenes en las pantallas a las que ha puesto imagen, para que alguien la revise y la pase a Aprobado.
@@ -95,7 +95,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 | Proceso | proceso | Elementos: Título (fase), Texto breve, Texto (detalle al pulsar). | 3 a 6 fases. Título 20, Texto breve 40, Texto 200. |
 | Comparador | comparador | Elementos: fila 1 = izquierda, fila 2 = derecha. Dato (etiqueta), Título y Texto con un punto por línea. | **Exactamente 2 filas** (error). Título 40. 2 a 4 puntos de 80. |
 | Pestañas | pestanas | Elementos: Título, Texto, Imagen. | 2 a 4 pestañas. Título 20, Texto 350. |
-| Acordeón | acordeon | Elementos: Título, Texto. Imagen en Pantallas. | 3 a 6 apartados. Título 50, Texto 300. |
+| Acordeón | acordeon | Elementos: Título, Texto. Imagen y Posición de imagen (opcional) en Pantallas. | 3 a 6 apartados. Título 50, Texto 300. |
 | Hotspots | hotspots | Elementos: Título, Texto, Posición X, Posición Y. | **Imagen y texto alternativo obligatorios** (error). Posiciones de 0 a 100 (error). 2 a 6 puntos. Título 30, Texto 160. |
 | Flip cards | flip-cards | Elementos: Icono, Título (anverso), Texto (reverso). | Icono de la lista (error). 2 a 4 tarjetas. Título 25, Texto 160. |
 | Arrastrar | arrastrar | Elementos: Título (tarea), Categoría (zona correcta). | 4 a 9 tareas, 2 a 4 categorías. Tarea 40. |

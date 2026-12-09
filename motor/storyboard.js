@@ -388,7 +388,7 @@ export async function cargarCurso(idCurso) {
       locucion: f.celda('Locución'),
       estado,
     };
-    // Posición de imagen (Texto con imagen): Izquierda por defecto.
+    // Posición de imagen (Texto con imagen y Acordeón): Izquierda por defecto.
     if (reglasPantalla.posicionImagen) {
       const valor = celdaOpcional('Posición de imagen');
       const bueno = POSICIONES_IMAGEN.find((v) => normalizar(v) === normalizar(valor));

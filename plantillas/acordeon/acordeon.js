@@ -17,7 +17,7 @@
     html(p, ctx) {
       const e = preparar(ctx.estado);
       const total = p.elementos.length;
-      return `<div class="zona">
+      return `<div class="zona${p.posicionImagen === 'derecha' ? ' acordeon-derecha' : ''}">
         <div class="caja acordeon-lateral">
           ${p.imagen ? imagen(p.imagen) : ''}
           <div class="caja principal acordeon-intro">
