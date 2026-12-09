@@ -56,6 +56,17 @@
     girar: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     agarre: '<circle cx="9" cy="6" r="1.2" fill="currentColor"/><circle cx="15" cy="6" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="15" cy="18" r="1.2" fill="currentColor"/>',
     saltar: '<path d="m5 5 7 7-7 7"/><path d="m13 5 7 7-7 7"/>',
+    // Iconos del reproductor de vídeo y de las descargas
+    descargar: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>',
+    play: '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',
+    pausa: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+    atras10: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    volumen: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    silencio: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+    pantalla: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    pantallaSalir: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+    transcripcion: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+    casilla: '<rect x="3" y="3" width="18" height="18" rx="3"/>',
     // Iconos de la lista permitida de la hoja (columna Icono de Elementos)
     escudo: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     llave: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
@@ -86,6 +97,8 @@
   // Motor.registrar('clave', {
   //   html(pantalla, ctx)            → HTML de la pantalla
   //   completa?(estado, pantalla)    → true cuando el alumno ha terminado la actividad
+  //   puntuacion?(estado, pantalla)  → { aciertos, total, completa } si la pantalla cuenta para la nota
+  //   montar?(ctx)                   → se llama justo después de dibujar la pantalla (para vídeo, etc.)
   //   acciones?: { nombre(boton, ctx, evento) }   → botones con data-accion="nombre"
   //   teclado?(evento, ctx)          → teclas propias (flechas en pestañas…)
   //   cabecera?: false               → pantalla sin cabecera (portada)
@@ -106,7 +119,6 @@
   const MENU = 'menu';
   const RETOMAR = 'retomar';     // pregunta «¿Continuar donde lo dejaste?»
   const DESPEDIDA = 'despedida'; // después de Salir con LMS
-  const HAY_TEST = PANTALLAS.some((p) => p.clave === 'test');
   // Vista previa (npm run vista-previa): sin bloqueos de avance y con una etiqueta
   // con el ID y el estado de cada pantalla, para que el cliente comente por número.
   const VISTA_PREVIA = DATOS.vistaPrevia === true;
@@ -300,16 +312,40 @@
     if (!LMS.conectado || S.actual === RETOMAR) return;
     const donde = typeof S.actual === 'number' || S.actual === MENU ? idDe(S.actual) : '';
     LMS.guardar(instantanea(), donde, confirmar);
-    // Curso sin test: se da por completado cuando se han visto todas las pantallas.
-    if (!HAY_TEST && !completadoEnviado && NAVEGABLES.every((i) => S.hechas.has(i))) {
+    // Curso sin pantallas que cuenten para la nota: se da por completado cuando se han visto todas.
+    if (!hayPuntuables() && !completadoEnviado && NAVEGABLES.every((i) => S.hechas.has(i))) {
       completadoEnviado = true;
       LMS.completado();
     }
   }
 
-  // El Test comunica su resultado (nota de 0 a 1).
-  function resultadoTest(nota) {
-    LMS.resultado(nota * 100, nota >= DATOS.curso.notaMinima);
+  // Pantallas que cuentan para la nota (Test y Opción múltiple): cada plantilla
+  // ofrece puntuacion(estado, pantalla) y aquí se suman todas en una única nota.
+  const puntuaDe = (i) => plantillas[PANTALLAS[i].clave] && plantillas[PANTALLAS[i].clave].puntuacion;
+  const hayPuntuables = () => PANTALLAS.some((p, i) => puntuaDe(i));
+
+  function nota() {
+    let aciertos = 0;
+    let total = 0;
+    let completa = true;
+    PANTALLAS.forEach((p, i) => {
+      if (!puntuaDe(i)) return;
+      const r = plantillas[p.clave].puntuacion(S.estado[i] || {}, p);
+      aciertos += r.aciertos;
+      total += r.total;
+      if (!r.completa) completa = false;
+    });
+    return { aciertos, total, completa };
+  }
+
+  // Al terminar una pantalla con nota. El resultado se envía al LMS solo cuando
+  // están terminadas todas las pantallas que cuentan para la nota.
+  function resultadoTest() {
+    const n = nota();
+    if (n.completa && n.total) {
+      const fraccion = n.aciertos / n.total;
+      LMS.resultado(fraccion * 100, fraccion >= DATOS.curso.notaMinima);
+    }
     guardar(true);
   }
 
@@ -366,8 +402,24 @@
       refrescarCabecera, aviso, redibujar: dibujar, reiniciar: reiniciarPantalla,
       // Pasa a la siguiente pantalla (lo usa, por ejemplo, el Test al terminar).
       siguiente,
-      // Envía al LMS la nota del test (de 0 a 1).
+      // true en la vista previa (npm run vista-previa): sin bloqueos de avance.
+      vistaPrevia: VISTA_PREVIA,
+      // Avisa de que se ha terminado una pantalla con nota (el marco calcula y envía la nota total).
       resultadoTest,
+      // Nota total del curso: { aciertos, total, completa } sumando Test y Opción múltiple.
+      nota,
+      // Datos del módulo de esta pantalla (número, título, imagen y pantallas), o null.
+      modulo: () => {
+        const m = moduloDe(i);
+        if (m < 0) return null;
+        const lista = MODULOS[m].pantallas;
+        return {
+          indice: m, total: MODULOS.length, titulo: MODULOS[m].titulo, imagen: MODULOS[m].imagen || null,
+          pantallas: lista.map((j) => ({ indice: j, id: PANTALLAS[j].id, titulo: PANTALLAS[j].titulo, tipo: PANTALLAS[j].tipo, clave: PANTALLAS[j].clave })),
+          esUltima: lista[lista.length - 1] === i,
+          haySiguiente: m < MODULOS.length - 1,
+        };
+      },
     };
   }
 
@@ -390,6 +442,11 @@
         : `<div class="pantalla">${cabecera(S.actual)}<main class="contenido">${cuerpo}</main></div>`;
     }
     escenario.innerHTML = html + (S.lateral ? lateral() : '') + etiquetaVistaPrevia();
+    // Las plantillas que lo necesitan (el vídeo) preparan aquí sus elementos ya dibujados.
+    if (typeof S.actual === 'number') {
+      const plantilla = plantillaDe(PANTALLAS[S.actual]);
+      if (plantilla.montar) plantilla.montar(ctx(S.actual));
+    }
   }
 
   // Etiqueta discreta en una esquina: «Vista previa · P03 · Borrador».
@@ -472,6 +529,16 @@
       ir(PORTADA);
     },
     siguiente,
+    // «Siguiente capítulo» (Resumen del capítulo): va a la primera pantalla del módulo
+    // siguiente si ya está abierto; si no, al menú.
+    capituloSiguiente: () => {
+      const i = S.actual;
+      if (typeof i !== 'number') return;
+      if (!completa(i)) { aviso(t('completaActividad')); return; }
+      S.hechas.add(i);
+      const m = moduloDe(i);
+      ir(m >= 0 && m + 1 < MODULOS.length && moduloAbierto(m + 1) ? MODULOS[m + 1].pantallas[0] : MENU);
+    },
     anterior,
     lateral: abrirCerrarLateral,
     opciones: () => {

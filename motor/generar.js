@@ -70,8 +70,8 @@ const logoBlanco = archivosTema.find((f) => /^logo-white\.(svg|png|jpe?g|webp)$/
 // que usa el curso y que ya existen.
 const clavesUsadas = [...new Set(datos.pantallas.map((p) => p.clave))];
 const existe = (nombre, ext) => fs.existsSync(rutaPlantilla(nombre, ext));
-// Algunas plantillas necesitan otra: el Test muestra la pantalla de Resultados.
-const ACOMPANANTES = { test: ['resultados'] };
+// Algunas plantillas necesitan otra: el Test y la Opción múltiple muestran la pantalla de Resultados.
+const ACOMPANANTES = { test: ['resultados'], 'opcion-multiple': ['resultados'] };
 // La vista previa no incluye lms.js: así nunca envía datos a un LMS.
 const nombres = [...new Set([
   ...ARCHIVOS_FIJOS.filter((n) => !(VISTA_PREVIA && n === 'lms')),
@@ -115,6 +115,14 @@ for (const archivo of imagenes) {
   fs.copyFileSync(path.join(RAIZ, 'cursos', idCurso, 'img', archivo), path.join(salida, 'img', archivo));
 }
 
+// ---------- 6b. Archivos de media (vídeos y descargas) ----------
+// Solo se copian los que se usan en la hoja. Los subtítulos (.vtt) ya van dentro de datos.js.
+const archivosMedia = [...new Set(datos.pantallas.map((p) => p.archivo).filter(Boolean))];
+if (archivosMedia.length) fs.mkdirSync(path.join(salida, 'media'), { recursive: true });
+for (const archivo of archivosMedia) {
+  fs.copyFileSync(path.join(RAIZ, 'cursos', idCurso, 'media', archivo), path.join(salida, 'media', archivo));
+}
+
 // ---------- 7. index.html ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const html = fs.readFileSync(path.join(COMUN, 'index.html'), 'utf8')
@@ -127,7 +135,7 @@ fs.writeFileSync(path.join(salida, 'index.html'), html);
 console.log(VISTA_PREVIA ? `✔ Vista previa generada en salida/${carpetaSalida}/` : `✔ Curso generado en salida/${carpetaSalida}/`);
 console.log(`  Ábrelo con doble clic en salida/${carpetaSalida}/index.html`);
 if (VISTA_PREVIA) console.log('  Sin bloqueos de avance y con el ID y el estado de cada pantalla en una esquina. No se empaqueta.');
-console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}`);
+console.log(`  Pantallas: ${datos.pantallas.length} · Imágenes copiadas: ${imagenes.size}${archivosMedia.length ? ` · Archivos de media: ${archivosMedia.length}` : ''}`);
 if (pendientes.length) {
   const nombresTipo = [...new Set(datos.pantallas.filter((p) => pendientes.includes(p.clave)).map((p) => p.tipo))];
   console.log(`  Tipos con plantilla provisional: ${nombresTipo.join(', ')}`);

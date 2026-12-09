@@ -1,0 +1,22 @@
+/* Plantilla: Resumen del capítulo (adaptable)
+   Escritorio: panel a la izquierda y tarjetas de ideas en dos columnas a la derecha.
+   Pantallas estrechas: panel arriba y tarjetas debajo (una columna en móvil). */
+.resumen-lateral{flex:0 0 clamp(18rem,12rem + 16vw,26rem);padding:clamp(1.5rem,1rem + 2vw,2.75rem);display:flex;flex-direction:column;gap:clamp(.9rem,.7rem + .8vw,1.25rem)}
+.resumen-etiqueta{align-self:flex-start;padding:.3rem .85rem;border-radius:calc(var(--radio-boton) - 2px);background:var(--color-claro);color:var(--color-oscuro);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
+.resumen-lateral h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.resumen-hueco{flex:1;min-height:.75rem}
+.resumen-botones{display:flex;flex-direction:column;gap:.75rem}
+.resumen-botones .boton{width:100%;text-decoration:none}
+.resumen-botones a.boton{color:var(--color-blanco)}
+.resumen-ideas{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--hueco)}
+.resumen-idea{padding:clamp(1.25rem,1rem + 1.2vw,1.75rem);display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+.resumen-n{width:2.75rem;height:2.75rem;border-radius:var(--radio-boton);display:grid;place-items:center;background:var(--color-principal);color:var(--color-blanco);font-weight:var(--peso-destacado)}
+.resumen-idea h3{font-size:clamp(1.25rem,1.05rem + .7vw,1.6rem);line-height:1.2;color:var(--color-principal)}
+.resumen-idea p{font-size:var(--texto)}
+@media (max-width:56em){
+  .resumen-lateral{flex:none}
+  .resumen-ideas{grid-auto-rows:auto}
+}
+@media (max-width:30em){
+  .resumen-ideas{grid-template-columns:1fr}
+}

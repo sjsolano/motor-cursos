@@ -27,7 +27,7 @@ La persona que usa este proyecto **no es desarrolladora**. Es diseñadora de e-l
 Dentro:
 
 - Leer el storyboard .xlsx y validarlo.
-- Trece tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test.
+- Diecisiete tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test o de la Opción múltiple.
 - Menú de módulos, navegación con anterior y siguiente, barra de progreso y bloqueo de la flecha siguiente hasta completar la actividad.
 - Un tema: Indra.
 - Salida: una carpeta con el curso que se abre con doble clic en `index.html`.
@@ -46,7 +46,7 @@ motor-cursos/
   plantillas/_comun/   Marco (cabecera, navegación, progreso), lms.js, index.html, textos-interfaz.json y storyboards/ (modelos de hoja).
   plantillas/<clave>/  Una carpeta por tipo de pantalla: <clave>.js y <clave>.css (también resultados/ y pendiente/).
   temas/indra/         tema.css con variables de color, tipografías y logo.
-  cursos/<id>/         storyboard.xlsx e img/ con las imágenes del curso.
+  cursos/<id>/         storyboard.xlsx, img/ con las imágenes y media/ con vídeos, subtítulos .vtt y documentos para descargar.
   salida/<id>/         Curso generado. Nunca se edita a mano: se borra y se vuelve a generar.
   salida/<id>-vista-previa/  Vista previa para el cliente. Nunca se empaqueta.
 ```
@@ -61,8 +61,9 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
-**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo.
-- Tipo es uno de los 13 tipos de la tabla de abajo.
+**Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos y Transcripción.
+- Tipo es uno de los 17 tipos de la tabla de abajo.
+- **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
 - Estado es uno de: Borrador, En revisión, Aprobado.
 - Notas para el equipo nunca se muestra en el curso.
 - Locución se lee pero no se usa en el MVP.
@@ -75,8 +76,9 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 - **Posición X y Posición Y**: en Hotspots, dónde va el punto, en % (0 a 100) desde la izquierda y desde arriba de la imagen.
 - Las columnas Texto breve, Dato, Icono, Categoría y Posición X/Y solo son obligatorias en la hoja si el curso usa un tipo que las necesita (así las hojas antiguas, como PRUEBA-ERRORES, siguen leyéndose).
 
-**Preguntas**: Pantalla, Nº, Enunciado, Opción A, Opción B, Opción C, Opción D, Correcta, Explicación. La usan dos tipos:
+**Preguntas**: Pantalla, Nº, Enunciado, Opción A, Opción B, Opción C, Opción D, Correcta, Explicación. La usan tres tipos:
 - **Test**: de 2 a 4 opciones; Correcta es una letra de la A a la D.
+- **Opción múltiple**: igual que Test, pero Correcta admite varias letras separadas por comas («A, C»). Se acierta marcando todas las correctas y ninguna más.
 - **Verdadero o falso**: Enunciado es la afirmación, las opciones se dejan vacías y Correcta es «Verdadero» o «Falso».
 
 **Guía**: instrucciones para quien rellena la hoja. El motor la ignora, pero sus reglas están copiadas en `motor/reglas.js`.
@@ -98,7 +100,11 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 | Rosco | rosco | Elementos: Dato (letra), Título (palabra), Texto (definición), Categoría. | Letra única y categoría «Empieza por» o «Contiene» (error); la palabra debe empezar por la letra o contenerla (error). 6 a 15 palabras. Definición 140. Se aceptan respuestas sin tildes ni mayúsculas. |
 | Verdadero o falso | verdadero-falso | Preguntas: Enunciado, Correcta, Explicación. | Correcta «Verdadero» o «Falso» (error). 2 a 6 afirmaciones. Enunciado 150, Explicación 150. |
 | Test | test | Preguntas: Enunciado, 2 a 4 opciones, Correcta (letra), Explicación. | Enunciado 150, Opción 90. Cuenta para la nota. |
-| Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. |
+| Separador de capítulo | separador-capitulo | — | Título 60, Antetítulo 30 (la duración, por ejemplo «25 min»), Texto 200. El número de capítulo y la lista de pantallas salen de Módulos y Pantallas. Aviso si no es la primera pantalla de su módulo o si el módulo no tiene más pantallas. |
+| Resumen del capítulo | resumen-capitulo | Elementos: Título (idea), Texto. Archivo opcional (descarga). | 2 a 6 ideas. Título de idea 40, Texto 120. Título 50, Texto 160. Si es la última del módulo, su botón pasa al capítulo siguiente. |
+| Opción múltiple | opcion-multiple | Preguntas: Enunciado, 2 a 4 opciones, Correcta (una o varias letras), Explicación. | Enunciado 150, Opción 90. Letra no válida = error. Cuenta para la nota junto con el Test. |
+| Vídeo | video | Pantallas: Imagen (portada), Archivo (obligatorio), Subtítulos, Transcripción. | Archivo obligatorio y con extensión de vídeo (error). Siguiente se desbloquea al ver el 90 %; no se puede adelantar más de lo visto (en la vista previa sí). Título 70, Texto 200. |
+| Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. La nota del curso suma todas las preguntas del Test y de la Opción múltiple. |
 
 Los números son caracteres máximos recomendados (aviso, no bloquea) salvo donde dice «error». Un número de elementos fuera del rango recomendado es un aviso; una pantalla sin elementos o preguntas es un error.
 
@@ -146,7 +152,7 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 
 Cómo está montado el curso generado:
 - `plantillas/_comun/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 13 tipos). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
+- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 17 tipos). Una plantilla puede definir `puntuacion(estado, pantalla)` (cuenta para la nota; el marco suma las de todas las pantallas) y `montar(ctx)` (se llama justo después de dibujar la pantalla; lo usa Vídeo para conectar el reproductor). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
 - `plantillas/resultados/`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
 - Las pantallas con actividad bloquean Siguiente hasta completarla: ver todas las pestañas, fases o tarjetas, abrir todos los apartados o puntos, llegar a los dos extremos del Comparador, colocar bien todas las tareas de Arrastrar, responder todas las letras del Rosco y todas las afirmaciones o preguntas.
 - `plantillas/_comun/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.

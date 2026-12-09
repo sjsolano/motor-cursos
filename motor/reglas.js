@@ -14,11 +14,19 @@ export const ICONOS = ['escudo', 'llave', 'ojo', 'error', 'candado', 'documento'
 // Categorías del Rosco.
 export const CATEGORIAS_ROSCO = ['Empieza por', 'Contiene'];
 
+// Archivos de la carpeta media/ del curso (vídeos, subtítulos y descargas).
+export const EXTENSIONES_VIDEO = ['mp4', 'webm', 'm4v', 'ogv'];
+export const EXTENSIONES_SUBTITULOS = ['vtt'];
+export const EXTENSIONES_DESCARGA = ['pdf', 'docx', 'pptx', 'xlsx', 'zip'];
+
 /*
   Cada tipo de pantalla:
   - clave: nombre interno que usan las plantillas (plantillas/<clave>/<clave>.js).
-  - pantalla: límites de Título y Texto en la pestaña Pantallas, y si la imagen
-    o su texto alternativo son obligatorios.
+  - pantalla: límites de Título, Antetítulo y Texto en la pestaña Pantallas, y si
+    la imagen o su texto alternativo son obligatorios. «archivo» es la columna
+    Archivo de Pantallas (carpeta media/ del curso): obligatorio u opcional y las
+    extensiones que acepta. «subtitulos» y «transcripcion» activan las columnas
+    Subtítulos y Transcripción (Vídeo).
   - elementos: si usa filas de la pestaña Elementos. «nombre» es cómo se llaman
     en los mensajes (pestañas, fases…). min/max es el número recomendado (aviso);
     exacto es obligatorio (error). En «columnas», cada columna que usa el tipo:
@@ -29,6 +37,12 @@ export const TIPOS = {
   'Portada': {
     clave: 'portada',
     pantalla: { titulo: 70, texto: 120 },
+  },
+  'Separador de capítulo': {
+    clave: 'separador-capitulo',
+    // Antetítulo = duración del capítulo (por ejemplo «15 minutos»).
+    // El número de capítulo y la lista de pantallas salen solos del storyboard.
+    pantalla: { titulo: 60, antetitulo: 30, texto: 200 },
   },
   'Texto con imagen': {
     clave: 'texto-imagen',
@@ -144,6 +158,14 @@ export const TIPOS = {
       limites: { enunciado: 150, explicacion: 150 },
     },
   },
+  'Opción múltiple': {
+    clave: 'opcion-multiple',
+    preguntas: {
+      // Como el Test, pero Correcta lleva todas las letras correctas («A, C»).
+      forma: 'opcion-multiple', nombre: 'preguntas',
+      limites: { enunciado: 150, opcion: 90 },
+    },
+  },
   'Test': {
     clave: 'test',
     preguntas: {
@@ -151,7 +173,34 @@ export const TIPOS = {
       limites: { enunciado: 150, opcion: 90 },
     },
   },
+  'Vídeo': {
+    clave: 'video',
+    pantalla: {
+      titulo: 70, texto: 200,
+      archivo: { obligatorio: true, extensiones: EXTENSIONES_VIDEO, nombre: 'el vídeo' },
+      subtitulos: true, transcripcion: true,
+    },
+  },
+  'Resumen del capítulo': {
+    clave: 'resumen-capitulo',
+    pantalla: {
+      titulo: 50, texto: 160,
+      // Archivo opcional: el resumen que se descarga (normalmente un PDF).
+      archivo: { obligatorio: false, extensiones: EXTENSIONES_DESCARGA, nombre: 'el resumen para descargar' },
+    },
+    elementos: {
+      nombre: 'ideas', min: 2, max: 6,
+      columnas: {
+        'Título': { obligatoria: true, max: 40 },
+        'Texto': { obligatoria: true, max: 120 },
+      },
+    },
+  },
 };
+
+// Tipos que cuentan para la nota del curso (la pantalla de Resultados se genera
+// después de ellos). Todas sus preguntas se suman en una única nota.
+export const TIPOS_CON_NOTA = ['Test', 'Opción múltiple'];
 
 // Columnas obligatorias de cada pestaña (los nombres deben ser exactos).
 // Se leen siempre por su nombre, nunca por su posición.
@@ -164,6 +213,11 @@ export const COLUMNAS = {
   'Preguntas': ['Pantalla', 'Nº', 'Enunciado', 'Opción A', 'Opción B', 'Opción C',
     'Opción D', 'Correcta', 'Explicación'],
 };
+
+// Columnas de Pantallas que solo usan algunos tipos (Vídeo y Resumen del capítulo).
+// Si faltan en la hoja, solo es un error cuando el curso tiene una pantalla de un
+// tipo que las necesita de verdad (Archivo en Vídeo). Las hojas antiguas siguen valiendo.
+export const COLUMNAS_PANTALLAS_OPCIONALES = ['Archivo', 'Subtítulos', 'Transcripción'];
 
 // Columnas de Elementos que solo necesitan algunos tipos. Si faltan en la hoja,
 // solo es un error cuando el curso tiene una pantalla de un tipo que las usa.

@@ -1,0 +1,26 @@
+/* Plantilla: Separador de capítulo (adaptable)
+   Escritorio: panel principal a la izquierda y, a la derecha, imagen y lista de pantallas.
+   Pantallas estrechas: imagen arriba, después el panel principal y la lista debajo. */
+.separador-principal{flex:7 1 0;padding:var(--relleno);display:flex;flex-direction:column;gap:clamp(1rem,.7rem + 1vw,1.5rem)}
+.separador-cabeza{display:flex;align-items:center;gap:clamp(.75rem,.5rem + 1vw,1.25rem)}
+.separador-cifra{font-size:clamp(3.5rem,2.5rem + 4.5vw,6rem);font-weight:var(--peso-titulo);line-height:.9;color:var(--color-acento)}
+.separador-datos{display:flex;flex-direction:column;gap:.15rem}
+.separador-principal .antetitulo{color:var(--color-claro)}
+.separador-meta{font-size:var(--texto-pequeno);color:var(--color-texto-suave-inv)}
+.separador-principal h2{font-size:var(--titulo-pantalla);max-width:20ch}
+.separador-principal .entradilla{max-width:36rem;font-size:var(--texto-grande)}
+.separador-hueco{flex:1;min-height:.75rem}
+.separador-lateral{flex:5 1 0;display:flex;flex-direction:column;gap:var(--hueco)}
+.separador-imagen{flex:1 1 12rem;min-height:12rem}
+.separador-lista{flex:none;padding:clamp(1.25rem,1rem + 1vw,1.75rem) clamp(1.25rem,1rem + 1.4vw,2rem);background:var(--color-sombra);color:var(--color-blanco);border:1.5px solid color-mix(in srgb,var(--color-blanco) 20%,transparent);display:flex;flex-direction:column;gap:.9rem}
+.separador-lista .antetitulo{color:var(--color-gris);margin:0;font-size:var(--texto-pequeno)}
+.separador-lista ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.65rem}
+.separador-lista li{display:flex;align-items:center;gap:.9rem}
+.separador-n{flex:none;width:2rem;height:2rem;border-radius:calc(var(--radio-boton) - 2px);display:grid;place-items:center;background:color-mix(in srgb,var(--color-blanco) 14%,transparent);color:var(--color-acento);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
+@media (max-width:56em){
+  .separador-lateral{display:contents}
+  .separador-imagen{order:-1;flex:none;min-height:0;height:clamp(9rem,30vw,15rem)}
+  .separador-principal{flex:none}
+  .separador-lista{order:2}
+  .separador-principal h2{max-width:none}
+}

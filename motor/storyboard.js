@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CAMPOS_CURSO } from './reglas.js';
+import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -113,6 +114,8 @@ export async function cargarCurso(idCurso) {
   const rutaHoja = path.join(carpetaCurso, 'storyboard.xlsx');
   const carpetaImg = path.join(carpetaCurso, 'img');
   const rutaImgVisible = `cursos/${idCurso}/img`;
+  const carpetaMedia = path.join(carpetaCurso, 'media');
+  const rutaMediaVisible = `cursos/${idCurso}/media`;
 
   if (!fs.existsSync(rutaHoja)) {
     informe.error(`No encuentro el archivo cursos/${idCurso}/storyboard.xlsx. Revisa el nombre de la carpeta y del archivo.`);
@@ -131,6 +134,27 @@ export async function cargarCurso(idCurso) {
     } else {
       informe.error(`${donde}: falta la imagen «${archivo}» en ${rutaImgVisible}.`);
     }
+  }
+
+  // Archivos de la carpeta media del curso (vídeos, subtítulos y descargas).
+  const archivosMedia = fs.existsSync(carpetaMedia) ? fs.readdirSync(carpetaMedia) : [];
+
+  // Comprueba que el archivo tiene una extensión válida y está en media/.
+  // Devuelve true si todo está bien.
+  function comprobarMedia(archivo, donde, extensiones, quees) {
+    const extension = path.extname(archivo).slice(1).toLowerCase();
+    if (extensiones && !extensiones.includes(extension)) {
+      informe.error(`${donde}: «${archivo}» no sirve como ${quees}. Usa un archivo ${extensiones.map((e) => `.${e}`).join(', ')}.`);
+      return false;
+    }
+    if (archivosMedia.includes(archivo)) return true;
+    const parecida = archivosMedia.find((f) => f.toLowerCase() === archivo.toLowerCase());
+    if (parecida) {
+      informe.error(`${donde}: el archivo se llama «${parecida}» en la carpeta, no «${archivo}». Las mayúsculas y minúsculas cuentan.`);
+    } else {
+      informe.error(`${donde}: falta el archivo «${archivo}» en ${rutaMediaVisible}.`);
+    }
+    return false;
   }
 
   function avisarSinAlt(archivo, alt, donde) {
@@ -226,7 +250,20 @@ export async function cargarCurso(idCurso) {
   // ---------- Pantallas ----------
   const pantallas = [];
   const pantallasPorId = new Map();
-  for (const f of hojas['Pantallas'].filas) {
+  const hojaPantallas = hojas['Pantallas'];
+
+  // Columnas que solo usan algunos tipos (Archivo, Subtítulos, Transcripción).
+  const tiposEnHoja = new Set(hojaPantallas.filas.map((f) => f.celda('Tipo')));
+  for (const columna of COLUMNAS_PANTALLAS_OPCIONALES) {
+    if (hojaPantallas.tiene(columna)) continue;
+    const quien = [...tiposEnHoja].filter((t) => TIPOS[t] && TIPOS[t].pantalla && columna === 'Archivo'
+      && TIPOS[t].pantalla.archivo && TIPOS[t].pantalla.archivo.obligatorio);
+    if (quien.length) {
+      informe.error(`Pantallas, fila 1: falta la columna «${columna}», que necesita${quien.length > 1 ? 'n' : ''} ${quien.map((t) => `«${t}»`).join(', ')}. Revisa que el título esté escrito exactamente así.`);
+    }
+  }
+
+  for (const f of hojaPantallas.filas) {
     const id = f.celda('ID');
     const tipo = f.celda('Tipo');
     const modulo = f.celda('Módulo');
@@ -283,7 +320,44 @@ export async function cargarCurso(idCurso) {
     }
 
     avisarLongitud(titulo, reglasPantalla.titulo, f.donde('Título'));
+    avisarLongitud(f.celda('Antetítulo'), reglasPantalla.antetitulo, f.donde('Antetítulo'));
     avisarLongitud(f.celda('Texto'), reglasPantalla.texto, f.donde('Texto'));
+
+    // Archivo (Vídeo: el vídeo; Resumen del capítulo: la descarga), Subtítulos y Transcripción.
+    const dondeFila = `Pantallas, fila ${f.numero}`;
+    const celdaOpcional = (columna) => (hojaPantallas.tiene(columna) ? f.celda(columna) : '');
+    const reglaArchivo = reglasPantalla.archivo;
+    let archivo = '';
+    let frasesSubtitulos = null;
+    let transcripcion = '';
+    if (reglaArchivo) {
+      const nombre = celdaOpcional('Archivo');
+      if (!nombre) {
+        if (reglaArchivo.obligatorio && hojaPantallas.tiene('Archivo')) {
+          informe.error(`${f.donde('Archivo')}: falta el archivo de ${reglaArchivo.nombre}. En ${tipo} es obligatorio: escribe su nombre con la extensión, tal como está en ${rutaMediaVisible}.`);
+        }
+      } else if (comprobarMedia(nombre, f.donde('Archivo'), reglaArchivo.extensiones, reglaArchivo.nombre)) {
+        archivo = nombre;
+      }
+    } else if (celdaOpcional('Archivo')) {
+      informe.aviso(`${f.donde('Archivo')}: el tipo «${tipo}» no usa archivo. Se ignorará.`);
+    }
+    if (reglasPantalla.subtitulos) {
+      const nombre = celdaOpcional('Subtítulos');
+      if (!nombre) {
+        informe.aviso(`${dondeFila}: la pantalla ${id} no tiene subtítulos. Añade un archivo .vtt en la columna Subtítulos para que el vídeo sea accesible.`);
+      } else if (comprobarMedia(nombre, f.donde('Subtítulos'), ['vtt'], 'subtítulos')) {
+        const { frases, problemas } = leerVtt(fs.readFileSync(path.join(carpetaMedia, nombre), 'utf8'));
+        problemas.forEach((m) => informe.error(`${f.donde('Subtítulos')}: en «${nombre}», ${m}.`));
+        if (frases.length) frasesSubtitulos = frases;
+      }
+    }
+    if (reglasPantalla.transcripcion) {
+      transcripcion = celdaOpcional('Transcripción');
+      if (!transcripcion && !frasesSubtitulos) {
+        informe.aviso(`${dondeFila}: la pantalla ${id} no tiene transcripción. Escríbela en la columna Transcripción o añade subtítulos.`);
+      }
+    }
 
     const pantalla = {
       id,
@@ -297,6 +371,9 @@ export async function cargarCurso(idCurso) {
       locucion: f.celda('Locución'),
       estado,
     };
+    if (archivo) pantalla.archivo = archivo;
+    if (frasesSubtitulos) pantalla.subtitulos = frasesSubtitulos;
+    if (transcripcion) pantalla.transcripcion = transcripcion;
     if (info && info.elementos) pantalla.elementos = [];
     if (info && info.preguntas) pantalla.preguntas = [];
 
@@ -463,7 +540,7 @@ export async function cargarCurso(idCurso) {
       }
       pregunta.correcta = bueno || escrita;
     } else {
-      // Test: de 2 a 4 opciones y una letra correcta.
+      // Test y Opción múltiple: de 2 a 4 opciones y la letra (o letras) correcta.
       for (const letra of LETRAS) {
         const opcion = f.celda(`Opción ${letra}`);
         if (opcion) {
@@ -474,15 +551,39 @@ export async function cargarCurso(idCurso) {
       if (pregunta.opciones.length < 2) {
         informe.error(`${f.donde('Opción A')}: la pregunta necesita al menos dos opciones.`);
       }
-      const correcta = escrita.toUpperCase();
-      if (!correcta) {
-        informe.error(`${f.donde('Correcta')}: falta la letra de la respuesta correcta.`);
-      } else if (!LETRAS.includes(correcta)) {
-        informe.error(`${f.donde('Correcta')}: «${escrita}» no es válida. Escribe una letra de la A a la D.`);
-      } else if (!pregunta.opciones.some((o) => o.letra === correcta)) {
-        informe.error(`${f.donde('Correcta')}: la respuesta correcta es la ${correcta}, pero la Opción ${correcta} está vacía.`);
+      if (reglas.forma === 'opcion-multiple') {
+        // Correcta lleva todas las letras correctas: «A, C», «A y C» o «AC».
+        const trozos = escrita.toUpperCase().replace(/\bY\b/g, ' ').split(/[^A-ZÑ]+/).filter(Boolean);
+        const letras = [...new Set(trozos.flatMap((t) => (t.length > 1 && [...t].every((c) => LETRAS.includes(c)) ? [...t] : [t])))];
+        if (!letras.length) {
+          informe.error(`${f.donde('Correcta')}: faltan las letras de las respuestas correctas. Escríbelas separadas por comas, por ejemplo «A, C».`);
+        }
+        for (const letra of letras) {
+          if (!LETRAS.includes(letra)) {
+            informe.error(`${f.donde('Correcta')}: «${letra}» no es válida. Escribe letras de la A a la D separadas por comas, por ejemplo «A, C».`);
+          } else if (!pregunta.opciones.some((o) => o.letra === letra)) {
+            informe.error(`${f.donde('Correcta')}: la respuesta correcta incluye la ${letra}, pero la Opción ${letra} está vacía.`);
+          }
+        }
+        const validas = letras.filter((l) => pregunta.opciones.some((o) => o.letra === l)).sort();
+        if (validas.length === 1 && pregunta.opciones.length > 1) {
+          informe.aviso(`${f.donde('Correcta')}: la pregunta solo tiene una respuesta correcta (${validas[0]}). En Opción múltiple lo normal es que haya varias; si siempre es una, usa el tipo Test.`);
+        } else if (validas.length > 1 && validas.length === pregunta.opciones.length) {
+          informe.aviso(`${f.donde('Correcta')}: todas las opciones son correctas. Quita alguna de la lista o cambia una opción.`);
+        }
+        pregunta.correctas = validas;
+        pregunta.correcta = validas.join(',');
+      } else {
+        const correcta = escrita.toUpperCase();
+        if (!correcta) {
+          informe.error(`${f.donde('Correcta')}: falta la letra de la respuesta correcta.`);
+        } else if (!LETRAS.includes(correcta)) {
+          informe.error(`${f.donde('Correcta')}: «${escrita}» no es válida. Escribe una letra de la A a la D.`);
+        } else if (!pregunta.opciones.some((o) => o.letra === correcta)) {
+          informe.error(`${f.donde('Correcta')}: la respuesta correcta es la ${correcta}, pero la Opción ${correcta} está vacía.`);
+        }
+        pregunta.correcta = correcta;
       }
-      pregunta.correcta = correcta;
     }
     pantalla.preguntas.push(pregunta);
   }
@@ -491,6 +592,21 @@ export async function cargarCurso(idCurso) {
   for (const { pantalla, fila } of pantallasPorId.values()) {
     const donde = `Pantallas, fila ${fila}`;
     const info = TIPOS[pantalla.tipo];
+    // Separador de capítulo: primera pantalla de su módulo. Resumen: la última.
+    if (pantalla.tipo === 'Separador de capítulo' || pantalla.tipo === 'Resumen del capítulo') {
+      const delModulo = pantallas.filter((p) => p.modulo === pantalla.modulo);
+      if (pantalla.tipo === 'Separador de capítulo') {
+        if (delModulo[0] !== pantalla) {
+          informe.aviso(`${donde}: el separador de capítulo ${pantalla.id} no es la primera pantalla de su módulo (${pantalla.modulo}). Colócalo el primero en la pestaña Pantallas.`);
+        }
+        const lista = delModulo.filter((p) => p.tipo !== 'Separador de capítulo' && p.tipo !== 'Resumen del capítulo');
+        if (!lista.length) {
+          informe.aviso(`${donde}: el módulo ${pantalla.modulo} no tiene más pantallas, así que la lista «En este capítulo» del separador ${pantalla.id} saldrá vacía.`);
+        }
+      } else if (delModulo[delModulo.length - 1] !== pantalla) {
+        informe.aviso(`${donde}: el resumen ${pantalla.id} no es la última pantalla de su módulo (${pantalla.modulo}). Colócalo el último en la pestaña Pantallas.`);
+      }
+    }
     if (pantalla.elementos) {
       pantalla.elementos.sort((a, b) => a.orden - b.orden);
       const n = pantalla.elementos.length;

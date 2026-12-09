@@ -1,0 +1,62 @@
+/* Plantilla: Vídeo (adaptable)
+   Portada: imagen a toda la caja con la tarjeta abajo a la izquierda.
+   Reproductor: vídeo, barra de posición y controles. Los controles se reparten en
+   varias filas cuando no caben, así nunca hace falta desplazarse en horizontal. */
+.video-portada{flex:1;display:flex;align-items:flex-end;padding:clamp(.75rem,.5rem + .6vw,1.25rem);min-height:clamp(22rem,60vh,40rem);background:var(--color-sombra)}
+.video-tarjeta{position:relative;width:min(30rem,100%);padding:clamp(1.25rem,1rem + 1.2vw,2rem);display:flex;flex-direction:column;gap:clamp(.75rem,.6rem + .5vw,1.1rem)}
+.video-tarjeta h2{font-size:clamp(1.625rem,1.2rem + 1.6vw,2.375rem)}
+.video-tarjeta .boton{margin-top:.25rem}
+
+.video-reproductor{flex:1;display:flex;flex-direction:column;background:var(--color-sombra);color:var(--color-blanco)}
+.video-pantalla{position:relative;flex:1;min-height:clamp(15rem,30vw,22rem);background:var(--color-sombra);overflow:hidden}
+.video-visor{position:absolute;inset:0}
+.video-pantalla .video-elemento{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.video-cabeza{position:absolute;left:clamp(.75rem,.5rem + 1vw,1.5rem);top:clamp(.75rem,.5rem + 1vw,1.25rem);right:clamp(.75rem,.5rem + 1vw,1.5rem);display:flex;align-items:center;gap:.75rem;width:fit-content;max-width:calc(100% - 1.5rem);padding:.4rem .8rem;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-sombra) 75%,transparent)}
+.video-etiqueta{flex:none;padding:.15rem .6rem;border-radius:calc(var(--radio-boton) - 4px);background:var(--color-claro);color:var(--color-oscuro);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
+.video-cabeza h2{font-size:var(--texto-grande);font-weight:var(--peso-destacado);line-height:1.2}
+.video-subtitulo{position:absolute;left:50%;bottom:clamp(1rem,.6rem + 1.5vw,2rem);transform:translateX(-50%);width:max-content;max-width:min(48rem,92%);margin:0;padding:.5rem 1rem;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-sombra) 88%,transparent);color:var(--color-blanco);font-size:var(--texto-grande);line-height:1.4;text-align:center}
+.video-error{position:absolute;inset:auto 1rem 1rem 1rem;margin:0;padding:.75rem 1rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);text-align:center}
+.video-transcripcion{position:absolute;top:0;right:0;bottom:0;width:min(26rem,100%);overflow:auto;padding:clamp(1rem,.8rem + 1vw,1.5rem);background:color-mix(in srgb,var(--color-sombra) 94%,transparent);display:flex;flex-direction:column;gap:.75rem;font-size:var(--texto)}
+.video-transcripcion h3{font-size:var(--texto-grande);font-weight:var(--peso-destacado);color:var(--color-gris)}
+.video-transcripcion p{color:var(--color-texto-suave-inv)}
+
+.video-controles{flex:none;padding:clamp(.75rem,.5rem + .6vw,1rem) clamp(.75rem,.5rem + 1vw,1.5rem) clamp(.75rem,.5rem + .8vw,1.25rem);display:flex;flex-direction:column;gap:.5rem;background:var(--color-sombra)}
+.video-barra{position:relative;height:.5rem;margin:.75rem 0 .5rem;border-radius:.25rem;background:color-mix(in srgb,var(--color-blanco) 22%,transparent)}
+.video-barra-visto,.video-barra-actual{position:absolute;left:0;top:0;bottom:0;border-radius:inherit}
+.video-barra-visto{width:var(--visto,0%);background:color-mix(in srgb,var(--color-blanco) 38%,transparent)}
+.video-barra-actual{width:var(--actual,0%);background:var(--color-acento)}
+.video-barra-umbral{position:absolute;top:-.25rem;width:2px;height:.75rem;margin-left:-1px;background:var(--color-gris)}
+.video-rango{position:absolute;left:0;top:-.75rem;width:100%;height:2rem;margin:0;padding:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.video-rango::-webkit-slider-runnable-track{height:2rem;background:transparent}
+.video-rango::-moz-range-track{height:2rem;background:transparent}
+.video-rango::-webkit-slider-thumb{-webkit-appearance:none;width:1.25rem;height:1.25rem;margin-top:.375rem;border:none;border-radius:50%;background:var(--color-blanco);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-acento) 55%,transparent)}
+.video-rango::-moz-range-thumb{width:1.25rem;height:1.25rem;border:none;border-radius:50%;background:var(--color-blanco);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-acento) 55%,transparent)}
+.video-rango:focus-visible{outline:2px solid var(--color-blanco);outline-offset:2px;border-radius:.25rem}
+
+.video-fila{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.video-btn{min-width:2.75rem;height:2.75rem;padding:0 .75rem;border:none;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-blanco) 14%,transparent);color:var(--color-blanco);display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-size:var(--texto-pequeno);font-weight:var(--peso-destacado);letter-spacing:.04em;transition:background .18s}
+.video-btn:hover{background:color-mix(in srgb,var(--color-blanco) 26%,transparent)}
+.video-btn[aria-pressed=true]{background:var(--color-acento);color:var(--color-oscuro)}
+.video-play{width:3.25rem;height:3.25rem;background:var(--color-acento);color:var(--color-oscuro)}
+.video-play:hover{background:var(--color-acento)}
+.video-tiempo{margin-left:.5rem;font-size:var(--texto-pequeno);font-variant-numeric:tabular-nums}
+.video-t-total{color:var(--color-gris)}
+.video-estado{flex:1 1 12rem;min-width:0;text-align:center;font-size:var(--texto-pequeno);color:var(--color-gris)}
+.video-reproductor:fullscreen{border-radius:0}
+.video-reproductor:fullscreen .video-pantalla{min-height:0}
+.video-reproductor:-webkit-full-screen{border-radius:0}
+
+@media (max-width:56em){
+  .video-reproductor{flex:none}
+  .video-pantalla{flex:none;min-height:0;overflow:visible}
+  .video-visor{position:relative;inset:auto;aspect-ratio:16/9;overflow:hidden}
+  .video-transcripcion{position:static;width:100%;max-height:14rem;background:color-mix(in srgb,var(--color-blanco) 8%,transparent)}
+  .video-reproductor:fullscreen{flex:1}
+  .video-reproductor:fullscreen .video-pantalla{flex:1;display:flex;flex-direction:column}
+  .video-reproductor:fullscreen .video-visor{flex:1;aspect-ratio:auto}
+  .video-estado{order:10;flex-basis:100%}
+}
+@media (max-width:30em){
+  .video-texto-btn{display:none}
+  .video-subtitulo{font-size:var(--texto)}
+}

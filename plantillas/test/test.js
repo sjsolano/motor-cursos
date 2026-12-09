@@ -103,10 +103,16 @@
   Motor.registrar('test', {
     completa(estado, p) { return respondidas(preparar(estado)) >= p.preguntas.length; },
 
+    // Cuenta para la nota del curso (el marco suma Test y Opción múltiple).
+    puntuacion(estado, p) {
+      const e = preparar(estado);
+      return { ...resultado(e, p), completa: respondidas(e) >= p.preguntas.length };
+    },
+
     html(p, ctx) {
       const e = preparar(ctx.estado);
       if (e.fase === 'inicio') return inicio(p);
-      if (e.fase === 'resultado') return Motor.plantilla('resultados').html(p, ctx, resultado(e, p));
+      if (e.fase === 'resultado') return Motor.plantilla('resultados').html(p, ctx, ctx.nota());
       return pregunta(p, e);
     },
 
@@ -131,12 +137,11 @@
       anteriorPregunta(b, ctx) { irA(ctx, { i: Math.max(0, ctx.estado.i - 1) }, '#enunciado'); },
 
       verResultado(b, ctx) {
-        const p = ctx.pantalla();
         irA(ctx, { fase: 'resultado' }, '#titulo-resultado');
-        const r = resultado(ctx.estado, p);
-        ctx.resultadoTest(r.total ? r.aciertos / r.total : 0); // nota y estado al LMS
+        ctx.resultadoTest(); // el marco suma todas las pantallas con nota y avisa al LMS
+        const r = ctx.nota();
         const pct = Motor.plantilla('resultados').porcentaje;
-        ctx.aviso(t('resumenResultado', { nota: pct(r.aciertos / r.total, ctx), minimo: pct(ctx.curso.notaMinima, ctx) }));
+        ctx.aviso(t('resumenResultado', { nota: pct(r.total ? r.aciertos / r.total : 0, ctx), minimo: pct(ctx.curso.notaMinima, ctx) }));
       },
 
       revisar(b, ctx) { irA(ctx, { fase: 'revision', i: 0 }, '#enunciado'); },
