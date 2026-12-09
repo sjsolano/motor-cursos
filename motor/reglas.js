@@ -40,7 +40,7 @@ export const TIPOS = {
   },
   'Separador de capítulo': {
     clave: 'separador-capitulo',
-    // Antetítulo = duración del capítulo (por ejemplo «15 minutos»).
+    // Antetítulo libre; si está vacío, la plantilla muestra «Capítulo X de Y».
     // El número de capítulo y la lista de pantallas salen solos del storyboard.
     pantalla: { titulo: 60, antetitulo: 30, texto: 200 },
   },
