@@ -345,7 +345,7 @@ export async function cargarCurso(idCurso) {
     if (reglasPantalla.subtitulos) {
       const nombre = celdaOpcional('Subtítulos');
       if (!nombre) {
-        informe.aviso(`${dondeFila}: la pantalla ${id} no tiene subtítulos. Añade un archivo .vtt en la columna Subtítulos para que el vídeo sea accesible.`);
+        informe.aviso(`${dondeFila}: la pantalla ${id} no tiene subtítulos. Añade un archivo .vtt en la columna Subtítulos para que el vídeo o el audio sea accesible.`);
       } else if (comprobarMedia(nombre, f.donde('Subtítulos'), ['vtt'], 'subtítulos')) {
         const { frases, problemas } = leerVtt(fs.readFileSync(path.join(carpetaMedia, nombre), 'utf8'));
         problemas.forEach((m) => informe.error(`${f.donde('Subtítulos')}: en «${nombre}», ${m}.`));
@@ -401,7 +401,7 @@ export async function cargarCurso(idCurso) {
     const donde = f.donde(columna);
     if (!valor) {
       if (regla.obligatoria) informe.error(`${donde}: falta «${columna}». En ${tipo} es obligatorio.`);
-      return regla.porcentaje ? null : '';
+      return regla.porcentaje || regla.tiempo ? null : '';
     }
     avisarLongitud(valor, regla.max, donde);
     if (regla.lista) {
@@ -420,6 +420,23 @@ export async function cargarCurso(idCurso) {
         return null;
       }
       return n;
+    }
+    if (regla.tiempo) {
+      // Minutos y segundos («3:40»); con horas, «1:03:40». Si Excel lo guarda como hora, «03:40» llega como 3 h 40 min.
+      const bruto = f.valor(columna);
+      let segundos = null;
+      if (bruto instanceof Date) {
+        const h = bruto.getUTCHours(); const m = bruto.getUTCMinutes(); const s = bruto.getUTCSeconds();
+        segundos = s === 0 ? h * 60 + m : h * 3600 + m * 60 + s;
+      } else {
+        const m = valor.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+        if (m) segundos = (m[1] ? +m[1] * 3600 : 0) + +m[2] * 60 + +m[3];
+      }
+      if (segundos === null) {
+        informe.error(`${donde}: «${valor}» no es un tiempo válido. Escríbelo con minutos y segundos, por ejemplo «3:40» (o «1:03:40» con horas).`);
+        return null;
+      }
+      return segundos;
     }
     if (regla.letra) {
       if (!/^[a-zñ]$/i.test(normalizar(valor))) {
@@ -534,6 +551,7 @@ export async function cargarCurso(idCurso) {
     };
     if ('Texto breve' in v) elemento.textoBreve = v['Texto breve'];
     if ('Dato' in v) elemento.dato = v['Dato'];
+    if (reglas.columnas['Dato'] && reglas.columnas['Dato'].tiempo) { elemento.segundos = v['Dato']; delete elemento.dato; }
     if ('Icono' in v) elemento.icono = v['Icono'];
     if ('Categoría' in v) elemento.categoria = v['Categoría'];
     if ('Posición X' in v) { elemento.x = v['Posición X']; elemento.y = v['Posición Y']; }
@@ -657,7 +675,9 @@ export async function cargarCurso(idCurso) {
       pantalla.elementos.sort((a, b) => a.orden - b.orden);
       const n = pantalla.elementos.length;
       const { min, max, exacto, nombre } = info.elementos;
-      if (n === 0) {
+      if (n === 0 && info.elementos.opcional) {
+        // Sin filas en Elementos: la pantalla funciona igual (p. ej. un podcast sin capítulos).
+      } else if (n === 0) {
         informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) no tiene ${nombre} en la pestaña Elementos.`);
       } else if (exacto && n !== exacto) {
         informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) tiene ${n} fila${n === 1 ? "" : "s"} en Elementos y necesita exactamente ${exacto}.`);
@@ -679,6 +699,14 @@ export async function cargarCurso(idCurso) {
         if (correctas !== 1) {
           informe.error(`${donde}: la pantalla ${pantalla.id} (${pantalla.tipo}) tiene ${correctas} decisiones con Categoría «Correcta» y necesita exactamente una.`);
         }
+      }
+      // Podcast: los capítulos deben ir en orden de tiempo, cada uno después del anterior.
+      if (info.elementos.columnas['Dato'] && info.elementos.columnas['Dato'].tiempo) {
+        pantalla.elementos.forEach((e, k) => {
+          if (k > 0 && e.segundos !== null && pantalla.elementos[k - 1].segundos !== null && e.segundos <= pantalla.elementos[k - 1].segundos) {
+            informe.error(`Elementos, fila ${e.fila}, columna Dato: el capítulo «${e.titulo}» empieza antes o a la vez que el anterior. Ordena los capítulos de menor a mayor tiempo.`);
+          }
+        });
       }
       // Rosco: cada letra una sola vez.
       if (pantalla.tipo === 'Rosco') {

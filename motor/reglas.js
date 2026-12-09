@@ -23,6 +23,7 @@ export const CATEGORIA_PREGUNTA = 'Pregunta';
 
 // Archivos de la carpeta media/ del curso (vídeos, subtítulos y descargas).
 export const EXTENSIONES_VIDEO = ['mp4', 'webm', 'm4v', 'ogv'];
+export const EXTENSIONES_AUDIO = ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'aac'];
 export const EXTENSIONES_SUBTITULOS = ['vtt'];
 export const EXTENSIONES_DESCARGA = ['pdf', 'docx', 'pptx', 'xlsx', 'zip'];
 
@@ -240,6 +241,36 @@ export const TIPOS = {
       titulo: 70, texto: 200,
       archivo: { obligatorio: true, extensiones: EXTENSIONES_VIDEO, nombre: 'el vídeo' },
       subtitulos: true, transcripcion: true,
+    },
+  },
+  'Podcast': {
+    clave: 'podcast',
+    pantalla: {
+      titulo: 70, texto: 200,
+      archivo: { obligatorio: true, extensiones: EXTENSIONES_AUDIO, nombre: 'el audio' },
+      subtitulos: true, transcripcion: true,
+    },
+    // Los capítulos son opcionales: cada fila es un punto del audio al que se salta.
+    elementos: {
+      nombre: 'capítulos', opcional: true, min: 2, max: 8,
+      columnas: {
+        'Título': { obligatoria: true, max: 40 },
+        'Dato': { obligatoria: true, tiempo: true },
+      },
+    },
+  },
+  'Tarjetas con pop-up': {
+    clave: 'tarjetas-popup',
+    pantalla: { titulo: 50, texto: 160 },
+    // Texto = el pop-up: la primera línea es la explicación y cada línea siguiente, un punto.
+    elementos: {
+      nombre: 'tarjetas', min: 2, max: 6,
+      columnas: {
+        'Icono': { obligatoria: false, lista: ICONOS },
+        'Título': { obligatoria: true, max: 30 },
+        'Texto breve': { obligatoria: true, max: 60 },
+        'Texto': { obligatoria: true, max: 400 },
+      },
     },
   },
   'Resumen del capítulo': {

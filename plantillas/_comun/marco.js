@@ -59,6 +59,9 @@
     saltar: '<path d="m5 5 7 7-7 7"/><path d="m13 5 7 7-7 7"/>',
     // Iconos del reproductor de vídeo y de las descargas
     descargar: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>',
+    adelante10: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    auriculares: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    mas: '<path d="M12 5v14"/><path d="M5 12h14"/>',
     play: '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',
     pausa: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
     atras10: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
