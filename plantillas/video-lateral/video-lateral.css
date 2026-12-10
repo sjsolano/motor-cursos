@@ -1,16 +1,23 @@
 /* Plantilla: Vídeo con imagen (adaptable)
-   Escritorio: título e imagen a la izquierda, reproductor a la derecha.
+   Escritorio: título e imagen a la izquierda, reproductor a la derecha. El reproductor
+   toma la forma del vídeo (16:9, sin bandas) y la columna lateral, su misma altura.
    Pantallas estrechas: título, vídeo e imagen, en ese orden. */
-.vl-lateral{flex:none;width:clamp(13rem,21vw,22rem);display:flex;flex-direction:column;gap:var(--hueco)}
-.vl-titulo{padding:var(--relleno) clamp(1rem,.6rem + 1vw,1.5rem);display:flex;flex-direction:column;gap:.5rem}
-.vl-titulo h2{font-size:var(--titulo-pantalla);line-height:1.15;overflow-wrap:anywhere}
-.vl-imagen{flex:1;min-height:10rem}
-.vl-zona .video-reproductor{flex:1;min-width:0}
+.vl-zona{--vl-lado:clamp(14rem,24vw,24rem);--vl-hueco:clamp(.75rem,.4rem + 1vw,1.5rem);flex:none;min-height:0;width:100%;margin-block:auto;justify-content:center;gap:var(--vl-hueco)}
+.vl-lateral{flex:none;width:var(--vl-lado);display:flex;flex-direction:column;gap:var(--vl-hueco)}
+.vl-titulo{padding:clamp(1.5rem,.9rem + 1.6vw,2.5rem) clamp(1.25rem,.7rem + 1.6vw,2.25rem);display:flex;flex-direction:column;gap:.9rem}
+.vl-titulo h2{font-size:var(--titulo-pantalla);line-height:1.2;overflow-wrap:break-word}
+.vl-imagen{flex:1 1 0;min-height:8rem}
+.vl-zona .video-reproductor{flex:none;align-self:flex-start;width:min(100% - var(--vl-lado) - var(--vl-hueco),(100dvh - var(--alto-cabecera) - var(--margen) - 8rem) * 16 / 9)}
+.vl-zona .video-pantalla{flex:none;min-height:0;aspect-ratio:16/9}
 .vl-zona .video-cabeza{display:none}
 .vl-zona .video-pantalla .video-elemento{object-fit:contain}
+.vl-zona .video-reproductor:fullscreen{width:100%;align-self:stretch}
+.vl-zona .video-reproductor:fullscreen .video-pantalla{flex:1;aspect-ratio:auto}
 @media (max-width:56em){
+  .vl-zona{margin-block:0}
   .vl-lateral{display:contents}
   .vl-imagen{order:3;flex:none;height:clamp(10rem,40vw,18rem)}
-  .vl-zona .video-reproductor{flex:none;order:2}
+  .vl-zona .video-reproductor{order:2;width:100%;align-self:stretch}
+  .vl-zona .video-pantalla{aspect-ratio:auto}
   .vl-titulo{order:1}
 }
