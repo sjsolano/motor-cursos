@@ -3,7 +3,7 @@
    Pantallas estrechas: título, vídeo e imagen, en ese orden. */
 .vl-lateral{flex:none;width:clamp(13rem,21vw,22rem);display:flex;flex-direction:column;gap:var(--hueco)}
 .vl-titulo{padding:var(--relleno) clamp(1rem,.6rem + 1vw,1.5rem);display:flex;flex-direction:column;gap:.5rem}
-.vl-titulo h2{font-size:clamp(1.375rem,1.1rem + .9vw,2rem);line-height:1.15;overflow-wrap:anywhere}
+.vl-titulo h2{font-size:var(--titulo-pantalla);line-height:1.15;overflow-wrap:anywhere}
 .vl-imagen{flex:1;min-height:10rem}
 .vl-zona .video-reproductor{flex:1;min-width:0}
 .vl-zona .video-cabeza{display:none}

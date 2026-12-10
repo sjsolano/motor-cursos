@@ -10,7 +10,7 @@ Motor.registrar('texto-imagen', {
     let html = '';
     let lista = [];
     const cerrar = () => {
-      if (lista.length) html += `<ul class="ti-puntos" role="list">${lista.map((q) => `<li><span class="ti-vineta" aria-hidden="true"></span><span>${esc(q)}</span></li>`).join('')}</ul>`;
+      if (lista.length) html += `<ul class="ti-puntos" role="list">${lista.map((q) => `<li data-aparece><span class="ti-vineta" aria-hidden="true"></span><span>${esc(q)}</span></li>`).join('')}</ul>`;
       lista = [];
     };
     lineas.forEach((l) => {

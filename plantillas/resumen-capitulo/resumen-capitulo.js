@@ -28,7 +28,7 @@
           </div>
         </div>
         <div class="resumen-ideas" data-escalonado>
-          ${p.elementos.map((x, i) => `<article class="caja claro resumen-idea">
+          ${p.elementos.map((x, i) => `<article data-aparece class="caja claro resumen-idea">
             <span class="resumen-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
             <h3>${esc(x.titulo)}</h3>
             ${parrafos(x.texto)}

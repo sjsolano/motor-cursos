@@ -3,7 +3,7 @@
    Pantallas estrechas: recuadro e imagen arriba y apartados debajo. */
 .acordeon-lateral{width:clamp(16rem,10rem + 12vw,24rem);flex:none;display:flex;flex-direction:column}
 .acordeon-intro{position:relative;border-radius:var(--radio-contenedor) var(--radio-contenedor) 0 0;padding:var(--relleno);display:flex;flex-direction:column;gap:.75rem}
-.acordeon-intro h2{font-size:clamp(1.75rem,1.3rem + 1.4vw,2.5rem)}
+.acordeon-intro h2{font-size:var(--titulo-pantalla)}
 .acordeon-derecha{flex-direction:row-reverse}
 .acordeon-lista{flex:1;padding:clamp(1.5rem,1rem + 2vw,3.25rem);display:flex;flex-direction:column;justify-content:center}
 .apartado{border-bottom:1px solid var(--color-separador)}

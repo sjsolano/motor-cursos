@@ -32,7 +32,7 @@
             ${p.elementos.map((x, i) => {
               const abierto = e.abierto === i;
               const visto = e.abiertos.includes(i);
-              return `<div class="apartado${abierto ? ' abierto' : ''}">
+              return `<div data-aparece="${esc(x.titulo)}" class="apartado${abierto ? ' abierto' : ''}">
                 <h3>
                   <button id="apartado-${i}" class="apartado-boton" aria-expanded="${abierto}" aria-controls="contenido-${i}" data-accion="apartado" data-i="${i}">
                     <span class="apartado-numero${visto ? ' visto' : ''}" aria-hidden="true">${visto && !abierto ? icono('ok', 18, 2) : i + 1}</span>

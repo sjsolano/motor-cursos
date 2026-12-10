@@ -11,7 +11,7 @@ Motor.registrar('texto-tarjetas', {
         <h2>${esc(p.titulo)}</h2>
         ${p.texto ? `<div class="tt-texto">${parrafos(p.texto)}</div>` : ''}
         <ul class="tt-tarjetas" role="list">
-          ${p.elementos.map((x) => `<li class="caja principal tt-tarjeta">
+          ${p.elementos.map((x) => `<li class="caja principal tt-tarjeta" data-aparece>
             ${x.icono ? `<span aria-hidden="true">${icono(x.icono, 34)}</span>` : ''}
             <h3>${esc(x.titulo)}</h3>
             ${parrafos(x.texto)}

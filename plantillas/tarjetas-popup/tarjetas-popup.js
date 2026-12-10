@@ -19,7 +19,7 @@
 
   function tarjeta(x, i, e, total) {
     const vista = e.vistas.includes(i);
-    return `<li><button id="tp-t-${i}" class="caja claro tp-tarjeta${vista ? ' vista' : ''}" data-accion="abrir" data-i="${i}" aria-haspopup="dialog"
+    return `<li data-aparece><button id="tp-t-${i}" class="caja claro tp-tarjeta${vista ? ' vista' : ''}" data-accion="abrir" data-i="${i}" aria-haspopup="dialog"
         aria-label="${esc(`${x.titulo}. ${x.textoBreve}${vista ? `. ${t('visto')}` : ''}`)}">
       ${vista ? `<span class="tp-visto" aria-hidden="true">${icono('ok', 14, 2.75)}${esc(t('visto'))}</span>` : ''}
       <span class="tp-icono" aria-hidden="true">${icono(x.icono || 'documento', 24, 2)}</span>

@@ -3,7 +3,7 @@
    Pantallas estrechas: panel arriba y tarjetas debajo (una columna en móvil). */
 .resumen-lateral{flex:0 0 clamp(18rem,12rem + 16vw,26rem);padding:clamp(1.5rem,1rem + 2vw,2.75rem);display:flex;flex-direction:column;gap:clamp(.9rem,.7rem + .8vw,1.25rem)}
 .resumen-etiqueta{align-self:flex-start;padding:.3rem .85rem;border-radius:calc(var(--radio-boton) - 2px);background:var(--color-claro);color:var(--color-oscuro);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
-.resumen-lateral h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.resumen-lateral h2{font-size:var(--titulo-pantalla)}
 .resumen-hueco{flex:1;min-height:.75rem}
 .resumen-botones{display:flex;flex-direction:column;gap:.75rem}
 .resumen-botones .boton{width:100%;text-decoration:none}

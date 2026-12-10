@@ -45,7 +45,7 @@
               ${p.elementos.map((f, i) => {
                 const activa = i === e.sel;
                 const vista = e.vistas.includes(i);
-                return `<li><button id="fase-${i}" class="fase${activa ? ' activa' : ''}${vista ? ' vista' : ''}" data-accion="fase" data-i="${i}" aria-pressed="${activa}" aria-controls="detalle-proceso">
+                return `<li data-aparece="${esc(f.titulo)}"><button id="fase-${i}" class="fase${activa ? ' activa' : ''}${vista ? ' vista' : ''}" data-accion="fase" data-i="${i}" aria-pressed="${activa}" aria-controls="detalle-proceso">
                   <span class="fase-numero" aria-hidden="true">${vista && !activa ? icono('ok', 22, 2) : i + 1}</span>
                   <span class="fase-textos">
                     <span class="fase-titulo"><span class="solo-lectores">${esc(t('faseN', { n: i + 1 }))}: </span>${esc(f.titulo)}</span>

@@ -5,7 +5,7 @@
    colocan en % sobre el lienzo. */
 .hotspots-lateral{flex:4 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--hueco)}
 .hotspots-intro{flex:1;padding:clamp(1.25rem,1rem + 1vw,1.875rem);display:flex;flex-direction:column;gap:.75rem}
-.hotspots-intro h2{font-size:clamp(1.625rem,1.25rem + 1.2vw,2.125rem)}
+.hotspots-intro h2{font-size:var(--titulo-pantalla)}
 .hotspots-lista{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
 .hotspots-fila{width:100%;display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:var(--radio-boton);border:1.5px solid color-mix(in srgb,var(--color-blanco) 30%,transparent);background:transparent;color:inherit;text-align:left;font:inherit;font-size:var(--texto-pequeno);cursor:pointer}
 .hotspots-fila:hover{background:color-mix(in srgb,var(--color-blanco) 12%,transparent)}

@@ -20,7 +20,7 @@ Motor.registrar('datos-clave', {
         ${p.imagen ? `<div class="caja datos-imagen">${imagen(p.imagen)}</div>` : ''}
       </div>
       <ul class="datos-lista" role="list" style="--datos:${columnas}" data-escalonado>
-        ${p.elementos.map((e, i) => `<li class="caja dato ${i % 2 ? 'claro' : 'principal'}">
+        ${p.elementos.map((e, i) => `<li class="caja dato ${i % 2 ? 'claro' : 'principal'}" data-aparece="${esc(e.titulo)}">
           <span class="dato-cifra">${esc(e.dato)}</span>
           <span class="dato-titulo">${esc(e.titulo)}</span>
           ${parrafos(e.texto, 'class="dato-texto"')}

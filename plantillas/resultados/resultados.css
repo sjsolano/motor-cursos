@@ -11,7 +11,7 @@
 .resultados-marca{position:absolute;top:-.4rem;width:2px;height:1.05rem;background:var(--color-oscuro)}
 .resultados-minimo{font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
 .resultados-hueco{flex:1;min-height:.75rem}
-.resultados h2{font-size:clamp(2rem,1.5rem + 1.6vw,2.75rem)}
+.resultados h2{font-size:var(--titulo-pantalla)}
 .resultados-botones{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
 .resultados-botones .boton{flex:1 1 12rem;color:var(--color-oscuro);border-color:var(--color-gris-oscuro)}
 .boton.lleno{background:var(--color-principal);border-color:var(--color-principal);color:var(--color-blanco)}

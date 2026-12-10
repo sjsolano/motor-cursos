@@ -6,7 +6,7 @@
 .flips-cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem}
 .flips-titulos{display:flex;flex-direction:column;gap:.5rem}
 .flips-titulos .antetitulo{color:var(--color-gris)}
-.flips-titulos h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.flips-titulos h2{font-size:var(--titulo-pantalla)}
 .flips-titulos .entradilla{color:var(--color-texto-suave-inv)}
 .flips .pista{color:var(--color-gris)}
 .flips-lista{flex:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--tarjetas),minmax(0,1fr));gap:clamp(.75rem,.5rem + .6vw,1rem)}

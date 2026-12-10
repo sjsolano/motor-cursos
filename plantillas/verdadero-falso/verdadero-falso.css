@@ -3,7 +3,7 @@
    explicación a la derecha. Pantallas estrechas: todo apilado. */
 .vf-lateral{width:clamp(18rem,12rem + 14vw,27rem);flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(.75rem,.5rem + .6vw,1.25rem)}
 .vf-recuadro{position:relative;padding:clamp(1.25rem,1rem + 1vw,1.75rem);display:flex;flex-direction:column;gap:.75rem}
-.vf-recuadro h2{font-size:clamp(1.625rem,1.25rem + 1.2vw,2.25rem)}
+.vf-recuadro h2{font-size:var(--titulo-pantalla)}
 .vf-recuadro .entradilla{color:var(--color-texto-suave-inv)}
 .vf-progreso{display:flex;gap:.375rem;margin-top:.375rem}
 .vf-progreso span{flex:1;height:3px;background:color-mix(in srgb,var(--color-blanco) 30%,transparent)}

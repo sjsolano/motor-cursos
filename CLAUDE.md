@@ -129,6 +129,11 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 - **Validación:** antes de generar, revisa la hoja y da los errores en español, indicando pestaña, fila y columna. Por ejemplo: «Pantallas, fila 5: falta la imagen "chip.jpg" en cursos/S-SDLC/img». Errores que bloquean: tipo desconocido, ID repetido, pantalla de Elementos o Preguntas que no existe, imagen que no está en la carpeta, test sin preguntas, letra correcta que no tiene opción, y las reglas propias de cada tipo marcadas como «error» en la tabla de tipos. Avisos que no bloquean: pantallas que no están Aprobadas, textos más largos que los límites de la pestaña Guía, imágenes sin texto alternativo.
 - Usa el prototipo de `referencia/` como modelo de diseño y comportamiento de cada pantalla. Copia su estilo, no su estructura: allí el contenido está dentro del código, y aquí debe venir de la hoja.
 
+## Títulos y apariciones
+
+- Todos los títulos de pantalla usan `--titulo-pantalla` (Portada usa `--titulo-portada` y el menú `--titulo-menu`). No pongas tamaños propios en una plantilla.
+- Las tarjetas y puntos que deben entrar uno a uno llevan `data-aparece` (con el texto que los nombra, si no es su `h3`). El marco los muestra escalonados y, si suena la locución, cuando el audio los menciona (calculado por la posición de la palabra en la columna Locución). Si el audio se pausa, se silencia o termina, se ve todo; con `prefers-reduced-motion` no hay animación.
+
 ## Diseño adaptable (responsive)
 
 **Todas las plantillas, las que existen y las nuevas, deben ser adaptables.** El curso funciona como una web, no como un lienzo fijo que se escala.

@@ -30,7 +30,7 @@
         <ul class="flips-lista" role="list" style="--tarjetas:${total}">
           ${p.elementos.map((c, i) => {
             const girada = e.giradas.includes(i);
-            return `<li><button id="tarjeta-${i}" class="tarjeta${girada ? ' girada' : ''}" data-accion="girar" data-i="${i}" aria-pressed="${girada}">
+            return `<li data-aparece="${esc(c.titulo)}"><button id="tarjeta-${i}" class="tarjeta${girada ? ' girada' : ''}" data-accion="girar" data-i="${i}" aria-pressed="${girada}">
               <span class="tarjeta-interior">
                 <span class="tarjeta-cara tarjeta-delante caja principal" ${girada ? 'aria-hidden="true"' : ''}>${nodos(16)}
                   <span class="tarjeta-icono" aria-hidden="true">${icono(c.icono, 28)}</span>

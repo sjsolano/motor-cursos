@@ -222,6 +222,9 @@
       locucion = new Audio();
       locucion.preload = 'auto';
       ['play', 'pause', 'ended', 'error'].forEach((ev) => locucion.addEventListener(ev, pintarLocucion));
+      locucion.addEventListener('timeupdate', avanzarApariciones);
+      // «pause» llega también al cambiar de audio: solo cuenta si sigue parado.
+      ['pause', 'ended', 'error'].forEach((ev) => locucion.addEventListener(ev, () => { if (locucion.paused) terminarApariciones(); }));
     }
     locucion.pause();
     if (src) {
@@ -235,7 +238,7 @@
     const activo = hayInteraccion || (navigator.userActivation && navigator.userActivation.hasBeenActive);
     if (src && !silencio && activo) {
       const p = locucion.play();
-      if (p && p.catch) p.catch(pintarLocucion);
+      if (p && p.catch) p.catch(() => { pintarLocucion(); terminarApariciones(); });
     }
   }
 
@@ -255,6 +258,74 @@
     if (silencio && locucion) locucion.pause();
     pintarLocucion();
   }
+
+  /* ---------- Apariciones ---------- */
+
+  // Las plantillas marcan con data-aparece las tarjetas y puntos. Al entrar en la
+  // pantalla aparecen uno tras otro; si suena la locución, cada uno aparece cuando
+  // el audio lo menciona (se calcula por la posición de la palabra en el texto).
+  // Si el audio se pausa, se silencia, termina o falla, se ve todo.
+  let apariciones = null;
+  const sinTildes = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  function mostrar(el) {
+    if (!el.classList.contains('por-aparecer')) return;
+    el.classList.remove('por-aparecer');
+    el.classList.add('aparece');
+    el.addEventListener('animationend', function fin(e) {
+      if (e.target === el) { el.classList.remove('aparece'); el.removeEventListener('animationend', fin); }
+    });
+  }
+
+  function terminarApariciones() {
+    if (!apariciones) return;
+    apariciones.pendientes.forEach((p) => mostrar(p.el));
+    apariciones = null;
+  }
+
+  // Momento de cada elemento, de 0 a 1 sobre la duración (null si la locución no menciona ninguno).
+  function momentos(els, texto) {
+    const guion = sinTildes(texto);
+    let desde = 0;
+    const encontrados = els.map((el) => {
+      const clave = el.dataset.aparece || (el.querySelector('h3') || el).textContent;
+      const palabras = sinTildes(clave).split(/[^a-z0-9]+/).filter((w) => w.length > 4);
+      for (const w of palabras) {
+        const k = guion.indexOf(w.slice(0, 7), desde);
+        if (k >= 0) { desde = k + 1; return k / guion.length; }
+      }
+      return null;
+    });
+    if (encontrados.every((m) => m === null)) return null;
+    let anterior = 0;
+    return encontrados.map((m) => { anterior = m === null ? anterior + 0.02 : m; return anterior; });
+  }
+
+  function programarApariciones(i) {
+    apariciones = null;
+    const els = [...escenario.querySelectorAll('[data-aparece]')];
+    if (!els.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const conAudio = audioDe(i) && locucion && !locucion.paused;
+    const cuando = conAudio ? momentos(els, PANTALLAS[i].locucion) : null;
+    if (!cuando) {
+      els.forEach((el, k) => { el.classList.add('aparece'); el.style.animationDelay = `${0.25 + k * 0.14}s`; });
+      return;
+    }
+    els.forEach((el) => el.classList.add('por-aparecer'));
+    apariciones = { pendientes: els.map((el, k) => ({ el, en: cuando[k] })) };
+  }
+
+  function avanzarApariciones() {
+    if (!apariciones || !Number.isFinite(locucion.duration)) return;
+    apariciones.pendientes = apariciones.pendientes.filter((p) => {
+      if (locucion.currentTime + 0.3 < p.en * locucion.duration) return true;
+      mostrar(p.el);
+      return false;
+    });
+  }
+
+  // Nada queda oculto para quien navega con teclado.
+  document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('.por-aparecer')) terminarApariciones(); });
 
   // Si empieza un vídeo o un podcast, la locución se calla.
   document.addEventListener('play', (e) => {
@@ -605,6 +676,7 @@
     S.actual = destino;
     dibujar();
     prepararLocucion(destino);
+    programarApariciones(destino);
     window.scrollTo(0, 0);
     // Animación de entrada
     escenario.classList.remove('entrada');

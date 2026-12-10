@@ -9,7 +9,7 @@
 .comparador-leyenda li.visto{color:var(--color-acento)}
 .comparador-titulos{display:flex;flex-direction:column;gap:.5rem}
 .comparador-titulos .antetitulo{color:var(--color-gris)}
-.comparador-titulos h2{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem)}
+.comparador-titulos h2{font-size:var(--titulo-pantalla)}
 .comparador-titulos .entradilla{color:var(--color-texto-suave-inv)}
 .comparador .pista{color:var(--color-gris)}
 .comparador-marco{flex:8 1 0;min-width:0;display:grid;min-height:clamp(16rem,40vh,30rem);user-select:none;-webkit-user-select:none}
