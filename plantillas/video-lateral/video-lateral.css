@@ -13,6 +13,12 @@
 .vl-zona .video-pantalla .video-elemento{object-fit:contain}
 .vl-zona .video-reproductor:fullscreen{width:100%;align-self:stretch}
 .vl-zona .video-reproductor:fullscreen .video-pantalla{flex:1;aspect-ratio:auto}
+/* Todos los botones en una línea. El mensaje de estado no se ve (el lector de pantalla sí lo lee). */
+.vl-zona .video-controles{container-type:inline-size}
+.vl-zona .video-estado{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vl-zona .video-tiempo{margin-right:auto;white-space:nowrap}
+@container (max-width:36rem){.vl-zona .video-texto-btn{display:none}}
+@container (max-width:26rem){.vl-zona .video-fila{gap:.25rem}.vl-zona .video-btn{min-width:2.5rem;padding:0 .4rem}.vl-zona .video-tiempo{display:none}.vl-zona .video-fila{justify-content:space-between}}
 @media (max-width:56em){
   .vl-zona{margin-block:0}
   .vl-lateral{display:contents}
