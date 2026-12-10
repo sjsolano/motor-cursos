@@ -58,7 +58,7 @@ motor-cursos/
 
 El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exactos. **Las columnas se leen siempre por su nombre, nunca por su posición**: el orden puede cambiar entre versiones de la hoja (por ejemplo, en Elementos, Imagen y Texto alternativo ya no son las últimas).
 
-**Curso** (columnas: Campo, Valor, Para qué sirve). Una fila por dato: ID del curso, Título, Cliente, Tema, Idioma, Nota mínima para aprobar, Título si aprueba, Texto si aprueba, Título si no aprueba, Texto si no aprueba y, opcional, Estilo de imagen (una frase que usa /imagenes: tipo de imagen, ambiente, colores, qué evitar).
+**Curso** (columnas: Campo, Valor, Para qué sirve). Una fila por dato: ID del curso, Título, Cliente, Tema, Idioma, Nota mínima para aprobar, Título si aprueba, Texto si aprueba, Título si no aprueba, Texto si no aprueba y, opcionales, Subtítulos al empezar («No» si los vídeos ya traen subtítulos incrustados; el botón CC sigue disponible) y Estilo de imagen (una frase que usa /imagenes: tipo de imagen, ambiente, colores, qué evitar).
 
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 

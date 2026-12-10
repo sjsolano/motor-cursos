@@ -354,6 +354,9 @@ export const CAMPOS_CURSO = [
   // Estilo de imagen: cómo deben ser las imágenes que busca o genera /imagenes.
   { campo: 'Estilo de imagen', clave: 'estiloImagen', obligatorio: false },
   { campo: 'Tema', clave: 'tema', obligatorio: true },
+  // «No» si los vídeos ya traen los subtítulos incrustados: los del reproductor
+  // empiezan apagados (el alumno puede encenderlos con CC). Vacío = «Sí».
+  { campo: 'Subtítulos al empezar', clave: 'subtitulosAlEmpezar', obligatorio: false },
   { campo: 'Idioma', clave: 'idioma', obligatorio: true },
   { campo: 'Nota mínima para aprobar', clave: 'notaMinima', obligatorio: true },
   { campo: 'Título si aprueba', clave: 'tituloAprueba', obligatorio: true },

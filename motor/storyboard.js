@@ -765,6 +765,7 @@ export async function cargarCurso(idCurso) {
       tema: curso.tema,
       idioma: curso.idioma,
       notaMinima: curso.notaMinima,
+      subtitulosAlEmpezar: !/^no$/i.test(String(curso.subtitulosAlEmpezar || '').trim()),
       resultados: {
         aprueba: { titulo: curso.tituloAprueba, texto: curso.textoAprueba },
         noAprueba: { titulo: curso.tituloSuspende, texto: curso.textoSuspende },

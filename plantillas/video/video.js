@@ -18,9 +18,14 @@
 
   function preparar(e) {
     if (!e.fase) {
-      Object.assign(e, { fase: 'portada', visto: false, maxVisto: 0, tiempo: 0, subtitulos: true, transcripcion: false, velocidad: 1, silenciado: false });
+      Object.assign(e, { fase: 'portada', visto: false, maxVisto: 0, tiempo: 0, subtitulos: null, transcripcion: false, velocidad: 1, silenciado: false });
     }
     return e;
+  }
+
+  // Mientras nadie pulse CC, los subtítulos salen como diga la hoja («Subtítulos al empezar»).
+  function subtitulosIniciales(e, curso) {
+    if (e.subtitulos == null) e.subtitulos = curso.subtitulosAlEmpezar !== false;
   }
 
   const origen = (p) => `media/${encodeURIComponent(p.archivo)}`;
@@ -71,6 +76,7 @@
   /* ---------- Fase 2: reproductor ---------- */
 
   function reproductor(p, ctx) {
+    subtitulosIniciales(ctx.estado, ctx.curso);
     const boton = (accion, contenido, atributos = '', clase = '') =>
       `<button class="video-btn${clase}" data-accion="${accion}" ${atributos}>${contenido}</button>`;
     return `<div class="caja video-reproductor" id="video-reproductor" role="group" aria-label="${esc(t('videoReproductor'))}">
@@ -98,7 +104,7 @@
             ${boton('silenciar', icono('volumen', 22, 2), `aria-label="${esc(t('silenciar'))}" aria-pressed="false"`)}
             <span class="video-tiempo" aria-hidden="true"><span id="video-t-actual">0:00</span><span class="video-t-total"> / <span id="video-t-total">0:00</span></span></span>
             <span class="video-estado" id="video-estado"></span>
-            ${p.subtitulos && p.subtitulos.length ? boton('subtitulos', 'CC', `aria-label="${esc(t('subtitulos'))}" aria-pressed="true"`) : ''}
+            ${p.subtitulos && p.subtitulos.length ? boton('subtitulos', 'CC', `aria-label="${esc(t('subtitulos'))}" aria-pressed="${ctx.estado.subtitulos !== false}"`) : ''}
             ${hayTranscripcion(p) ? boton('transcripcion', `${icono('transcripcion', 22, 2)}<span class="video-texto-btn">${esc(t('transcripcion'))}</span>`, `aria-label="${esc(t('transcripcion'))}" aria-pressed="false" aria-controls="video-transcripcion"`) : ''}
             ${boton('velocidad', '<span id="video-vel">1×</span>', `aria-label="${esc(t('velocidad'))}"`)}
             ${boton('pantallaCompleta', icono('pantalla', 22, 2), `aria-label="${esc(t('pantallaCompleta'))}"`)}
@@ -192,6 +198,7 @@
       limpiarAnterior = null;
       const p = ctx.pantalla();
       const e = preparar(ctx.estado);
+      subtitulosIniciales(e, ctx.curso);
       const v = video();
       if (!v) return;
 
