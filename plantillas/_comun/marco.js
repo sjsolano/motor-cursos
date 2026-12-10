@@ -383,17 +383,19 @@
     return `<div class="pantalla menu">
       <div class="menu-cabecera">
         <div><span class="antetitulo">${esc(t('menuDelCurso'))}</span><h1>${esc(DATOS.curso.titulo)}</h1></div>
-        <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}">${icono('x')}</button>
+        <div class="menu-botones">
+          ${MODULOS.length > COLUMNAS_MENU ? `<div class="menu-flechas">
+            <button class="cuadrado" data-accion="modulosAnteriores" aria-controls="menu-modulos" aria-label="${esc(t('modulosAnteriores'))}">${icono('l', 22, 1.8)}</button>
+            <button class="cuadrado" data-accion="modulosSiguientes" aria-controls="menu-modulos" aria-label="${esc(t('modulosSiguientes'))}">${icono('r', 22, 1.8)}</button>
+          </div>` : ''}
+          <button class="cuadrado" data-accion="cerrarMenu" aria-label="${esc(t('cerrarMenu'))}">${icono('x')}</button>
+        </div>
       </div>
       <div class="menu-barra">
         <div>
           <span class="antetitulo">${esc(t('contenido'))}</span>
           <p id="menu-contador" class="menu-contador">${esc(t('modulosCompletados', { n: MODULOS.filter((m, i) => moduloHecho(i)).length, total: MODULOS.length }))}</p>
         </div>
-        ${MODULOS.length > COLUMNAS_MENU ? `<div class="menu-flechas">
-          <button class="cuadrado" data-accion="modulosAnteriores" aria-controls="menu-modulos" aria-label="${esc(t('modulosAnteriores'))}">${icono('l', 22, 1.8)}</button>
-          <button class="cuadrado" data-accion="modulosSiguientes" aria-controls="menu-modulos" aria-label="${esc(t('modulosSiguientes'))}">${icono('r', 22, 1.8)}</button>
-        </div>` : ''}
       </div>
       <div id="menu-modulos" class="modulos${MODULOS.length > COLUMNAS_MENU ? ' carrusel' : ''}" data-escalonado style="--columnas:${Math.max(Math.min(MODULOS.length, COLUMNAS_MENU), 1)}" role="group" aria-label="${esc(t('contenido'))}">
         ${MODULOS.map((m, i) => {
