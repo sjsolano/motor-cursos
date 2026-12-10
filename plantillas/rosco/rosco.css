@@ -2,32 +2,35 @@
    Escritorio: el rosco a la izquierda y la pista con el campo a la derecha.
    Pantallas estrechas: el rosco arriba, más pequeño, y la pista debajo.
    Las letras se colocan en % alrededor del círculo, así el rosco escala entero. */
-.rosco{flex:1;display:flex;align-items:center;gap:clamp(1.5rem,1rem + 3vw,3.5rem);padding:clamp(1.25rem,.8rem + 2.5vw,3.5rem);background:var(--color-oscuro);border:1.5px solid color-mix(in srgb,var(--color-blanco) 20%,transparent);color:var(--color-blanco)}
+.rosco{flex:1;display:flex;align-items:center;gap:clamp(1.5rem,1rem + 3vw,3.5rem);padding:clamp(1.25rem,.8rem + 2.5vw,3.5rem);background:var(--color-blanco);color:var(--color-principal)}
+.rosco :focus-visible{outline-color:var(--color-principal)}
+.rosco .boton.blanco{background:var(--color-principal);border-color:var(--color-principal);color:var(--color-blanco)}
+.rosco .boton.blanco:hover{background:var(--color-oscuro);border-color:var(--color-oscuro)}
 .rosco-rueda{position:relative;flex:none;width:min(28rem,40vw,calc(100dvh - var(--alto-cabecera) - 2 * var(--margen) - 3rem));aspect-ratio:1}
 .rosco-letras{list-style:none;margin:0;padding:0}
-.rosco-letra{position:absolute;width:3.25rem;height:3.25rem;margin:-1.625rem 0 0 -1.625rem;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:var(--peso-destacado);border:1.5px solid color-mix(in srgb,var(--color-blanco) 55%,transparent);transition:background .3s,transform .3s}
-.rosco-letra.actual{background:var(--color-blanco);color:var(--color-oscuro);transform:scale(1.18)}
-.rosco-letra.ok{background:var(--color-acento);border-color:var(--color-acento);color:var(--color-oscuro)}
-.rosco-letra.ko{background:var(--color-gris-oscuro);border-color:var(--color-gris-oscuro);color:var(--color-claro);text-decoration:line-through}
+.rosco-letra{position:absolute;width:3.25rem;height:3.25rem;margin:-1.625rem 0 0 -1.625rem;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;font-weight:var(--peso-destacado);border:2px solid var(--color-principal);color:var(--color-principal);background:var(--color-blanco);transition:background .3s,transform .3s}
+.rosco-letra.actual{background:var(--color-principal);color:var(--color-blanco);transform:scale(1.18)}
+.rosco-letra.ok{background:var(--color-acento-oscuro);border-color:var(--color-acento-oscuro);color:var(--color-blanco)}
+.rosco-letra.ko{background:var(--color-gris-oscuro);border-color:var(--color-gris-oscuro);color:var(--color-blanco);text-decoration:line-through}
 .rosco-letra.skip{border-style:dashed}
 .rosco-letra.skip.actual{border-style:solid}
-.rosco-marcador{position:absolute;inset:25%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--color-texto-suave-inv);font-size:var(--texto-pequeno)}
-.rosco-aciertos{font-size:clamp(3rem,2rem + 3vw,5.25rem);font-weight:var(--peso-titulo);line-height:1;color:var(--color-blanco)}
+.rosco-marcador{position:absolute;inset:25%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--color-texto-suave);font-size:var(--texto-pequeno)}
+.rosco-aciertos{font-size:clamp(3rem,2rem + 3vw,5.25rem);font-weight:var(--peso-titulo);line-height:1;color:var(--color-principal)}
 .rosco-panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.125rem}
-.rosco-panel .antetitulo{color:var(--color-gris)}
-.rosco-titulo{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);color:var(--color-texto-suave-inv)}
-.rosco .entradilla{color:var(--color-texto-suave-inv)}
-.rosco-titulo-final{font-size:var(--titulo-pantalla);color:var(--color-blanco)}
-.rosco-pista{font-size:clamp(1.5rem,1.2rem + 1vw,1.875rem);font-weight:var(--peso-titulo);color:var(--color-gris)}
-.rosco-pista-letra{font-size:1.45em;color:var(--color-blanco)}
+.rosco-panel .antetitulo{color:var(--color-gris-oscuro)}
+.rosco-titulo{font-size:clamp(1.25rem,1.1rem + .5vw,1.5rem);color:var(--color-texto-suave)}
+.rosco .entradilla{color:var(--color-texto-suave)}
+.rosco-titulo-final{font-size:var(--titulo-pantalla);color:var(--color-principal)}
+.rosco-pista{font-size:clamp(1.5rem,1.2rem + 1vw,1.875rem);font-weight:var(--peso-titulo);color:var(--color-gris-oscuro)}
+.rosco-pista-letra{font-size:1.45em;color:var(--color-principal)}
 .rosco-definicion{font-size:var(--texto-grande);line-height:1.4;min-height:4.2em}
 .rosco-formulario{display:flex;gap:.6rem}
-.rosco-campo{flex:1;min-width:0;min-height:3.25rem;border-radius:var(--radio-boton);border:1.5px solid var(--color-blanco);background:color-mix(in srgb,var(--color-blanco) 6%,transparent);color:var(--color-blanco);font:inherit;font-size:var(--texto-grande);padding:0 1.125rem}
-.rosco-campo::placeholder{color:var(--color-gris)}
-.rosco-campo:focus-visible{outline:3px solid var(--color-blanco);outline-offset:3px}
+.rosco-campo{flex:1;min-width:0;min-height:3.25rem;border-radius:var(--radio-boton);border:1.5px solid var(--color-principal);background:var(--color-blanco);color:var(--color-oscuro);font:inherit;font-size:var(--texto-grande);padding:0 1.125rem}
+.rosco-campo::placeholder{color:var(--color-gris-oscuro)}
+.rosco-campo:focus-visible{outline:3px solid var(--color-principal);outline-offset:3px}
 .rosco-pasar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
-.rosco-nota{font-size:var(--texto-pequeno);color:var(--color-gris)}
-.rosco-retro{display:flex;align-items:center;gap:.9rem;padding:.875rem 1.125rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);font-size:var(--texto);animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
+.rosco-nota{font-size:var(--texto-pequeno);color:var(--color-gris-oscuro)}
+.rosco-retro{display:flex;align-items:center;gap:.9rem;padding:.875rem 1.125rem;border-radius:var(--radio-boton);background:var(--color-claro);color:var(--color-oscuro);font-size:var(--texto);animation:emerger .4s cubic-bezier(.2,.7,.2,1) both}
 .rosco-retro .retro-icono{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--color-acento-oscuro);color:var(--color-blanco)}
 .rosco-retro.mal .retro-icono{background:var(--color-gris-oscuro)}
 @media (max-width:56em){

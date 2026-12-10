@@ -56,6 +56,8 @@
     const corregida = revision || e.corregida;
     const marcadas = corregida ? (e.respuestas[e.i] || []) : e.sel;
     const ultima = e.i === total - 1;
+    // Con una sola correcta: bolitas (elegir una). Con varias: cuadritos (marcar todas).
+    const unica = q.correctas.length === 1;
 
     const opciones = q.opciones.map((o) => {
       const marcada = marcadas.includes(o.letra);
@@ -67,9 +69,9 @@
       if (corregida && marcada) notas.push(t('tuRespuesta'));
       if (ok) notas.push(t('respuestaCorrecta'));
       if (falta) notas.push(t('noMarcada'));
-      return `<label class="om-opcion${ok ? ' ok' : ''}${ko ? ' ko' : ''}${falta ? ' falta' : ''}">
-        <input type="checkbox" name="respuesta" value="${o.letra}" data-accion="respuesta"${marcada ? ' checked' : ''}${corregida ? ' disabled' : ''}>
-        <span class="om-casilla" aria-hidden="true">${icono('ok', 16, 2.75)}</span>
+      return `<label class="om-opcion${unica ? ' unica' : ''}${ok ? ' ok' : ''}${ko ? ' ko' : ''}${falta ? ' falta' : ''}">
+        <input type="${unica ? 'radio' : 'checkbox'}" name="respuesta" value="${o.letra}" data-accion="respuesta"${marcada ? ' checked' : ''}${corregida ? ' disabled' : ''}>
+        <span class="om-casilla" aria-hidden="true">${unica ? '' : icono('ok', 16, 2.75)}</span>
         <span class="om-letra" aria-hidden="true">${o.letra}</span>
         <span class="om-texto">${esc(o.texto)}${notas.length ? `<span class="solo-lectores"> (${esc(notas.join(', '))})</span>` : ''}</span>
         ${ok || ko ? `<span class="om-marca" aria-hidden="true">${icono(ok ? 'ok' : 'x', 18, 2)}</span>` : ''}
@@ -81,7 +83,9 @@
       const bien = acertada(q, e.respuestas[e.i]);
       retro = `<div id="retro" class="om-retro ${bien ? 'bien' : 'mal'}" tabindex="-1">
         <span class="om-retro-icono" aria-hidden="true">${icono(bien ? 'ok' : 'x', 20, 2)}</span>
-        <div><p class="om-retro-titulo">${esc(bien ? t('omCorrecto') : t('omIncorrecto', { letras: q.correctas.join(', ') }))}</p>
+        <div><p class="om-retro-titulo">${esc(unica
+          ? (bien ? t('correcto') : t('incorrecto', { letra: q.correctas[0] }))
+          : (bien ? t('omCorrecto') : t('omIncorrecto', { letras: q.correctas.join(', ') })))}</p>
         ${q.explicacion ? parrafos(q.explicacion) : ''}</div>
       </div>`;
     }
@@ -93,7 +97,7 @@
     } else if (corregida) {
       pie = avanzar;
     } else {
-      pie = `<span id="om-contador" class="om-contador" role="status">${esc(textoMarcadas(e.sel.length))}</span>
+      pie = `<span id="om-contador" class="om-contador" role="status">${unica ? '' : esc(textoMarcadas(e.sel.length))}</span>
         <button class="boton blanco" data-accion="comprobar" aria-disabled="${e.sel.length ? 'false' : 'true'}">${esc(t('comprobar'))}</button>`;
     }
 
@@ -102,7 +106,7 @@
       ${lateral(p, `
         <span class="antetitulo">${esc(contador)}</span>
         <h2 id="enunciado">${esc(q.enunciado)}</h2>
-        <p class="om-pista">${icono('casilla', 20, 1.6)}<span>${esc(t(corregida ? 'revisaRespuesta' : 'variasCorrectas'))}</span></p>`)}
+        <p class="om-pista">${unica ? '<span class="om-pista-bolita" aria-hidden="true"></span>' : icono('casilla', 20, 1.6)}<span>${esc(t(corregida ? 'revisaRespuesta' : unica ? 'unaCorrecta' : 'variasCorrectas'))}</span></p>`)}
       <div class="om-respuestas">
         <fieldset class="om-opciones" aria-labelledby="enunciado">${opciones}</fieldset>
         ${retro}
@@ -139,11 +143,11 @@
       respuesta(b, ctx) {
         // Se anota la casilla sin redibujar, para no perder el foco.
         const e = ctx.estado;
-        e.sel = (e.sel || []).filter((l) => l !== b.value);
+        e.sel = b.type === 'radio' ? [] : (e.sel || []).filter((l) => l !== b.value);
         if (b.checked) e.sel.push(b.value);
         e.sel.sort();
         const c = document.getElementById('om-contador');
-        if (c) c.textContent = textoMarcadas(e.sel.length);
+        if (c && b.type !== 'radio') c.textContent = textoMarcadas(e.sel.length);
         const boton = document.querySelector('[data-accion=comprobar]');
         if (boton) boton.setAttribute('aria-disabled', e.sel.length ? 'false' : 'true');
       },

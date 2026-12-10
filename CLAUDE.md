@@ -80,7 +80,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 
 **Preguntas**: Pantalla, Nº, Enunciado, Opción A, Opción B, Opción C, Opción D, Correcta, Explicación. La usan tres tipos:
 - **Test**: de 2 a 4 opciones; Correcta es una letra de la A a la D.
-- **Opción múltiple**: igual que Test, pero Correcta admite varias letras separadas por comas («A, C»). Se acierta marcando todas las correctas y ninguna más.
+- **Opción múltiple**: igual que Test, pero Correcta admite varias letras separadas por comas («A, C»). Se acierta marcando todas las correctas y ninguna más. Con una sola letra se muestra como respuesta única (bolitas); con varias, casillas cuadradas.
 - **Verdadero o falso**: Enunciado es la afirmación, las opciones se dejan vacías y Correcta es «Verdadero» o «Falso».
 
 **Guía**: instrucciones para quien rellena la hoja. El motor la ignora, pero sus reglas están copiadas en `motor/reglas.js`.

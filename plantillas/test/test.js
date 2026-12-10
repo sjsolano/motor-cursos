@@ -54,6 +54,7 @@
       if (ok) marcas.push(t('respuestaCorrecta'));
       return `<label class="opcion${ok ? ' ok' : ''}${ko ? ' ko' : ''}">
         <input type="radio" name="respuesta" value="${o.letra}" data-accion="respuesta"${o.letra === elegida ? ' checked' : ''}${corregida ? ' disabled' : ''}>
+        <span class="opcion-bolita" aria-hidden="true"></span>
         <span class="opcion-letra">${o.letra}</span>
         <span class="opcion-texto">${esc(o.texto)}${marcas.length ? `<span class="solo-lectores"> (${esc(marcas.join(', '))})</span>` : ''}</span>
         ${ok || ko ? `<span class="opcion-marca" aria-hidden="true">${icono(ok ? 'ok' : 'x', 18, 2)}</span>` : ''}

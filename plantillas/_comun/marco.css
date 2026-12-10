@@ -143,7 +143,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .tarjeta-modulo .titulo{font-size:clamp(1.25rem,1.05rem + .6vw,1.5rem);line-height:1.15}
 .tarjeta-modulo .descripcion{font-size:var(--texto-pequeno);color:var(--color-texto-suave)}
 .tarjeta-modulo:disabled .numero,.tarjeta-modulo:disabled .descripcion{color:inherit}
-.modulos.carrusel{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--columnas) - 1) * var(--hueco)) / var(--columnas));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.modulos.carrusel{padding:6px;margin:-6px;scroll-padding:6px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--columnas) - 1) * var(--hueco)) / var(--columnas));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .modulos.carrusel::-webkit-scrollbar{display:none}
 .modulos.carrusel .tarjeta-modulo{scroll-snap-align:start}
 .tarjeta-modulo .abrir{margin-left:auto;width:2.25rem;height:2.25rem;border-radius:calc(var(--radio-boton) - 2px);background:var(--color-principal);color:var(--color-blanco);display:grid;place-items:center}
