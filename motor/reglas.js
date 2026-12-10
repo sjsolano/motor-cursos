@@ -12,7 +12,7 @@ export const LETRAS = ['A', 'B', 'C', 'D'];
 export const VERDADERO_FALSO = ['Verdadero', 'Falso'];
 
 // Iconos que se pueden elegir en Flip cards (desplegable de la columna Icono).
-export const ICONOS = ['escudo', 'llave', 'ojo', 'error', 'candado', 'documento', 'usuario', 'nube', 'alerta', 'engranaje'];
+export const ICONOS = ['escudo', 'llave', 'ojo', 'error', 'candado', 'documento', 'usuario', 'nube', 'alerta', 'engranaje', 'hoja', 'personas', 'tendencia'];
 
 // Categorías del Rosco.
 export const CATEGORIAS_ROSCO = ['Empieza por', 'Contiene'];
@@ -251,6 +251,27 @@ export const TIPOS = {
       titulo: 70, texto: 200,
       archivo: { obligatorio: true, extensiones: EXTENSIONES_VIDEO, nombre: 'el vídeo' },
       subtitulos: true, transcripcion: true,
+    },
+  },
+  'Vídeo con imagen': {
+    clave: 'video-lateral',
+    // Título e imagen a un lado y el reproductor al otro. El Texto no se muestra.
+    pantalla: {
+      titulo: 70,
+      archivo: { obligatorio: true, extensiones: EXTENSIONES_VIDEO, nombre: 'el vídeo' },
+      subtitulos: true, transcripcion: true,
+    },
+  },
+  'Texto con tarjetas': {
+    clave: 'texto-tarjetas',
+    pantalla: { titulo: 60, texto: 300, posicionImagen: true },
+    elementos: {
+      nombre: 'tarjetas', min: 2, max: 4,
+      columnas: {
+        'Icono': { obligatoria: false, lista: ICONOS },
+        'Título': { obligatoria: true, max: 25 },
+        'Texto': { obligatoria: true, max: 90 },
+      },
     },
   },
   'Podcast': {

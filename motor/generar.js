@@ -74,11 +74,11 @@ const logoBlanco = archivosTema.find((f) => /^logo-white\.(svg|png|jpe?g|webp)$/
 const clavesUsadas = [...new Set(datos.pantallas.map((p) => p.clave))];
 const existe = (nombre, ext) => fs.existsSync(rutaPlantilla(nombre, ext));
 // Algunas plantillas necesitan otra: el Test y la Opción múltiple muestran la pantalla de Resultados.
-const ACOMPANANTES = { test: ['resultados'], 'opcion-multiple': ['resultados'] };
+const ACOMPANANTES = { test: ['resultados'], 'opcion-multiple': ['resultados'], 'video-lateral': ['video'] };
 // La vista previa no incluye lms.js: así nunca envía datos a un LMS.
 const nombres = [...new Set([
   ...ARCHIVOS_FIJOS.filter((n) => !(VISTA_PREVIA && n === 'lms')),
-  ...clavesUsadas.filter((c) => existe(c, 'js')).flatMap((c) => [c, ...(ACOMPANANTES[c] || [])]),
+  ...clavesUsadas.filter((c) => existe(c, 'js')).flatMap((c) => [...(ACOMPANANTES[c] || []), c]),
 ])].filter((n) => existe(n, 'js'));
 const pendientes = clavesUsadas.filter((c) => !existe(c, 'js'));
 

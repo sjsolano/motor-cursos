@@ -27,6 +27,8 @@ import { resolverCurso, sincronizar } from './clientes.js';
 const TIPOS_CON_IMAGEN = {
   'Portada': { formato: '4:3', decorativa: true },
   'Texto con imagen': { formato: '4:3', decorativa: false },
+  'Texto con tarjetas': { formato: '3:4', decorativa: false },
+  'Vídeo con imagen': { formato: '3:4', decorativa: true },
   'Datos clave': { formato: '3:4', decorativa: false },
   'Acordeón': { formato: '4:3', decorativa: false },
   'Caso práctico': { formato: '4:3', decorativa: false },

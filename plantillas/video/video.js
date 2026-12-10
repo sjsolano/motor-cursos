@@ -73,8 +73,7 @@
   function reproductor(p, ctx) {
     const boton = (accion, contenido, atributos = '', clase = '') =>
       `<button class="video-btn${clase}" data-accion="${accion}" ${atributos}>${contenido}</button>`;
-    return `<div class="zona">
-      <div class="caja video-reproductor" id="video-reproductor" role="group" aria-label="${esc(t('videoReproductor'))}">
+    return `<div class="caja video-reproductor" id="video-reproductor" role="group" aria-label="${esc(t('videoReproductor'))}">
         <div class="video-pantalla">
           <div class="video-visor">
           <video class="video-elemento" src="${esc(origen(p))}"${p.imagen ? ` poster="img/${encodeURIComponent(p.imagen.archivo)}"` : ''} preload="metadata" playsinline></video>
@@ -105,8 +104,7 @@
             ${boton('pantallaCompleta', icono('pantalla', 22, 2), `aria-label="${esc(t('pantallaCompleta'))}"`)}
           </div>
         </div>
-      </div>
-    </div>`;
+      </div>`;
   }
 
   /* ---------- Poner al día lo que se ve (sin volver a dibujar la pantalla) ---------- */
@@ -182,8 +180,11 @@
     html(p, ctx) {
       const e = preparar(ctx.estado);
       if (!p.archivo) return `<div class="zona"><p class="video-error">${esc(t('videoError'))}</p></div>`;
-      return e.fase === 'portada' ? portada(p) : reproductor(p, ctx);
+      return e.fase === 'portada' ? portada(p) : `<div class="zona">${reproductor(p, ctx)}</div>`;
     },
+
+    // El reproductor solo, para las plantillas que lo colocan de otra forma (Vídeo con imagen).
+    reproductor,
 
     // Se llama justo después de dibujar la pantalla: aquí se conecta el reproductor.
     montar(ctx) {

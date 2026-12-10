@@ -27,7 +27,7 @@ La persona que usa este proyecto **no es desarrolladora**. Es diseñadora de e-l
 Dentro:
 
 - Leer el storyboard .xlsx y validarlo.
-- Veintitrés tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test o de la Opción múltiple.
+- Veinticinco tipos de pantalla (ver la tabla de «El storyboard»). La pantalla de Resultados se genera sola después del Test o de la Opción múltiple.
 - Menú de módulos, navegación con anterior y siguiente, barra de progreso y bloqueo de la flecha siguiente hasta completar la actividad.
 - Un tema: Indra.
 - Salida: una carpeta con el curso que se abre con doble clic en `index.html`.
@@ -63,7 +63,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 **Módulos**: ID, Título, Descripción, Imagen, Texto alternativo.
 
 **Pantallas**: ID, Módulo, Tipo, Título, Antetítulo, Texto, Imagen, Texto alternativo, Locución, Estado, Notas para el equipo y, opcionales, Archivo, Subtítulos, Transcripción y Posición de imagen (Izquierda o Derecha, solo en Texto con imagen y Acordeón).
-- Tipo es uno de los 23 tipos de la tabla de abajo.
+- Tipo es uno de los 25 tipos de la tabla de abajo.
 - **Archivo, Subtítulos y Transcripción** (opcionales, solo obligatorias si el curso usa Vídeo): Archivo es el nombre de un archivo de `cursos/<id>/media/` (el vídeo en Vídeo; el resumen para descargar, opcional, en Resumen del capítulo); Subtítulos es un .vtt de esa carpeta; Transcripción es el texto (si falta, se usa el de los subtítulos). El .vtt se lee al validar y va dentro de `js/datos.js`, porque los navegadores no cargan archivos .vtt sueltos al abrir `index.html` con doble clic.
 - Estado es uno de: Borrador, En revisión, Imagen propuesta, Aprobado. «Imagen propuesta» lo pone /imagenes en las pantallas a las que ha puesto imagen, para que alguien la revise y la pase a Aprobado.
 - Texto alternativo: «decorativa» marca una imagen decorativa a propósito (sale con `alt=""` y no se avisa). En Hotspots no vale.
@@ -73,7 +73,7 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 **Elementos**: Pantalla, Orden, Título, Texto, Texto breve, Dato, Icono, Categoría, Posición X, Posición Y, Imagen, Texto alternativo. Una fila por elemento (pestaña, apartado, fase, tarjeta, punto, tarea, palabra…). Pantalla es el ID de la pantalla a la que pertenece. Cada tipo usa solo algunas columnas:
 - **Texto breve**: texto corto bajo cada fase de Proceso.
 - **Dato**: la cifra en Datos clave, la etiqueta de cada lado en Comparador o la letra en Rosco.
-- **Icono**: en Flip cards. Lista permitida: escudo, llave, ojo, error, candado, documento, usuario, nube, alerta, engranaje.
+- **Icono**: en Flip cards. Lista permitida: escudo, llave, ojo, error, candado, documento, usuario, nube, alerta, engranaje, hoja, personas, tendencia.
 - **Categoría**: en Arrastrar, la zona correcta de la tarea (las zonas salen de las categorías, en el orden en que aparecen). En Rosco, «Empieza por» o «Contiene».
 - **Posición X y Posición Y**: en Hotspots, dónde va el punto, en % (0 a 100) desde la izquierda y desde arriba de la imagen.
 - Las columnas Texto breve, Dato, Icono, Categoría y Posición X/Y solo son obligatorias en la hoja si el curso usa un tipo que las necesita (así las hojas antiguas, como PRUEBA-ERRORES, siguen leyéndose).
@@ -112,11 +112,13 @@ El archivo tiene estas pestañas. Los nombres de pestañas y columnas son exacto
 | Completar frases | completar | Elementos: Texto con huecos `[palabra]` o `[menor\|mínimo]`, Texto breve (pista, opcional). Fila con Categoría «Banco» = banco de palabras (su Título: palabras de más separadas por comas). | 3 a 8 frases; frase sin hueco o corchete sin cerrar = error. Sin tildes ni mayúsculas. Frase 200, pista 60. |
 | Podcast | podcast | Pantallas: Imagen (portada, opcional), Archivo (audio, obligatorio), Subtítulos, Transcripción. Elementos (opcionales): Título (capítulo) y Dato (minuto de inicio, «3:40»). | Archivo con extensión de audio (.mp3, .m4a, .wav, .ogg, .aac; error). Capítulos en orden creciente de tiempo (error), 2 a 8, título 40. Título 70, Texto 200. Siguiente se desbloquea al escuchar el 90 % (se cuenta lo que suena, no los saltos). |
 | Tarjetas con pop-up | tarjetas-popup | Elementos: Icono (opcional), Título, Texto breve (la tarjeta), Texto (el pop-up: primera línea = explicación, resto = puntos), Imagen (opcional). | 2 a 6 tarjetas. Título 30, Texto breve 60, Texto 400. Siguiente se desbloquea al abrirlas todas. |
+| Vídeo con imagen | video-lateral | Pantallas: Imagen (columna lateral), Archivo (obligatorio), Subtítulos, Transcripción. | Como Vídeo, pero sin portada previa: título e imagen a la izquierda y el vídeo entero (sin recortes) a la derecha. El Texto no se muestra. Reutiliza `video` (lista `ACOMPANANTES`). Título 70. |
+| Texto con tarjetas | texto-tarjetas | Elementos: Icono (opcional), Título, Texto. Imagen y Posición de imagen en Pantallas. | 2 a 4 tarjetas informativas, no se pulsan. Título 60, Texto 300; tarjeta: título 25, texto 90. |
 | Resultados (automática) | resultados | No se añade en Pantallas: se genera después del Test. | Usa la nota mínima y los textos de Curso. La nota del curso suma todas las preguntas del Test y de la Opción múltiple. |
 
 Los números son caracteres máximos recomendados (aviso, no bloquea) salvo donde dice «error». Un número de elementos fuera del rango recomendado es un aviso; una pantalla sin elementos o preguntas es un error.
 
-**Al añadir un tipo de pantalla nuevo:** hay que ampliar el rango del desplegable de Tipo. En la hoja, la validación de datos de la columna Tipo (pestaña Pantallas) lee los nombres de la columna A de la pestaña Guía (`'Guía'!$A$2:$A$24`, 23 tipos). Si no se amplía el rango, el tipo nuevo no aparece en la lista. No se puede escribir la lista a mano: con tantos tipos pasa del límite de 255 caracteres de Excel.
+**Al añadir un tipo de pantalla nuevo:** hay que ampliar el rango del desplegable de Tipo. En la hoja, la validación de datos de la columna Tipo (pestaña Pantallas) lee los nombres de la columna A de la pestaña Guía (`'Guía'!$A$2:$A$26`, 25 tipos). Si no se amplía el rango, el tipo nuevo no aparece en la lista. No se puede escribir la lista a mano: con tantos tipos pasa del límite de 255 caracteres de Excel.
 
 ## Reglas del código
 
@@ -170,7 +172,7 @@ Los números son caracteres máximos recomendados (aviso, no bloquea) salvo dond
 
 Cómo está montado el curso generado:
 - `plantillas/_comun/marco.js` y `marco.css`: página adaptable, cabecera (con menú «Más opciones» en pantallas estrechas), menú de módulos, navegación, progreso y barra lateral. También ofrece `Motor.registrar()` para las plantillas.
-- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 23 tipos). Una plantilla puede definir `puntuacion(estado, pantalla)` (cuenta para la nota; el marco suma las de todas las pantallas) y `montar(ctx)` (se llama justo después de dibujar la pantalla; lo usa Vídeo para conectar el reproductor). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
+- `plantillas/<clave>/<clave>.js` y `<clave>.css`: una plantilla por tipo de pantalla (están hechos los 25 tipos). Una plantilla puede definir `puntuacion(estado, pantalla)` (cuenta para la nota; el marco suma las de todas las pantallas) y `montar(ctx)` (se llama justo después de dibujar la pantalla; lo usa Vídeo para conectar el reproductor). Si un tipo no tiene plantilla, se usa `pendiente/` (tarjeta provisional).
 - `plantillas/resultados/`: la pantalla de Resultados. No es un tipo del storyboard: la muestra el Test al terminar. El generador la incluye siempre que el curso tenga un Test (lista `ACOMPANANTES` de `motor/generar.js`).
 - Las pantallas con actividad bloquean Siguiente hasta completarla: ver todas las pestañas, fases o tarjetas, abrir todos los apartados o puntos, llegar a los dos extremos del Comparador, colocar bien todas las tareas de Arrastrar, responder todas las letras del Rosco y todas las afirmaciones o preguntas.
 - `plantillas/_comun/textos-interfaz.json`: todos los textos fijos de la interfaz, por idioma.
@@ -186,4 +188,4 @@ Comunicación con el LMS (SCORM):
 
 Los nombres de archivo se comparan en forma NFC (macOS guarda a veces «á» como «a» + tilde): así «3A El Cambio Climático.mp4» se encuentra aunque la hoja y el disco lo escriban distinto.
 
-Código del validador: `motor/reglas.js` (los 23 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
+Código del validador: `motor/reglas.js` (los 25 tipos con sus reglas, listas permitidas y límites de la Guía), `motor/storyboard.js` (lee y revisa la hoja y monta el objeto del curso) y `motor/validar.js` (el comando).
