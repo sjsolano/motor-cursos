@@ -103,6 +103,9 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .boton.blanco{background:var(--color-blanco);border-color:var(--color-blanco);color:var(--color-oscuro)}
 .boton:not(:disabled):hover{background:var(--color-oscuro);border-color:var(--color-oscuro);color:var(--color-blanco)}
 .esmerilado .boton:not(:disabled):hover,.principal .boton:not(:disabled):hover{background:var(--color-blanco);color:var(--color-oscuro);border-color:var(--color-blanco)}
+/* Los botones blancos no pierden el relleno al pasar el cursor: se oscurecen un poco. */
+.boton.blanco:not(:disabled):hover{background:var(--color-claro);border-color:var(--color-claro);color:var(--color-oscuro)}
+.claro .boton.blanco:not(:disabled):hover{background:var(--color-principal);border-color:var(--color-principal);color:var(--color-blanco)}
 .boton:disabled{opacity:.35;cursor:not-allowed}
 .boton:not(:disabled):active{transform:scale(.97)}
 .cuadrado{width:2.75rem;height:2.75rem;border-radius:var(--radio-boton);border:1.5px solid currentColor;background:transparent;display:grid;place-items:center;padding:0;flex:none}
