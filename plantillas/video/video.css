@@ -17,6 +17,9 @@
 .video-etiqueta{flex:none;padding:.15rem .6rem;border-radius:calc(var(--radio-boton) - 4px);background:var(--color-claro);color:var(--color-oscuro);font-size:var(--texto-pequeno);font-weight:var(--peso-destacado)}
 .video-cabeza h2{font-size:var(--texto-grande);font-weight:var(--peso-destacado);line-height:1.2}
 .video-subtitulo{position:absolute;left:50%;bottom:clamp(1rem,.6rem + 1.5vw,2rem);transform:translateX(-50%);width:max-content;max-width:min(48rem,92%);margin:0;padding:.5rem 1rem;border-radius:var(--radio-boton);background:color-mix(in srgb,var(--color-sombra) 88%,transparent);color:var(--color-blanco);font-size:var(--texto-grande);line-height:1.4;text-align:center}
+/* Vídeos con subtítulos incrustados abajo: los del reproductor (CC) van arriba para no taparlos */
+.video-subtitulo.arriba{bottom:auto;top:clamp(3.25rem,2.75rem + 2vw,4.75rem)}
+.vl-zona .video-subtitulo.arriba{top:clamp(.75rem,.5rem + 1vw,1.25rem)}
 .video-error{position:absolute;inset:auto 1rem 1rem 1rem;margin:0;padding:.75rem 1rem;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-oscuro);text-align:center}
 .video-transcripcion{position:absolute;top:0;right:0;bottom:0;width:min(26rem,100%);overflow:auto;padding:clamp(1rem,.8rem + 1vw,1.5rem);background:color-mix(in srgb,var(--color-sombra) 94%,transparent);display:flex;flex-direction:column;gap:.75rem;font-size:var(--texto)}
 .video-transcripcion h3{font-size:var(--texto-grande);font-weight:var(--peso-destacado);color:var(--color-gris)}

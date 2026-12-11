@@ -140,7 +140,7 @@
             <ol>${caps.map((c, i) => `<li><button class="pod-capitulo" data-accion="capitulo" data-i="${i}" aria-label="${esc(t('capituloDesde', { titulo: c.titulo, t: minutos(c.segundos) }))}">
               <span class="pod-cap-t" aria-hidden="true">${minutos(c.segundos)}</span><span class="pod-cap-n" aria-hidden="true">${esc(c.titulo)}</span></button></li>`).join('')}</ol>
           </section>` : ''}
-          ${hayTranscripcion(p) ? `<section class="pod-transcripcion" id="pod-transcripcion" aria-label="${esc(t('transcripcionDelPodcast'))}" hidden>
+          ${hayTranscripcion(p) ? `<section class="pod-transcripcion" id="pod-transcripcion" tabindex="0" aria-label="${esc(t('transcripcionDelPodcast'))}" hidden>
             <h3>${esc(t('transcripcionDelPodcast'))}</h3>${textoTranscripcion(p)}</section>` : ''}
         </div>
       </div>`;

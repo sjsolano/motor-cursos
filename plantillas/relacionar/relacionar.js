@@ -40,7 +40,7 @@
     const bloqueado = hecho(e, p);
     return `<button id="rel-${lado}-${i}" class="rel-item rel-${lado}${n ? ' unido' : ''}${elegido ? ' elegido' : ''}${ok ? ' bien' : ''}${mal ? ' mal' : ''}"
         data-accion="pulsar" data-lado="${lado}" data-i="${i}" aria-pressed="${n ? 'true' : String(!!elegido)}"
-        aria-label="${esc(`${texto}, ${estado}`)}"${bloqueado ? ' disabled' : ''}>
+        aria-label="${esc(`${n ? `${n} ` : ''}${texto}, ${estado}`)}"${bloqueado ? ' disabled' : ''}>
       <span class="rel-marca${n ? '' : ' vacia'}" aria-hidden="true">${n || (elegido ? '?' : '')}</span>
       <span class="rel-texto">${esc(texto)}</span>
     </button>`;

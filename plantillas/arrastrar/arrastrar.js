@@ -89,11 +89,11 @@
         </div>
         <div class="arrastrar-zonas">
           ${p.categorias.map((z, zi) => `<div class="caja principal destino" data-accion="colocar" data-z="${zi}">
-            <button class="destino-boton" data-accion="colocar" data-z="${zi}" aria-label="${esc(t('colocarEn', { zona: z }))}">
-              <span class="destino-numero" aria-hidden="true">${zi + 1}</span><span>${esc(z)}</span>
+            <button class="destino-boton" data-accion="colocar" data-z="${zi}" aria-label="${esc(`${zi + 1} ${z}, ${t('colocarAqui')}`)}">
+              <span class="destino-numero" aria-hidden="true">${zi + 1}</span> <span>${esc(z)}</span>
             </button>
             <ul class="destino-area" role="list" aria-label="${esc(z)}">
-              ${indices.filter((i) => e.lugar[i] === zi).map((i) => tarea(p, e, i)).join('') || `<li class="destino-vacio" aria-hidden="true">${esc(t('sueltaAqui'))}</li>`}
+              ${indices.filter((i) => e.lugar[i] === zi).map((i) => tarea(p, e, i)).join('') || `<li class="destino-vacio">${esc(t('sueltaAqui'))}</li>`}
             </ul>
           </div>`).join('')}
         </div>

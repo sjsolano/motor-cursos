@@ -404,7 +404,7 @@
           const recomendado = i === moduloRecomendado() && MODULOS.some((x, j) => moduloHecho(j));
           const estado = recomendado ? t('continuaAqui') : hecho ? t('moduloVisto') : abierto ? t('disponible') : t('bloqueado');
           const ic = hecho ? icono('ok', 16, 2) : abierto ? icono('ur', 16, 2) : icono('lock', 16, 2);
-          return `<button class="caja tarjeta-modulo${recomendado ? ' recomendado' : ''}" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'} aria-label="${esc(m.titulo)}: ${esc(estado)}">
+          return `<button class="caja tarjeta-modulo${recomendado ? ' recomendado' : ''}" data-accion="modulo" data-i="${i}" ${abierto ? '' : 'disabled'}>
             <span class="imagen">${m.imagen ? imagen({ archivo: m.imagen.archivo, alt: '' }) : ''}${recomendado ? `<span class="insignia-recomendado" aria-hidden="true">${esc(t('continuaAqui'))}</span>` : ''}</span>
             <span class="cuerpo"><span class="numero">${esc(t('modulo'))} ${String(i + 1).padStart(2, '0')}</span><span class="titulo">${esc(m.titulo)}</span>
             <span class="descripcion">${esc(m.descripcion)}</span><span class="estado">${ic}${esc(estado)}${abierto ? `<span class="abrir" aria-hidden="true">${icono('ur', 20, 2)}</span>` : ''}</span></span>

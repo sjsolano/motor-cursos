@@ -84,10 +84,10 @@
           <div class="video-visor">
           <video class="video-elemento" src="${esc(origen(p))}"${p.imagen ? ` poster="img/${encodeURIComponent(p.imagen.archivo)}"` : ''} preload="metadata" playsinline></video>
           <div class="video-cabeza"><span class="video-etiqueta">${esc(t('videoEtiqueta'))}</span><h2>${esc(p.titulo)}</h2></div>
-          <p class="video-subtitulo" id="video-subtitulo" aria-hidden="true" hidden></p>
+          <p class="video-subtitulo${ctx.curso.subtitulosAlEmpezar === false ? ' arriba' : ''}" id="video-subtitulo" aria-hidden="true" hidden></p>
           <p class="video-error" id="video-error" role="alert" hidden>${esc(t('videoError'))}</p>
           </div>
-          <section class="video-transcripcion" id="video-transcripcion" aria-label="${esc(t('transcripcionDelVideo'))}" hidden>
+          <section class="video-transcripcion" id="video-transcripcion" tabindex="0" aria-label="${esc(t('transcripcionDelVideo'))}" hidden>
             <h3>${esc(t('transcripcionDelVideo'))}</h3>
             ${textoTranscripcion(p)}
           </section>
@@ -104,7 +104,7 @@
             ${boton('silenciar', icono('volumen', 22, 2), `aria-label="${esc(t('silenciar'))}" aria-pressed="false"`)}
             <span class="video-tiempo" aria-hidden="true"><span id="video-t-actual">0:00</span><span class="video-t-total"> / <span id="video-t-total">0:00</span></span></span>
             <span class="video-estado" id="video-estado"></span>
-            ${p.subtitulos && p.subtitulos.length ? boton('subtitulos', 'CC', `aria-label="${esc(t('subtitulos'))}" aria-pressed="${ctx.estado.subtitulos !== false}"`) : ''}
+            ${p.subtitulos && p.subtitulos.length ? boton('subtitulos', 'CC', `aria-label="${esc(t('subtitulosCC'))}" aria-pressed="${ctx.estado.subtitulos !== false}"`) : ''}
             ${hayTranscripcion(p) ? boton('transcripcion', `${icono('transcripcion', 22, 2)}<span class="video-texto-btn">${esc(t('transcripcion'))}</span>`, `aria-label="${esc(t('transcripcion'))}" aria-pressed="false" aria-controls="video-transcripcion"`) : ''}
             ${boton('velocidad', '<span id="video-vel">1×</span>', `aria-label="${esc(t('velocidad'))}"`)}
             ${boton('pantallaCompleta', icono('pantalla', 22, 2), `aria-label="${esc(t('pantallaCompleta'))}"`)}
