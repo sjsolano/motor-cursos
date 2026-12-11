@@ -363,4 +363,30 @@ export const CAMPOS_CURSO = [
   { campo: 'Texto si aprueba', clave: 'textoAprueba', obligatorio: true },
   { campo: 'Título si no aprueba', clave: 'tituloSuspende', obligatorio: true },
   { campo: 'Texto si no aprueba', clave: 'textoSuspende', obligatorio: true },
+  // Ficha del curso (UNE 71362:2020). No bloquean, pero el validador avisa si faltan:
+  // van a los metadatos LOM del SCORM y a la ventana «Sobre este curso» de la portada.
+  { campo: 'Descripción', clave: 'descripcion', obligatorio: false, ficha: true },
+  { campo: 'Objetivos', clave: 'objetivos', obligatorio: false, ficha: true },
+  { campo: 'Destinatarios', clave: 'destinatarios', obligatorio: false, ficha: true },
+  { campo: 'Duración', clave: 'duracion', obligatorio: false, ficha: true },
+  { campo: 'Nivel', clave: 'nivel', obligatorio: false, ficha: true },
+  { campo: 'Palabras clave', clave: 'palabrasClave', obligatorio: false, ficha: true },
+  { campo: 'Autoría', clave: 'autoria', obligatorio: false, ficha: true },
+  { campo: 'Licencia', clave: 'licencia', obligatorio: false, ficha: true },
+  { campo: 'Versión', clave: 'version', obligatorio: false, ficha: true },
 ];
+
+// Niveles de dificultad que admite la fila «Nivel» y su valor LOM.
+export const NIVELES = { 'básico': 'easy', 'intermedio': 'medium', 'avanzado': 'difficult' };
+
+// «1 h 30 min», «90 min», «1,5 h» o 90 → minutos (null si no se entiende).
+export function minutosDe(valor) {
+  if (typeof valor === 'number') return valor > 0 ? Math.round(valor) : null;
+  const s = String(valor || '').toLowerCase().replace(',', '.').trim();
+  if (!s) return null;
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(parseFloat(s));
+  const h = s.match(/(\d+(?:\.\d+)?)\s*(?:h|hora)/);
+  const m = s.match(/(\d+)\s*(?:min|m\b)/);
+  if (!h && !m) return null;
+  return Math.round((h ? parseFloat(h[1]) * 60 : 0) + (m ? parseInt(m[1], 10) : 0));
+}

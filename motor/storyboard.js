@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import leerExcel from 'read-excel-file/node';
-import { TIPOS, ESTADOS, ESTADO_IMAGEN_PROPUESTA, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, POSICIONES_IMAGEN, CAMPOS_CURSO } from './reglas.js';
+import { TIPOS, ESTADOS, ESTADO_IMAGEN_PROPUESTA, LETRAS, VERDADERO_FALSO, COLUMNAS, COLUMNAS_ELEMENTOS_OPCIONALES, COLUMNAS_PANTALLAS_OPCIONALES, CATEGORIA_BANCO, CATEGORIA_PREGUNTA, POSICIONES_IMAGEN, CAMPOS_CURSO, NIVELES, minutosDe } from './reglas.js';
 import { leerVtt } from './vtt.js';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -233,6 +233,17 @@ export async function cargarCurso(idCurso) {
     if (obligatorio && !curso[clave]) {
       informe.error(`${fila.donde('Valor')}: falta el valor de «${campo}».`);
     }
+  }
+  // Ficha del curso (UNE 71362): avisa de lo que falta y revisa Duración y Nivel.
+  const faltanFicha = CAMPOS_CURSO.filter((c) => c.ficha && !curso[c.clave]).map((c) => c.campo);
+  if (faltanFicha.length) {
+    informe.aviso(`Curso: para cumplir la UNE 71362 conviene rellenar ${faltanFicha.map((c) => `«${c}»`).join(', ')}. Van a los metadatos del SCORM y a la ventana «Sobre este curso».`);
+  }
+  if (curso.duracion && minutosDe(curso.duracion) == null) {
+    informe.aviso(`Curso: no entiendo la duración «${curso.duracion}». Escríbela así: 45 min, 1 h 30 min o 90.`);
+  }
+  if (curso.nivel && !NIVELES[String(curso.nivel).trim().toLowerCase()]) {
+    informe.aviso(`Curso: el nivel «${curso.nivel}» no es ninguno de estos: Básico, Intermedio o Avanzado.`);
   }
   if (curso.id && curso.id !== idCurso) {
     informe.aviso(`Curso: el ID del curso es «${curso.id}», pero la carpeta se llama «${idCurso}». Conviene que coincidan.`);
@@ -766,6 +777,18 @@ export async function cargarCurso(idCurso) {
       idioma: curso.idioma,
       notaMinima: curso.notaMinima,
       subtitulosAlEmpezar: !/^no$/i.test(String(curso.subtitulosAlEmpezar || '').trim()),
+      ficha: {
+        descripcion: curso.descripcion || '',
+        objetivos: String(curso.objetivos || '').split(/\r?\n/).map((l) => l.replace(/^[-•·*\s]+/, '').trim()).filter(Boolean),
+        destinatarios: curso.destinatarios || '',
+        duracion: curso.duracion ? String(curso.duracion) : '',
+        minutos: minutosDe(curso.duracion),
+        nivel: curso.nivel || '',
+        palabrasClave: String(curso.palabrasClave || '').split(/[,;\n]/).map((k) => k.trim()).filter(Boolean),
+        autoria: curso.autoria || '',
+        licencia: curso.licencia || '',
+        version: curso.version ? String(curso.version) : '',
+      },
       resultados: {
         aprueba: { titulo: curso.tituloAprueba, texto: curso.textoAprueba },
         noAprueba: { titulo: curso.tituloSuspende, texto: curso.textoSuspende },

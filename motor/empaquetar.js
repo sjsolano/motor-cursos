@@ -36,7 +36,8 @@ if (generar.status !== 0) {
 }
 
 const carpeta = path.join(RAIZ, 'salida', idCurso);
-const { curso } = JSON.parse(fs.readFileSync(path.join(carpeta, 'curso.json'), 'utf8'));
+const datos = JSON.parse(fs.readFileSync(path.join(carpeta, 'curso.json'), 'utf8'));
+const { curso } = datos;
 
 // ---------- 2. Lista de archivos y manifiesto ----------
 function listar(dir, base = '') {
@@ -48,7 +49,10 @@ function listar(dir, base = '') {
 }
 
 const archivos = listar(carpeta).filter((f) => f !== 'imsmanifest.xml');
-fs.writeFileSync(path.join(carpeta, 'imsmanifest.xml'), MANIFIESTOS[VERSION_SCORM](curso, archivos));
+fs.writeFileSync(path.join(carpeta, 'imsmanifest.xml'), MANIFIESTOS[VERSION_SCORM](curso, archivos, {
+  datos,
+  tamano: archivos.reduce((t, f) => t + fs.statSync(path.join(carpeta, f)).size, 0),
+}));
 
 // ---------- 3. Crear el .zip ----------
 // imsmanifest.xml tiene que estar en la raíz del zip, no dentro de una carpeta.

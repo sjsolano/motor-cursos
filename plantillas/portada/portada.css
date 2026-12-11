@@ -8,7 +8,21 @@
 .portada-logo{display:block;max-width:13.75rem;max-height:3.5rem;object-fit:contain;object-position:left center}
 .portada-titulos{display:flex;flex-direction:column;gap:clamp(.75rem,.6rem + .8vw,1.25rem)}
 .portada-titulos h1{font-size:var(--titulo-portada);line-height:1.05}
-.portada-tarjeta .boton{align-self:flex-start}
+.portada-botones{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+/* Ventana «Sobre este curso» (ficha UNE 71362) */
+.portada-info{width:min(44rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;padding:clamp(1.25rem,1rem + 1.4vw,2.25rem);border:none;border-radius:var(--radio-contenedor);box-shadow:0 24px 60px color-mix(in srgb,var(--color-sombra) 45%,transparent);font-size:var(--texto);line-height:1.5}
+.portada-info::backdrop{background:color-mix(in srgb,var(--color-sombra) 72%,transparent)}
+.portada-info>*+*{margin-top:.9rem}
+.portada-info-cabeza{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.portada-info h2{font-size:var(--titulo-pantalla);line-height:1.15}
+.portada-info h3{font-size:var(--texto-grande);font-weight:var(--peso-destacado);margin-top:1.4rem}
+.portada-info ul{padding-left:1.25rem;display:flex;flex-direction:column;gap:.35rem}
+.portada-info-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem 1.5rem;margin:1.2rem 0 0}
+.portada-info-datos dt{font-size:var(--texto-pequeno);font-weight:var(--peso-destacado);color:var(--color-gris-oscuro)}
+.portada-info-datos dd{margin:0}
+.portada-info-cerrar{flex:none;width:2.75rem;height:2.75rem;border:2px solid transparent;border-radius:var(--radio-boton);background:var(--color-blanco);color:var(--color-principal);display:grid;place-items:center}
+.portada-info-cerrar:hover{border-color:var(--color-principal)}
+.portada-info-pie{display:flex;justify-content:flex-end;padding-top:.5rem}
 .portada-derecha{display:flex;flex-direction:column;gap:var(--hueco);min-width:0}
 .portada-imagen{position:relative;flex:1;min-height:clamp(12rem,30vw,20rem)}
 .portada-aviso{flex:none;display:flex;align-items:center;gap:1rem;padding:clamp(.9rem,.7rem + .6vw,1.25rem) clamp(1rem,.8rem + .8vw,1.5rem)}
